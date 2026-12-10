@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>機能 — Mirune</title>
+    <meta
+      name="description"
+      content="Miruneの機能：予約のない全録、番組の中の言葉の検索、おすすめ、残す、導入、画面の表示。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mirune" />
+    <meta property="og:title" content="機能 — Mirune" />
+    <meta
+      property="og:description"
+      content="Miruneの機能：予約のない全録、番組の中の言葉の検索、おすすめ、残す、導入、画面の表示。"
+    />
+    <meta property="og:url" content="https://fusengum.github.io/mirune/features.html" />
+    <meta property="og:image" content="https://fusengum.github.io/mirune/images/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="レコーダーの全録体験を、PCでも。Mirune" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script src="intro.js"></script>
+    <script src="transition.js"></script>
+    <script src="scroll.js" defer></script>
+    <script src="inview.js" defer></script>
+    <script src="display.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><img src="images/icon.svg" alt="" width="30" height="30" /><span>Mirune</span></a
+        >
+        <nav class="site-nav" aria-label="ページ">
+          <a href="features.html" aria-current="page">機能</a>
+          <a href="immersive.html">イマーシブ</a>
+          <a href="screens.html">画面</a>
+          <a href="environment.html">必要なもの</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="ai.html">AIを使用した開発</a>
+        </nav>
+        <a class="github" href="https://github.com/fusengum/mirune" aria-label="GitHubのリポジトリ"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+
+    <main class="sub">
+      <div class="page-head">
+        <div class="wrap">
+          <h1>機能</h1>
+          <p class="lead">
+            <span class="line">これまでの録画ソフトは、放送の前に、番組を選択します。</span>
+            <span class="line">Miruneは、放送のあとに、録画した番組から選択します。</span>
+          </p>
+        </div>
+      </div>
+      <section id="recording">
+        <div class="wrap">
+          <h2>予約していない番組も、<wbr />視聴できます。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >選択した局を24時間録画するため、番組表をさかのぼって、過去の番組を再生できます。</span
+            >
+          </p>
+          <picture
+            ><source media="(max-width: 560px)" srcset="images/c-guide.webp" />
+            <img
+              class="shot"
+              src="images/n-guide.webp"
+              alt="番組表。局ごとの列に番組がジャンルの色で並び、現在時刻に赤い線"
+              width="1920"
+              height="1200"
+              loading="lazy"
+          /></picture>
+          <ul class="facts">
+            <li><b>番組表から再生</b>放送が終わった番組を、すぐに再生できます。</li>
+            <li><b>放送中でも、最初から</b>途中で気付いた番組も、最初から再生できます。</li>
+            <li><b>予約の管理が不要</b>録画のために、番組ごとの予約を作成しません。</li>
+          </ul>
+        </div>
+      </section>
+      <section id="search">
+        <div class="wrap">
+          <h2>番組の中の言葉から、<wbr />場面を検索できます。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >テレビの字幕では、テロップに表示された言葉が省略されることがあります。</span
+            >
+            <span class="line"
+              >Miruneは、音声の文字起こしとテロップの読み取りで、字幕にない言葉も検索できます。</span
+            >
+          </p>
+          <div
+            class="words"
+            role="img"
+            aria-label="番組の中の言葉の例。字幕と同じ音声は除外し、字幕にない音声とテロップを検索の対象にして、「温泉」で2つの場面が見つかる"
+          >
+            <ol>
+              <li class=""><time>14:00</time><em>字幕</em><span>とてもいいお湯ですね</span></li>
+              <li class="dup">
+                <time>14:00</time><em>音声</em><span>とてもいいお湯ですね</span
+                ><small>字幕と同じため、除外</small>
+              </li>
+              <li class="">
+                <time>14:12</time><em>音声</em
+                ><span>この<mark>温泉</mark>、江戸時代から続いてるんですよ</span>
+              </li>
+              <li class="">
+                <time>14:15</time><em>テロップ</em><span>創業三百年　みるね<mark>温泉</mark></span>
+              </li>
+            </ol>
+            <p class="words-result"><span>温泉</span><b>2つの場面が見つかりました</b></p>
+          </div>
+          <ul class="facts">
+            <li><b>字幕を、最優先に</b>最も正確な放送の字幕を優先し、字幕にない言葉を補います。</li>
+            <li><b>字幕のない番組に、字幕を</b>音声の文字起こしを、字幕として表示できます。</li>
+            <li><b>映り込みを、除外</b>看板や服などの文字は、できるだけ除外します。</li>
+            <li><b>録画を、妨げない</b>変換や視聴の間は停止し、空いている時間に処理します。</li>
+          </ul>
+          <p class="feature-note">
+            音声とテロップの検索は、任意で追加できる機能です（NVIDIAのGPUを推奨）。誤りが含まれることがあります。
+          </p>
+        </div>
+      </section>
+      <section id="viewers">
+        <div class="wrap">
+          <h2>録画した番組から、<wbr />好みの番組をおすすめ。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >視聴しなかった番組も録画されているため、好みの傾向をより正確に判断できます。</span
+            >
+          </p>
+          <div class="feature">
+            <ul class="facts">
+              <li><b>理由を表示</b>「よく視聴するジャンル」など、おすすめの理由を表示します。</li>
+              <li>
+                <b>新しい番組との出会い</b>普段視聴しないジャンルの番組も、おすすめに加えます。
+              </li>
+              <li><b>ユーザーごとに判断</b>視聴の記録とおすすめを、ユーザーごとに管理します。</li>
+            </ul>
+            <img
+              class="shot"
+              src="images/n-recommend.webp"
+              alt="おすすめ・よく視聴する番組の画面"
+              width="1920"
+              height="1200"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+      <section id="storage">
+        <div class="wrap">
+          <h2>残すかどうかは、<wbr />視聴してから。</h2>
+          <p class="section-lead">
+            <span class="line">録画の前に、保存する番組を決定する必要はありません。</span>
+          </p>
+          <div class="feature">
+            <ul class="facts">
+              <li><b>残す</b>「残す」を選択した番組は、自動で削除しません。</li>
+              <li><b>毎回残す</b>シリーズで選択すると、次の回からも自動で残します。</li>
+              <li><b>自動で整理</b>放送が終わった番組を変換し、期間を過ぎると削除します。</li>
+            </ul>
+            <img
+              class="shot"
+              src="images/n-programs.webp"
+              alt="録画一覧。サムネイルと番組名、日時、「残す」のボタンが並ぶ"
+              width="1920"
+              height="1200"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+      <section id="operation">
+        <div class="wrap">
+          <h2>受信から視聴まで、<wbr />これひとつで。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >受信・録画・変換・視聴のソフトを、個別に導入する必要はありません。</span
+            >
+          </p>
+          <div class="feature">
+            <ul class="facts">
+              <li><b>インストーラー</b>必要なソフトウェアを、まとめて導入します。</li>
+              <li><b>局の自動検出</b>チューナーと、受信できる局を検出します。</li>
+              <li><b>全録の状態</b>録画の状態と空き容量を、一覧で確認できます。</li>
+            </ul>
+            <img
+              class="shot"
+              src="images/n-status.webp"
+              alt="全録の状態。残す時間帯、空き容量、局ごとの録画中の表示"
+              width="1920"
+              height="1200"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+      <section id="broadcast">
+        <div class="wrap">
+          <h2>Miruneならではの工夫</h2>
+          <p class="craft-quote">「できないこと」は、<br />あってはならない。</p>
+          <p class="section-lead">
+            <span class="line">既存の録画ソフトで対応できていることは、Miruneでも対応する。</span>
+            <span class="line">この方針で、放送ならではの事情に9つの工夫で応えています。</span>
+          </p>
+          <h3>最後まで、1本の番組で</h3>
+          <dl class="rows say">
+            <div>
+              <dt>番組が延長された</dt>
+              <dd>延長された部分まで、1本の番組として視聴できます。</dd>
+            </div>
+            <div>
+              <dt>受信が中断した</dt>
+              <dd>中断した番組も、1本につないで再生します。</dd>
+            </div>
+            <div>
+              <dt>途中で解像度が変化した</dt>
+              <dd>元の解像度のまま変換し、1本につなぎます。</dd>
+            </div>
+            <div>
+              <dt>放送休止の明けに、録画が早く始まった</dt>
+              <dd>番組の始まりから再生します。</dd>
+            </div>
+          </dl>
+          <h3>番組を、確実に残す</h3>
+          <dl class="rows say">
+            <div>
+              <dt>変換に失敗した</dt>
+              <dd>最後まで失敗した番組は、DR（放送画質）を残します。</dd>
+            </div>
+            <div>
+              <dt>番組の先頭が欠けた</dt>
+              <dd>残っている部分を変換して保存し、通知します。</dd>
+            </div>
+            <div>
+              <dt>音声やデータ放送の数が変化した</dt>
+              <dd>変換を中断せずに、最後まで変換します。</dd>
+            </div>
+          </dl>
+          <h3>容量とディスクを、節約</h3>
+          <dl class="rows say">
+            <div>
+              <dt>データ放送が、容量を占める</dt>
+              <dd>データ放送を除外できます。番組によっては、容量が半分程度になります。</dd>
+            </div>
+            <div>
+              <dt>変換のたびに、ディスクへ書き込む</dt>
+              <dd>全録した番組を直接変換し、書き込みを削減します。</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="display">
+        <div class="wrap">
+          <h2>好みの画面を、<wbr />選択できます。</h2>
+          <p class="section-lead"><span class="line">表示は、端末ごとに設定できます。</span></p>
+          <div class="feature flip" data-switch>
+            <div>
+              <ul class="switch">
+                <li>
+                  <button type="button" aria-pressed="true">
+                    <span><b>通常</b>標準の表示</span>
+                  </button>
+                </li>
+
+                <li>
+                  <button type="button" aria-pressed="false">
+                    <span><b>イマーシブ</b>動画配信サービスのような表示</span>
+                  </button>
+                </li>
+              </ul>
+              <p><a href="immersive.html">イマーシブの紹介</a></p>
+            </div>
+            <div class="shot switch-shots">
+              <img
+                src="images/n-guide.webp"
+                alt="通常の表示の番組表"
+                width="1920"
+                height="1200"
+                loading="lazy"
+                class="current"
+              />
+
+              <img
+                src="images/im-guide.webp"
+                alt="イマーシブの表示の番組表"
+                width="1920"
+                height="1200"
+                loading="lazy"
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="playback">
+        <div class="wrap">
+          <h2>録画と再生の基本機能も、<wbr />ひとつに。</h2>
+          <p class="section-lead">
+            <span class="line">これまでの録画ソフトでできることに、Miruneも対応しています。</span>
+          </p>
+          <picture
+            ><source media="(max-width: 560px)" srcset="images/c-player.webp" />
+            <img
+              class="shot"
+              src="images/n-player.webp"
+              alt="再生画面。映像の下の位置のバーにCMの区間が色分けされ、右に同じシリーズの回が並ぶ"
+              width="1920"
+              height="1200"
+              loading="lazy"
+          /></picture>
+          <ul class="facts">
+            <li><b>予約録画</b>番組・シリーズ・検索の条件で予約できます。</li>
+            <li><b>追いかけ再生</b>予約で録画中の番組を、冒頭から再生できます。</li>
+            <li><b>CMスキップ</b>CMの区間を、自動でスキップできます。</li>
+            <li><b>続きから再生</b>続きの位置を、ユーザーごとに記録します。</li>
+            <li><b>字幕・データ放送</b>放送の字幕と、データ放送を表示できます。</li>
+            <li><b>連続再生</b>同じシリーズの次の回を、続けて再生できます。</li>
+            <li><b>BS4K</b>対応する機器で、予約録画と再生ができます。</li>
+            <li><b>通知</b>エラーや容量の不足を、Discordに通知します。</li>
+          </ul>
+        </div>
+      </section>
+      <section class="next">
+        <div class="wrap">
+          <h2>次に確認する</h2>
+          <div class="next-links">
+            <a href="environment.html"
+              ><span><b>必要なものを確認する</b>PC・チューナー・HDD</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="faq.html"
+              ><span><b>よくある質問</b>Windows・GPU・外出先からの視聴</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand">
+          <a class="brand" href="index.html"
+            ><img src="images/icon.svg" alt="" width="36" height="36" /><b>Mirune</b></a
+          >
+          <p>レコーダーの全録体験を、PCでも。</p>
+          <a class="foot-github" href="https://github.com/fusengum/mirune"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+              /></svg
+            >GitHub</a
+          >
+        </div>
+        <nav aria-label="ページ（下）">
+          <div>
+            <h2>Miruneを知る</h2>
+            <a href="index.html#zenroku">予約のない全録</a><a href="features.html">機能</a
+            ><a href="immersive.html">イマーシブ</a><a href="screens.html">画面</a>
+          </div>
+          <div>
+            <h2>導入を検討する</h2>
+            <a href="environment.html">必要なもの</a
+            ><a href="environment.html#tuners">対応チューナー</a
+            ><a href="environment.html#disk">ハードディスクの容量</a
+            ><a href="faq.html">よくある質問</a>
+          </div>
+          <div>
+            <h2>開発</h2>
+            <a href="https://fusengum.github.io/mirune-dtv/">技術者向けのページ</a
+            ><a href="ai.html">AIを使用した開発</a
+            ><a href="ai.html#software">使用しているソフトウェア</a
+            ><a href="https://github.com/fusengum/mirune">GitHub</a>
+          </div>
+        </nav>
+        <p class="foot-note">
+          ソースコードは公開準備中です（MIT
+          Licenseの予定）。録画した番組は、私的利用の範囲で使用してください。このサイトの番組・局・映像は、架空のものです。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>必要なもの — Mirune</title>
+    <meta
+      name="description"
+      content="Miruneに必要なPC・チューナー・HDD・B-CASカードと、HDDの使用量の計算。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mirune" />
+    <meta property="og:title" content="必要なもの — Mirune" />
+    <meta
+      property="og:description"
+      content="Miruneに必要なPC・チューナー・HDD・B-CASカードと、HDDの使用量の計算。"
+    />
+    <meta property="og:url" content="https://fusengum.github.io/mirune/environment.html" />
+    <meta property="og:image" content="https://fusengum.github.io/mirune/images/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="レコーダーの全録体験を、PCでも。Mirune" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script src="intro.js"></script>
+    <script src="transition.js"></script>
+    <script src="scroll.js" defer></script>
+    <script src="hdd.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><img src="images/icon.svg" alt="" width="30" height="30" /><span>Mirune</span></a
+        >
+        <nav class="site-nav" aria-label="ページ">
+          <a href="features.html">機能</a>
+          <a href="immersive.html">イマーシブ</a>
+          <a href="screens.html">画面</a>
+          <a href="environment.html" aria-current="page">必要なもの</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="ai.html">AIを使用した開発</a>
+        </nav>
+        <a class="github" href="https://github.com/fusengum/mirune" aria-label="GitHubのリポジトリ"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+
+    <main class="sub">
+      <div class="page-head">
+        <div class="wrap">
+          <h1>必要なもの</h1>
+          <p class="lead">
+            <span class="line"
+              >録画サーバーにするPC、チューナー、HDD、B-CASカードを用意してください。</span
+            >
+            <span class="line">視聴するPC・スマホに必要なものは、ブラウザのみです。</span>
+          </p>
+        </div>
+      </div>
+      <section id="server">
+        <div class="wrap">
+          <dl class="rows need">
+            <div>
+              <dt>PC</dt>
+              <dd><b>4コア・メモリ8 GB以上</b>OSは、UbuntuかDebianを推奨します。</dd>
+            </div>
+            <div>
+              <dt>GPU</dt>
+              <dd>
+                <b>NVIDIAを推奨</b
+                >全録した番組を変換し続けるために必要です。IntelとAMDのGPUにも対応しています。
+              </dd>
+            </div>
+            <div>
+              <dt>チューナー</dt>
+              <dd>
+                <b>全録する局の数＋1本以上</b
+                >番組表の受信と予約録画のために、全録用とは別に1本以上が必要です。<span
+                  class="line see"
+                  >詳しくは、<a href="#tuners">必要なチューナーの本数</a>を確認してください。</span
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>HDD</dt>
+              <dd>
+                <b>地デジ2局で、約2.5 TB</b>変換した番組を14日間保存する場合の目安です。<span
+                  class="line see"
+                  >詳しくは、<a href="#disk">HDDの使用量の計算</a>を確認してください。</span
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>B-CASカード</dt>
+              <dd>
+                <b>カードリーダーも必要</b>LAN内の別のPCに接続したカードリーダーも使用できます。
+              </dd>
+            </div>
+          </dl>
+          <details class="more">
+            <summary>詳しい動作条件を表示</summary>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr>
+                    <th scope="row">OS</th>
+                    <td>
+                      Ubuntu LTS／Debian（x86_64）を推奨します。Windows
+                      11（WSL2）でも動作しますが、更新などで再起動することが多く、再起動の間は全録が停止するため、おすすめしません。
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">CPU</th>
+                    <td>x86_64、4コア以上</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">メモリ</th>
+                    <td>8 GB以上</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">GPU</th>
+                    <td>
+                      NVIDIA（GeForce GTX
+                      10シリーズ以降）を推奨します。IntelとAMDのGPUでも変換できます。ソフトウェアでの変換も選択できますが、全録には推奨しません。音声の文字起こしとテロップの読み取り（任意）にも、NVIDIAのGPUを推奨します。
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ストレージ</th>
+                    <td>
+                      SSD：OS・データベース用<br />HDD：録画用（<a href="#disk">ハードディスク</a
+                      >を参照してください）
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">チューナー</th>
+                    <td><a href="#tuners">対応チューナー</a>を確認してください</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">カードリーダー</th>
+                    <td>
+                      B-CASカード用のICカードリーダー。LAN内の別のPCに接続したものも使用できます
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ソフトウェア</th>
+                    <td>
+                      Docker Engine 24以上、Docker Compose 2.20以上、NVIDIA Container
+                      Toolkit（NVIDIAのGPUを使用する場合）。Ubuntu
+                      LTS・Debianでは、不足しているものをインストーラーが公式の配布元からインストールします（GPUのドライバーは事前にインストールしてください）
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ネットワーク</th>
+                    <td>チューナーが別のマシンにある場合は、有線（1GbE）で接続します</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section id="disk">
+        <div class="wrap">
+          <h2>HDDの使用量は、増え続けません。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >放送された番組は、DR（放送画質）と、容量を抑えた変換済みの2種類で保存します。</span
+            ><span class="line"
+              >どちらも、期間を過ぎると自動で削除するため、使用量は一定の範囲に収まります。</span
+            >
+          </p>
+          <div class="hdd" hidden>
+            <div class="hdd-now">
+              <p>必要な容量<b data-hdd="now-total"></b><span data-hdd="now-state"></span></p>
+              <div class="hdd-now-bar">
+                <i data-kind="dr" data-hdd="now-dr"></i
+                ><i data-kind="converted" data-hdd="now-converted"></i
+                ><i data-kind="kept" data-hdd="now-kept"></i>
+              </div>
+              <p class="hdd-now-span">1本の番組を視聴できる期間<span data-hdd="now-span"></span></p>
+            </div>
+            <div class="hdd-controls">
+              <div class="hdd-field">
+                <label for="hdd-stations">全録する局<wbr />（地デジ）</label>
+                <div class="hdd-step">
+                  <button type="button" data-step="-1" aria-label="全録する局を減らす">−</button
+                  ><select id="hdd-stations" name="stations">
+                    <option value="1">1局</option>
+                    <option value="2" selected>2局</option>
+                    <option value="3">3局</option>
+                    <option value="4">4局</option>
+                    <option value="5">5局</option>
+                    <option value="6">6局</option>
+                    <option value="7">7局</option>
+                    <option value="8">8局</option></select
+                  ><button type="button" data-step="1" aria-label="全録する局を増やす">＋</button>
+                </div>
+              </div>
+              <div class="hdd-field">
+                <label for="hdd-dr">DR（放送画質）<wbr />の期間</label>
+                <div class="hdd-step">
+                  <button type="button" data-step="-1" aria-label="DRの期間を減らす">−</button
+                  ><select id="hdd-dr" name="dr">
+                    <option value="1">1日</option>
+                    <option value="2" selected>2日</option>
+                    <option value="3">3日</option>
+                    <option value="5">5日</option>
+                    <option value="7">7日</option></select
+                  ><button type="button" data-step="1" aria-label="DRの期間を増やす">＋</button>
+                </div>
+              </div>
+              <div class="hdd-field">
+                <label for="hdd-retention">変換済みの<wbr />期間</label>
+                <div class="hdd-step">
+                  <button type="button" data-step="-1" aria-label="変換済みの期間を減らす">−</button
+                  ><select id="hdd-retention" name="retention">
+                    <option value="7">7日</option>
+                    <option value="14" selected>14日</option>
+                    <option value="30">30日</option>
+                    <option value="60">60日</option>
+                    <option value="90">90日</option></select
+                  ><button type="button" data-step="1" aria-label="変換済みの期間を増やす">
+                    ＋
+                  </button>
+                </div>
+              </div>
+              <div class="hdd-field">
+                <label for="hdd-keep">削除せずに<wbr />残す番組</label>
+                <div class="hdd-step">
+                  <button type="button" data-step="-1" aria-label="残す番組を減らす">−</button
+                  ><select id="hdd-keep" name="keep">
+                    <option value="0" selected>なし</option>
+                    <option value="50">50時間分</option>
+                    <option value="100">100時間分</option>
+                    <option value="300">300時間分</option>
+                    <option value="1000">1000時間分</option></select
+                  ><button type="button" data-step="1" aria-label="残す番組を増やす">＋</button>
+                </div>
+              </div>
+              <div class="hdd-field">
+                <label for="hdd-capacity">HDDの<wbr />容量の合計</label>
+                <div class="hdd-step">
+                  <button type="button" data-step="-1" aria-label="HDDの容量を減らす">−</button
+                  ><select id="hdd-capacity" name="capacity">
+                    <option value="1">1 TB</option>
+                    <option value="2">2 TB</option>
+                    <option value="4" selected>4 TB</option>
+                    <option value="6">6 TB</option>
+                    <option value="8">8 TB</option>
+                    <option value="12">12 TB</option>
+                    <option value="16">16 TB</option>
+                    <option value="20">20 TB</option></select
+                  ><button type="button" data-step="1" aria-label="HDDの容量を増やす">＋</button>
+                </div>
+              </div>
+            </div>
+            <div class="hdd-span">
+              <p>1本の番組を視聴できる期間<b data-hdd="span"></b></p>
+              <div class="hdd-span-bar">
+                <i data-kind="dr" data-hdd="span-both"></i
+                ><i data-kind="converted" data-hdd="span-one"></i
+                ><i data-hdd="span-end">自動で削除</i>
+              </div>
+            </div>
+            <div class="hdd-view">
+              <svg
+                class="hdd-drive"
+                data-hdd="drive"
+                viewBox="0 0 260 372"
+                aria-hidden="true"
+              ></svg>
+              <div class="hdd-calc">
+                <p class="hdd-total">
+                  <span>必要な容量</span><b data-hdd="total"></b
+                  ><span>／<span data-hdd="capacity"></span></span>
+                </p>
+                <dl>
+                  <div>
+                    <dt><i data-kind="dr"></i>DR（放送画質）</dt>
+                    <dd><span data-hdd="dr-formula"></span><b data-hdd="dr"></b></dd>
+                  </div>
+                  <div>
+                    <dt><i data-kind="converted"></i>変換済み</dt>
+                    <dd><span data-hdd="converted-formula"></span><b data-hdd="converted"></b></dd>
+                  </div>
+                  <div>
+                    <dt><i data-kind="kept"></i>残す番組</dt>
+                    <dd><span data-hdd="kept-formula"></span><b data-hdd="kept"></b></dd>
+                  </div>
+                </dl>
+                <p class="hdd-message" data-hdd="message" aria-live="polite"></p>
+              </div>
+            </div>
+            <p class="feature-note">
+              地デジを全録し、標準の画質で変換した場合の目安です。番組の内容によって変わります。
+            </p>
+          </div>
+
+          <h3>HDDを選択するときの注意</h3>
+          <dl class="rows say">
+            <div>
+              <dt>CMR方式のHDDを使用する</dt>
+              <dd>
+                SMR方式は、書き込みを続けると遅くなり、録画が欠落するおそれがあります。安価な大容量のHDDに多いため、製品の仕様を確認してください。
+              </dd>
+            </div>
+            <div>
+              <dt>全録用と保存用を、別のHDDにする</dt>
+              <dd>
+                全録は、常に書き込みを続けます。残した番組を、別のHDDに保存することを推奨します。
+              </dd>
+            </div>
+            <div>
+              <dt>全録にSSDを使用しない</dt>
+              <dd>書き込みが常に続くため、SSDの寿命を縮めます。</dd>
+            </div>
+          </dl>
+          <details class="more">
+            <summary>容量の詳細とRAIDについて表示</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>1局あたり</th>
+                    <th>1時間</th>
+                    <th>1日</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>DR（放送画質）、地デジ</td>
+                    <td>約7.5 GB</td>
+                    <td>約180 GB</td>
+                  </tr>
+                  <tr>
+                    <td>DR（放送画質）、BS</td>
+                    <td>約8.5 GB</td>
+                    <td>約200 GB</td>
+                  </tr>
+                  <tr>
+                    <td>変換済み（標準の画質）</td>
+                    <td>約2.6 GB</td>
+                    <td>約62 GB</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="plain-list">
+              <li>
+                HDD
+                1台での全録は、地デジ8局までを目安にしてください。BS・CSも全録する場合は、別のHDDに配置してください。
+              </li>
+              <li>
+                全録にRAIDは不要です。HDDが故障しても、失うのはDR（放送画質）の期間の分のみです。
+              </li>
+              <li>
+                RAID5は推奨しません。再構築の間に読み書きが遅くなり、録画が欠落するおそれがあります。
+              </li>
+              <li>
+                残す番組は、ミラー（RAID1など）と、別の場所へのバックアップで保護してください。
+              </li>
+            </ul>
+          </details>
+        </div>
+      </section>
+      <section id="tuners">
+        <div class="wrap">
+          <h2>自分の環境で、動作しますか？</h2>
+          <h3>必要なチューナーの本数</h3>
+          <p>
+            全録は、1局につき1本のチューナーを24時間使用します。<br />このほか、番組表の受信と予約録画のために、地デジで1本、BS・CSで1本が必要です。
+          </p>
+          <div class="tuner-ex">
+            <p>例：地デジ2局と、BS 1局を全録する場合</p>
+            <div>
+              <b>地デジ 3本</b><i class="rec">全録</i><i class="rec">全録</i
+              ><i class="etc">番組表・予約</i>
+            </div>
+            <div><b>BS・CS 2本</b><i class="rec">全録</i><i class="etc">番組表・予約</i></div>
+          </div>
+          <h3>動作を確認した環境</h3>
+          <dl class="rows env">
+            <div>
+              <dt>PT3</dt>
+              <dd>
+                <b class="state ok">動作を確認しています</b>4コア・8
+                GBのPCで、地デジ2局の全録と変換を確認しています。
+              </dd>
+            </div>
+            <div>
+              <dt>BS</dt>
+              <dd>
+                <b class="state ok">動作を確認しています</b
+                >LAN上のMirakurunのチューナーで、全録を確認しています。
+              </dd>
+            </div>
+            <div>
+              <dt>BS4K</dt>
+              <dd>
+                <b class="state if">予約録画のみ</b
+                >BS4Kを直接受信する機能はありません。BS4Kに対応したMirakurunなどのサーバーが、別に必要です。
+              </dd>
+            </div>
+            <div>
+              <dt>Windows 11</dt>
+              <dd>
+                <b class="state if">WSL2で動作</b
+                >Linuxのコンテナとして動作します。PCに直接接続したチューナーは使用できず、再起動の間は全録が停止するため、Linuxを推奨します。
+              </dd>
+            </div>
+            <div>
+              <dt>GPUのないPC</dt>
+              <dd>
+                <b class="state no">全録には推奨しません</b
+                >ソフトウェアでの変換は、放送に追い付かない見込みです。
+              </dd>
+            </div>
+            <div>
+              <dt>ほかのチューナー</dt>
+              <dd>
+                <b class="state no">確認していません</b
+                >PT1・PT2、PLEX、e-Better、DVBドライバーの機種は、動作する見込みですが、確認していません。
+              </dd>
+            </div>
+          </dl>
+          <details class="more">
+            <summary>動作する見込みの機種を表示</summary>
+            <ul class="plain-list">
+              <li>PT1・PT2</li>
+              <li>
+                PLEX：PX-W3U4、PX-Q3U4、PX-W3PE4、PX-Q3PE4、PX-W3PE5、PX-Q3PE5、PX-MLT5PE、PX-MLT8PE、PX-M1UR、PX-S1UR
+              </li>
+              <li>e-Better：DTV02A、DTV03A</li>
+              <li>DVBドライバーの機種</li>
+            </ul>
+            <p>24時間動作させるため、全録にはPCIe接続のチューナーを推奨します。</p>
+          </details>
+        </div>
+      </section>
+      <section id="layout">
+        <div class="wrap">
+          <h2>1台でも、2台でも動作します。</h2>
+          <div class="layout-diagram">
+            <div class="diagram">
+              <h3>1台にまとめる</h3>
+              <div class="flow">
+                <div class="flow-step main">
+                  <svg class="flow-art" aria-hidden="true">
+                    <use href="images/flow.svg#server" /></svg
+                  ><b>録画サーバー</b><small>チューナー・<wbr />カードリーダー・<wbr />GPU</small>
+                </div>
+                <div class="flow-link"><i aria-hidden="true"></i></div>
+                <div class="flow-step">
+                  <svg class="flow-art" aria-hidden="true">
+                    <use href="images/flow.svg#browser" /></svg
+                  ><b>PC・スマホ</b><small>ブラウザで視聴</small>
+                </div>
+              </div>
+              <p>最も簡単な構成です。<br />全録には、この構成を推奨します。</p>
+            </div>
+            <div class="diagram">
+              <h3>2台に分離する</h3>
+              <div class="flow">
+                <div class="flow-step">
+                  <svg class="flow-art" aria-hidden="true"><use href="images/flow.svg#tuner" /></svg
+                  ><b>チューナーの<wbr />マシン</b><small>Mirakurun／<wbr />mirakc</small>
+                </div>
+                <div class="flow-link"><i aria-hidden="true"></i></div>
+                <div class="flow-step main">
+                  <svg class="flow-art" aria-hidden="true">
+                    <use href="images/flow.svg#server" /></svg
+                  ><b>録画サーバー</b><small>カードリーダー・<wbr />GPU</small>
+                </div>
+                <div class="flow-link"><i aria-hidden="true"></i></div>
+                <div class="flow-step">
+                  <svg class="flow-art" aria-hidden="true">
+                    <use href="images/flow.svg#browser" /></svg
+                  ><b>PC・スマホ</b><small>ブラウザで視聴</small>
+                </div>
+              </div>
+              <p>
+                チューナーを、録画サーバーと別の場所に設置できます。<br />ルーターの再起動などで、LANが切断されている間は、全録が停止します。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="next">
+        <div class="wrap">
+          <h2>次に確認する</h2>
+          <div class="next-links">
+            <a href="faq.html"
+              ><span><b>よくある質問</b>Windows・GPU・チューナーの併用</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html"
+              ><span><b>Miruneの機能を確認する</b>録画・変換・再生・検索</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand">
+          <a class="brand" href="index.html"
+            ><img src="images/icon.svg" alt="" width="36" height="36" /><b>Mirune</b></a
+          >
+          <p>レコーダーの全録体験を、PCでも。</p>
+          <a class="foot-github" href="https://github.com/fusengum/mirune"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+              /></svg
+            >GitHub</a
+          >
+        </div>
+        <nav aria-label="ページ（下）">
+          <div>
+            <h2>Miruneを知る</h2>
+            <a href="index.html#zenroku">予約のない全録</a><a href="features.html">機能</a
+            ><a href="immersive.html">イマーシブ</a><a href="screens.html">画面</a>
+          </div>
+          <div>
+            <h2>導入を検討する</h2>
+            <a href="environment.html">必要なもの</a
+            ><a href="environment.html#tuners">対応チューナー</a
+            ><a href="environment.html#disk">ハードディスクの容量</a
+            ><a href="faq.html">よくある質問</a>
+          </div>
+          <div>
+            <h2>開発</h2>
+            <a href="https://fusengum.github.io/mirune-dtv/">技術者向けのページ</a
+            ><a href="ai.html">AIを使用した開発</a
+            ><a href="ai.html#software">使用しているソフトウェア</a
+            ><a href="https://github.com/fusengum/mirune">GitHub</a>
+          </div>
+        </nav>
+        <p class="foot-note">
+          ソースコードは公開準備中です（MIT
+          Licenseの予定）。録画した番組は、私的利用の範囲で使用してください。このサイトの番組・局・映像は、架空のものです。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

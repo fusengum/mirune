@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AIを使用した開発について — Mirune</title>
+    <meta
+      name="description"
+      content="Miruneは、AIを使用して開発しています。変更の確認の流れと、5つの決まりを紹介します。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mirune" />
+    <meta property="og:title" content="AIを使用した開発について — Mirune" />
+    <meta
+      property="og:description"
+      content="Miruneは、AIを使用して開発しています。変更の確認の流れと、5つの決まりを紹介します。"
+    />
+    <meta property="og:url" content="https://fusengum.github.io/mirune/ai.html" />
+    <meta property="og:image" content="https://fusengum.github.io/mirune/images/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="レコーダーの全録体験を、PCでも。Mirune" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script src="intro.js"></script>
+    <script src="transition.js"></script>
+    <script src="scroll.js" defer></script>
+    <script src="inview.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html"
+          ><img src="images/icon.svg" alt="" width="30" height="30" /><span>Mirune</span></a
+        >
+        <nav class="site-nav" aria-label="ページ">
+          <a href="features.html">機能</a>
+          <a href="immersive.html">イマーシブ</a>
+          <a href="screens.html">画面</a>
+          <a href="environment.html">必要なもの</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="ai.html" aria-current="page">AIを使用した開発</a>
+        </nav>
+        <a class="github" href="https://github.com/fusengum/mirune" aria-label="GitHubのリポジトリ"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+
+    <main class="sub">
+      <div class="page-head">
+        <div class="wrap">
+          <h1>AIを使用した開発について</h1>
+          <p class="lead">
+            <span class="line"
+              >Miruneの開発には、AIコーディングエージェント（Claude Code）を使用しています。</span
+            >
+            <span class="line">AIを使用しているからこそ、確認を大切にしています。</span>
+          </p>
+        </div>
+      </div>
+      <section id="flow">
+        <div class="wrap">
+          <h2>確認できない変更は、<wbr />リリースしません。</h2>
+          <p class="section-lead">
+            <span class="line"
+              >テストと実機での確認のどちらかを通過しない変更は、実装に戻します。</span
+            >
+          </p>
+          <div class="gate">
+            <svg
+              class="gate-back"
+              viewBox="0 0 200 50"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M194 46C160 2 40 2 6 46" /></svg
+            ><i class="gate-dot" aria-hidden="true"></i>
+            <ol>
+              <li>
+                <svg class="gate-node" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring" cx="18" cy="18" r="12" /></svg
+                ><b>決定</b><span>仕様と画面を、開発者が決定</span>
+              </li>
+              <li>
+                <svg class="gate-node" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring" cx="18" cy="18" r="12" /></svg
+                ><b>実装</b><span>AIが、コードを作成</span>
+              </li>
+              <li>
+                <svg class="gate-node" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring" cx="18" cy="18" r="12" />
+                  <g class="ng">
+                    <circle cx="18" cy="18" r="18" />
+                    <path d="M12 12l12 12M24 12L12 24" />
+                  </g>
+                  <g class="ok">
+                    <circle cx="18" cy="18" r="18" />
+                    <path d="M10.5 18.5l5 5 10-11" />
+                  </g></svg
+                ><b>テスト</b><span>変更のたびに、自動で実行</span>
+              </li>
+              <li>
+                <svg class="gate-node" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring" cx="18" cy="18" r="12" />
+                  <g class="ok">
+                    <circle cx="18" cy="18" r="18" />
+                    <path d="M10.5 18.5l5 5 10-11" />
+                  </g></svg
+                ><b>実機での確認</b><span>チューナーとPCで、動作を確認</span>
+              </li>
+              <li>
+                <svg class="gate-node" viewBox="0 0 36 36" aria-hidden="true">
+                  <circle class="ring" cx="18" cy="18" r="12" />
+                  <g class="ok">
+                    <circle cx="18" cy="18" r="18" />
+                    <path d="M10.5 18.5l5 5 10-11" />
+                  </g></svg
+                ><b>リリース</b><span>確認した変更のみ</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+      <section id="rules">
+        <div class="wrap">
+          <h2>5つの決まり</h2>
+          <dl class="rows say strong">
+            <div>
+              <dt>仕様と画面は、<wbr />開発者が決定する</dt>
+              <dd>
+                画面は、先に配置を決定してから作成します。完成した画面は、実際に使用して確認します。
+              </dd>
+            </div>
+            <div>
+              <dt>同じ機能を、<wbr />一から作成しない</dt>
+              <dd>
+                受信・変換・字幕などには、実績のあるソフトウェアを使用します。<span class="line see"
+                  >詳しくは、<a href="#software">使用しているソフトウェア</a
+                  >を確認してください。</span
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>テストを通過しない変更は、<wbr />取り込まない</dt>
+              <dd>単体テスト・結合テスト・型チェック・lintを、変更のたびに自動で実行します。</dd>
+            </div>
+            <div>
+              <dt>実機で確認してから、<wbr />リリースする</dt>
+              <dd>
+                実際のチューナーと録画サーバーで、動作を確認します。<span class="line see"
+                  >詳しくは、<a href="environment.html#tuners">動作を確認した環境</a
+                  >を確認してください。</span
+                >
+              </dd>
+            </div>
+            <div>
+              <dt>確認していないことを、<wbr />動作すると記載しない</dt>
+              <dd>対応チューナーも、確認したものと確認していないものを分けて記載しています。</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+      <section id="software">
+        <div class="wrap">
+          <h2>使用しているソフトウェア</h2>
+          <p class="section-lead">
+            <span class="line">多くのオープンソースのソフトウェアに支えられています。</span>
+            <span class="line">各ソフトウェアのライセンスに従って使用しています。</span>
+          </p>
+          <div class="table-wrap">
+            <table>
+              <tbody>
+                <tr>
+                  <th scope="row">録画と受信</th>
+                  <td>
+                    <a href="https://github.com/mirakc/mirakc">mirakc</a>、<a
+                      href="https://github.com/kazuki0824/recisdb-rs"
+                      >recisdb</a
+                    >、<a href="https://github.com/tsukumijima/ISDBScanner">ISDBScanner</a>、<a
+                      href="https://github.com/tsukumijima/libaribb25"
+                      >libaribb25</a
+                    >、<a href="https://github.com/nekohkr/dantto4k">dantto4k</a>、<a
+                      href="https://github.com/tsduck/tsduck"
+                      >TSDuck</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">変換と再生</th>
+                  <td>
+                    <a href="https://github.com/rigaya/tsreplace">tsreplace</a>、<a
+                      href="https://github.com/rigaya/NVEnc"
+                      >NVEncC</a
+                    >、<a href="https://github.com/rigaya/QSVEnc">QSVEncC</a>、<a
+                      href="https://github.com/rigaya/VCEEnc"
+                      >VCEEncC</a
+                    >、<a href="https://ffmpeg.org/">FFmpeg</a>、<a
+                      href="https://github.com/xtne6f/tsreadex"
+                      >tsreadex</a
+                    >、<a href="https://github.com/video-dev/hls.js">hls.js</a>、<a
+                      href="https://github.com/monyone/aribb24.js"
+                      >aribb24.js</a
+                    >、<a href="https://github.com/otya128/web-bml">web-bml</a>、<a
+                      href="https://github.com/otya128/arib-mmt-tlv-ts"
+                      >arib-mmt-tlv-ts</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">CM解析</th>
+                  <td>
+                    <a href="https://github.com/tobitti0/join_logo_scp">join_logo_scp</a>、<a
+                      href="https://github.com/tobitti0/logoframe"
+                      >logoframe</a
+                    >、<a href="https://github.com/tobitti0/chapter_exe">chapter_exe</a>、<a
+                      href="https://github.com/tobitti0/dtvindex"
+                      >dtvindex</a
+                    >
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">文字起こしとテロップ</th>
+                  <td>
+                    <a href="https://github.com/SYSTRAN/faster-whisper">faster-whisper</a>、<a
+                      href="https://github.com/RapidAI/RapidOCR"
+                      >RapidOCR</a
+                    >、PP-OCRv5（<a href="https://github.com/PaddlePaddle/PaddleOCR">PaddleOCR</a
+                    >）ほか
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">画面とサーバー</th>
+                  <td>
+                    <a href="https://github.com/vercel/next.js">Next.js</a>、<a
+                      href="https://github.com/facebook/react"
+                      >React</a
+                    >、<a href="https://www.postgresql.org/">PostgreSQL</a>、<a
+                      href="https://redis.io/"
+                      >Redis</a
+                    >、<a href="https://github.com/taskforcesh/bullmq">BullMQ</a>ほか
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="next">
+        <div class="wrap">
+          <h2>次に確認する</h2>
+          <div class="next-links">
+            <a href="environment.html"
+              ><span><b>必要なものを確認する</b>PC・チューナー・HDD</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html"
+              ><span><b>Miruneの機能を確認する</b>録画・変換・再生・検索</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand">
+          <a class="brand" href="index.html"
+            ><img src="images/icon.svg" alt="" width="36" height="36" /><b>Mirune</b></a
+          >
+          <p>レコーダーの全録体験を、PCでも。</p>
+          <a class="foot-github" href="https://github.com/fusengum/mirune"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+              /></svg
+            >GitHub</a
+          >
+        </div>
+        <nav aria-label="ページ（下）">
+          <div>
+            <h2>Miruneを知る</h2>
+            <a href="index.html#zenroku">予約のない全録</a><a href="features.html">機能</a
+            ><a href="immersive.html">イマーシブ</a><a href="screens.html">画面</a>
+          </div>
+          <div>
+            <h2>導入を検討する</h2>
+            <a href="environment.html">必要なもの</a
+            ><a href="environment.html#tuners">対応チューナー</a
+            ><a href="environment.html#disk">ハードディスクの容量</a
+            ><a href="faq.html">よくある質問</a>
+          </div>
+          <div>
+            <h2>開発</h2>
+            <a href="https://fusengum.github.io/mirune-dtv/">技術者向けのページ</a
+            ><a href="ai.html">AIを使用した開発</a
+            ><a href="ai.html#software">使用しているソフトウェア</a
+            ><a href="https://github.com/fusengum/mirune">GitHub</a>
+          </div>
+        </nav>
+        <p class="foot-note">
+          ソースコードは公開準備中です（MIT
+          Licenseの予定）。録画した番組は、私的利用の範囲で使用してください。このサイトの番組・局・映像は、架空のものです。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

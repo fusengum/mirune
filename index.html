@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mirune — レコーダーの全録体験を、PCでも。</title>
+    <meta
+      name="description"
+      content="Miruneは、チューナーを接続したPCを、全録レコーダーにするソフトウェアです。選択した局を24時間録画し、放送が終わった番組を、PC・スマホのブラウザから好きなときに視聴できます。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mirune" />
+    <meta property="og:title" content="Mirune — レコーダーの全録体験を、PCでも。" />
+    <meta
+      property="og:description"
+      content="Miruneは、チューナーを接続したPCを、全録レコーダーにするソフトウェアです。選択した局を24時間録画し、放送が終わった番組を、PC・スマホのブラウザから好きなときに視聴できます。"
+    />
+    <meta property="og:url" content="https://fusengum.github.io/mirune/" />
+    <meta property="og:image" content="https://fusengum.github.io/mirune/images/ogp.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="レコーダーの全録体験を、PCでも。Mirune" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="images/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme.js"></script>
+    <script src="intro.js"></script>
+    <script src="transition.js"></script>
+    <script src="scroll.js" defer></script>
+    <script src="inview.js" defer></script>
+    <script src="tour.js" defer></script>
+    <script src="zenroku.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="index.html" aria-current="page"
+          ><img src="images/icon.svg" alt="" width="30" height="30" /><span>Mirune</span></a
+        >
+        <nav class="site-nav" aria-label="ページ">
+          <a href="features.html">機能</a>
+          <a href="immersive.html">イマーシブ</a>
+          <a href="screens.html">画面</a>
+          <a href="environment.html">必要なもの</a>
+          <a href="faq.html">よくある質問</a>
+          <a href="ai.html">AIを使用した開発</a>
+        </nav>
+        <a class="github" href="https://github.com/fusengum/mirune" aria-label="GitHubのリポジトリ"
+          ><svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+            /></svg
+        ></a>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="hero">
+        <div class="hero-deco" aria-hidden="true"></div>
+        <div class="wrap">
+          <div>
+            <div class="hero-title">
+              <img src="images/icon.svg" alt="" width="72" height="72" />
+              <h1>Mirune</h1>
+            </div>
+            <p class="tagline">レコーダーの全録体験を、PCでも。</p>
+            <p class="lead">
+              <span class="line"
+                >Miruneは、チューナーを接続したPCを、全録レコーダーにするソフトウェアです。</span
+              >
+              <span class="line"
+                >選択した局を24時間録画し、放送が終わった番組を、PC・スマホのブラウザから好きなときに視聴できます。</span
+              >
+            </p>
+            <div class="buttons">
+              <a class="button" href="#zenroku">全録の仕組みを確認する</a>
+              <a class="button secondary" href="features.html">機能を確認する</a>
+            </div>
+            <p class="notice">
+              ソースコードは公開準備中です。<br /><a href="https://fusengum.github.io/mirune-dtv/"
+                >より技術的な内容はこちら</a
+              >
+            </p>
+          </div>
+          <div class="hero-visual">
+            <img
+              class="pc"
+              src="images/n-guide.webp"
+              alt="PCで表示した番組表。局ごとの列に、番組がジャンルの色で並んでいる"
+              width="1920"
+              height="1200"
+            />
+            <img
+              class="phone"
+              src="images/p-home.webp"
+              alt="スマホで表示したホーム"
+              width="780"
+              height="1688"
+            />
+          </div>
+        </div>
+      </div>
+
+      <section id="zenroku" class="zenroku">
+        <div class="wrap">
+          <h2 class="big">予約のない、本当の全録を。</h2>
+          <p class="big-lead">
+            <span class="line"
+              >これまで、PCでの全録の多くは、予約の条件を空にして、すべての番組を予約する方法でした。</span
+            >
+            <span class="line">Miruneは、番組を予約せずに、局を24時間録画し続けます。</span>
+            <span class="line"
+              >だから、過去の番組表をさかのぼって、見逃した番組も視聴できます。</span
+            >
+          </p>
+          <div class="versus">
+            <div class="versus-old">
+              <h3>これまでのPCの全録</h3>
+              <div class="res" aria-hidden="true">
+                <ul>
+                  <li><em>予約</em>19:00 イブニングニュース</li>
+                  <li><em>予約</em>19:00 趣味の園芸</li>
+                  <li><em>予約</em>19:00 クイズ・ミルネ</li>
+                  <li><em>予約</em>19:00 動物ふれあい日記</li>
+                  <li><em>予約</em>19:30 自然紀行「北の湿原」</li>
+                  <li><em>予約</em>19:30 やさしい経済講座</li>
+                  <li><em>予約</em>20:00 大河ドラマ「風の城下町」</li>
+                  <li><em>予約</em>20:00 ピアノの名曲アルバム</li>
+                  <li><em>予約</em>20:00 週末の旅ガイド</li>
+                  <li><em>予約</em>20:00 プロ野球中継</li>
+                  <li><em>予約</em>20:45 ニュース・ナイン</li>
+                  <li><em>予約</em>21:00 美術の扉</li>
+                  <li><em>予約</em>21:00 連続ドラマ「ひだまりの家」</li>
+                </ul>
+                <ul>
+                  <li><em>予約</em>19:00 イブニングニュース</li>
+                  <li><em>予約</em>19:00 趣味の園芸</li>
+                  <li><em>予約</em>19:00 クイズ・ミルネ</li>
+                  <li><em>予約</em>19:00 動物ふれあい日記</li>
+                  <li><em>予約</em>19:30 自然紀行「北の湿原」</li>
+                  <li><em>予約</em>19:30 やさしい経済講座</li>
+                  <li><em>予約</em>20:00 大河ドラマ「風の城下町」</li>
+                  <li><em>予約</em>20:00 ピアノの名曲アルバム</li>
+                  <li><em>予約</em>20:00 週末の旅ガイド</li>
+                  <li><em>予約</em>20:00 プロ野球中継</li>
+                  <li><em>予約</em>20:45 ニュース・ナイン</li>
+                  <li><em>予約</em>21:00 美術の扉</li>
+                  <li><em>予約</em>21:00 連続ドラマ「ひだまりの家」</li>
+                </ul>
+              </div>
+              <p>すべての番組を予約するため、<br />予約が番組の数だけ並びます。</p>
+            </div>
+            <div class="versus-new">
+              <h3>Miruneの全録</h3>
+              <div class="epg" aria-hidden="true">
+                <div class="epg-head">
+                  <span>みるね総合</span><span>みるね教育</span><span>こもれびテレビ</span
+                  ><span>ほしぞら放送</span>
+                </div>
+                <div class="epg-body">
+                  <div
+                    class="epg-cell g-news"
+                    style="--col: 1; --from: 0; --to: 30"
+                    data-from="0"
+                    data-to="30"
+                  >
+                    <b>イブニングニュース</b>
+                  </div>
+                  <div
+                    class="epg-cell g-info"
+                    style="--col: 1; --from: 30; --to: 60"
+                    data-from="30"
+                    data-to="60"
+                  >
+                    <b>自然紀行「北の湿原」</b>
+                  </div>
+                  <div
+                    class="epg-cell g-drama"
+                    style="--col: 1; --from: 60; --to: 105"
+                    data-from="60"
+                    data-to="105"
+                  >
+                    <b>大河ドラマ「風の城下町」</b>
+                  </div>
+                  <div
+                    class="epg-cell g-news"
+                    style="--col: 1; --from: 105; --to: 180"
+                    data-from="105"
+                    data-to="180"
+                  >
+                    <b>ニュース・ナイン</b>
+                  </div>
+                  <div
+                    class="epg-cell g-info"
+                    style="--col: 2; --from: 0; --to: 30"
+                    data-from="0"
+                    data-to="30"
+                  >
+                    <b>趣味の園芸</b>
+                  </div>
+                  <div
+                    class="epg-cell g-info"
+                    style="--col: 2; --from: 30; --to: 60"
+                    data-from="30"
+                    data-to="60"
+                  >
+                    <b>やさしい経済講座</b>
+                  </div>
+                  <div
+                    class="epg-cell g-music"
+                    style="--col: 2; --from: 60; --to: 120"
+                    data-from="60"
+                    data-to="120"
+                  >
+                    <b>ピアノの名曲アルバム</b>
+                  </div>
+                  <div
+                    class="epg-cell g-music"
+                    style="--col: 2; --from: 120; --to: 180"
+                    data-from="120"
+                    data-to="180"
+                  >
+                    <b>美術の扉</b>
+                  </div>
+                  <div
+                    class="epg-cell g-variety"
+                    style="--col: 3; --from: 0; --to: 60"
+                    data-from="0"
+                    data-to="60"
+                  >
+                    <b>クイズ・ミルネ</b>
+                  </div>
+                  <div
+                    class="epg-cell g-variety"
+                    style="--col: 3; --from: 60; --to: 120"
+                    data-from="60"
+                    data-to="120"
+                    data-pick=""
+                  >
+                    <b>週末の旅ガイド</b>
+                  </div>
+                  <div
+                    class="epg-cell g-drama"
+                    style="--col: 3; --from: 120; --to: 180"
+                    data-from="120"
+                    data-to="180"
+                  >
+                    <b>連続ドラマ「ひだまりの家」</b>
+                  </div>
+                  <div
+                    class="epg-cell g-info"
+                    style="--col: 4; --from: 0; --to: 60"
+                    data-from="0"
+                    data-to="60"
+                  >
+                    <b>動物ふれあい日記</b>
+                  </div>
+                  <div
+                    class="epg-cell g-sports"
+                    style="--col: 4; --from: 60; --to: 180"
+                    data-from="60"
+                    data-to="180"
+                  >
+                    <b>プロ野球中継</b>
+                  </div>
+                  <div class="epg-now"><span>現在</span></div>
+                  <div class="epg-player">
+                    <img src="images/morph-3.webp" alt="" width="400" height="225" />
+                    <div><b>週末の旅ガイド</b>予約していなくても、再生できます</div>
+                  </div>
+                </div>
+              </div>
+              <p>
+                最初に局を選択すると、あとは自動で録画を続けます。<br />放送が終わった番組は、番組表から選択して視聴できます。
+              </p>
+            </div>
+          </div>
+          <ul class="zen-points">
+            <li>
+              <b>予約が不要</b
+              >番組を選択するのは、録画のときではなく、視聴するときです。全録していない局の番組などは、手動で予約録画できます。
+            </li>
+            <li><b>放送中でも、最初から</b>途中で気付いた番組も、最初から再生できます。</li>
+            <li><b>整理も自動</b>期間を過ぎた番組は自動で削除し、残したい番組は残せます。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>Miruneとは</h2>
+          <p class="section-lead">
+            <span class="line">Miruneは、録画サーバーにするPCにインストールして使用します。</span
+            ><span class="line">番組表や再生の画面は、PC・スマホのブラウザで開きます。</span>
+          </p>
+          <div class="tour" role="region" aria-label="主な画面">
+            <div class="tour-controls" hidden>
+              <button type="button" class="tour-tab" aria-current="true">ホーム</button>
+              <button type="button" class="tour-tab">番組表</button>
+              <button type="button" class="tour-tab">番組の詳細</button>
+              <button type="button" class="tour-tab">プレーヤー</button>
+              <button type="button" class="tour-tab">検索</button>
+              <button type="button" class="tour-toggle" aria-label="自動の切り替えを停止">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="pause" d="M8 5v14M16 5v14" />
+                  <path class="play" d="M8 5l11 7-11 7z" />
+                </svg>
+              </button>
+            </div>
+            <div class="tour-track">
+              <figure class="tour-slide">
+                <img
+                  src="images/n-home.webp"
+                  alt="ホーム。全録の状態、各画面への入口、続きから視聴の一覧"
+                  width="1920"
+                  height="1200"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <b>ホーム</b>続きから視聴する番組と新しく録画された番組、全録の状態を表示します。
+                </figcaption>
+              </figure>
+              <figure class="tour-slide">
+                <img
+                  src="images/n-guide.webp"
+                  alt="番組表。局ごとの列に、番組がジャンルの色で並んでいる"
+                  width="1920"
+                  height="1200"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <b>番組表</b>放送済みの番組を選択すると、予約していなくても、すぐに視聴できます。
+                </figcaption>
+              </figure>
+              <figure class="tour-slide">
+                <img
+                  src="images/n-detail.webp"
+                  alt="番組の詳細。番組の内容と出演者、「残す」などのボタン"
+                  width="1920"
+                  height="1200"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <b>番組の詳細</b>出演者や番組の内容を確認し、再生や「残す」の操作ができます。
+                </figcaption>
+              </figure>
+              <figure class="tour-slide">
+                <img
+                  src="images/n-player.webp"
+                  alt="プレーヤー。位置のバーにCMの区間が色で示され、右に同じシリーズの回が並んでいる"
+                  width="1920"
+                  height="1200"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <b>プレーヤー</b
+                  >CMの区間を色で表示し、自動でスキップできます。続きの位置は、ユーザーごとに記録します。
+                </figcaption>
+              </figure>
+              <figure class="tour-slide">
+                <img
+                  src="images/n-search.webp"
+                  alt="「温泉」の検索結果。言葉が出た場面が、時刻とともに並んでいる"
+                  width="1920"
+                  height="1200"
+                  loading="lazy"
+                />
+                <figcaption>
+                  <b>検索</b>番組の字幕・音声・テロップから、場面を検索できます。
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <a class="im-card" href="immersive.html">
+            <img src="images/im-home.webp" alt="" width="1920" height="1200" loading="lazy" />
+            <span
+              ><b>配信サービスのような画面が、お好きですか？</b
+              >画面の表示「イマーシブ」を確認する</span
+            >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+          </a>
+          <h3 class="diagram-title">録画から視聴までの仕組み</h3>
+          <p class="section-lead">
+            <span class="line">チューナーで受信した放送を、録画サーバーが録画します。</span
+            ><span class="line">視聴する端末には、アプリのインストールは不要です。</span>
+          </p>
+          <div class="diagram">
+            <div class="flow">
+              <div class="flow-step">
+                <svg class="flow-art" aria-hidden="true"><use href="images/flow.svg#tuner" /></svg
+                ><b>チューナー</b><small>地デジ・BS・CSを受信</small>
+              </div>
+              <div class="flow-link"><span>放送</span><i aria-hidden="true"></i></div>
+              <div class="flow-step main">
+                <svg class="flow-art" aria-hidden="true"><use href="images/flow.svg#server" /></svg
+                ><b>録画サーバー（Mirune）</b>
+                <ul class="flow-tags">
+                  <li>全録</li>
+                  <li>予約録画</li>
+                  <li>変換</li>
+                  <li>保存</li>
+                </ul>
+              </div>
+              <div class="flow-link"><span>LAN</span><i aria-hidden="true"></i></div>
+              <div class="flow-step">
+                <svg class="flow-art" aria-hidden="true"><use href="images/flow.svg#browser" /></svg
+                ><b>PC・スマホ</b><small>ブラウザで視聴</small>
+              </div>
+            </div>
+            <p class="feature-note">
+              チューナーは、同じLANの別のマシンに接続したものも使用できます（<a
+                href="environment.html#layout"
+                >構成の例</a
+              >）。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="uses">
+        <div class="wrap">
+          <h2>こんなときに</h2>
+          <div class="uses">
+            <div class="use">
+              <div>
+                <h3>「さっきの番組、すごかった」と<br />SNSで話題になったとき</h3>
+                <p>
+                  放送が終わってから気付いても、録画されています。番組表から選択して、すぐに視聴できます。
+                </p>
+              </div>
+              <div class="sns">
+                <p class="trend">話題のキーワード<b>#週末の旅ガイド</b></p>
+                <div class="post">
+                  <i style="--c: #0f766e">た</i>
+                  <div>
+                    <p class="who"><b>たびすけ</b>3分前</p>
+                    <p>
+                      雪見の露天風呂を1人で40年守ってきたご主人の話、もう涙が止まらない…
+                      <span>#週末の旅ガイド</span>
+                    </p>
+                    <small>♡ 1,284</small>
+                  </div>
+                </div>
+                <div class="post">
+                  <i style="--c: #b45309">み</i>
+                  <div>
+                    <p class="who"><b>みかん</b>1分前</p>
+                    <p>
+                      最後の「また来年」のひと言で全部持っていかれた。今年いちばんの回かも
+                      <span>#週末の旅ガイド</span>
+                    </p>
+                    <small>♡ 862</small>
+                  </div>
+                </div>
+                <p class="think">予約してないけど、気になる…</p>
+                <img
+                  src="images/use-guide.webp"
+                  alt="番組表で、放送が終わった番組を選択した画面。「再生する」のボタンがある"
+                  width="1440"
+                  height="1000"
+                  loading="lazy"
+                />
+                <p class="think">なるほど、こういう話だったのか！</p>
+              </div>
+            </div>
+            <div class="use">
+              <div>
+                <h3>見逃したドラマを、<br />イッキ見したいとき</h3>
+                <p>
+                  予約を忘れた回も、全録の局なら録画されています。次の回まで、続けて再生できます。
+                </p>
+              </div>
+              <img
+                class="tall"
+                src="images/use-series.webp"
+                alt="再生の画面の「同じシリーズ」。ドラマの前の回が並んでいる"
+                width="640"
+                height="720"
+                loading="lazy"
+              />
+            </div>
+            <div class="use">
+              <div>
+                <h3>番組で紹介されたあの場所を、<br />もう一度確認したいとき</h3>
+                <p>
+                  「温泉」と検索すると、会話や画面のテロップから、紹介された場面が見つかります。そのまま再生できます。
+                </p>
+              </div>
+              <img
+                src="images/use-search.webp"
+                alt="「温泉」の検索結果。音声とテロップから見つかった場面が、時刻とともに並んでいる"
+                width="1440"
+                height="840"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <ul class="uses-more">
+            <li><b>推しの出演シーン</b>を、名前ですべて検索</li>
+            <li><b>タブレットで視聴した番組の続き</b>を、外出先のスマホで再生</li>
+            <li><b>好みに合いそうな番組</b>を、おすすめから発見</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>主な機能</h2>
+          <div class="rows links">
+            <a href="features.html#recording"
+              ><b>全録</b><span>選択した局を、24時間録画します。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html#recording"
+              ><b>予約録画</b><span>番組・シリーズ・検索の条件で予約できます。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html#storage"
+              ><b>自動の変換と削除</b><span>容量を抑えて保存し、期間を過ぎた番組を削除します。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html#search"
+              ><b>字幕・音声・テロップの検索</b><span>番組の中の言葉から、場面を検索できます。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html#viewers"
+              ><b>ユーザーごとの記録</b
+              ><span>続きの位置やおすすめを、ユーザーごとに管理します。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" /></svg></a
+            ><a href="features.html#display"
+              ><b>2つの画面の表示</b><span>通常の表示と、イマーシブから選択できます。</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </div>
+          <div class="buttons">
+            <a class="button secondary" href="features.html">すべての機能を確認する</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="craft" class="craft">
+        <div class="wrap">
+          <p class="craft-quote">「できないこと」は、<br />あってはならない。</p>
+          <p class="craft-lead">
+            <span class="line">既存の録画ソフトで対応できていることは、Miruneでも対応する。</span>
+            <span class="line"
+              >この方針で、放送ならではの事情に<b>9つの工夫</b>で応えています。</span
+            >
+          </p>
+          <div class="craft-items">
+            <div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar"><i style="--w: 62%">予定</i></div>
+                <div class="bar on">
+                  <i style="--w: 62%">録画</i><i class="plus" style="--w: 26%">延長</i>
+                </div>
+              </div>
+              <h3>延長しても、最後まで</h3>
+              <p>延長された部分まで、1本の番組として視聴できます。</p>
+            </div>
+            <div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar cut"><i style="--w: 38%"></i><i style="--w: 50%"></i></div>
+                <div class="bar on"><i style="--w: 100%">1本の番組</i></div>
+              </div>
+              <h3>受信が中断しても、1本で</h3>
+              <p>分割された録画も、1本につないで再生します。</p>
+            </div>
+            <div>
+              <div class="bars" aria-hidden="true">
+                <div class="bar">
+                  <i style="--w: 54%">映像・音声</i><i class="data" style="--w: 46%">データ放送</i>
+                </div>
+                <div class="bar on"><i style="--w: 54%">映像・音声</i></div>
+              </div>
+              <h3>容量を、半分程度に</h3>
+              <p>データ放送の除外で、番組によっては大幅に削減できます。</p>
+            </div>
+          </div>
+          <a class="button light" href="features.html#broadcast">9つの工夫を確認する</a>
+        </div>
+      </section>
+
+      <section id="stable">
+        <div class="wrap">
+          <h2>安定性が、最優先。</h2>
+          <p class="section-lead">
+            <span class="line">24時間録画を続ける全録で、最も重要なのは安定性です。</span
+            ><span class="line"
+              >Miruneは、1か所の障害で、すべての録画が停止しないように設計しています。</span
+            >
+          </p>
+          <div
+            class="lanes"
+            role="img"
+            aria-label="チューナー3本の録画の図。チューナー2の録画が停止しても、チューナー1と3は録画を続け、チューナー2も自動で再開する"
+          >
+            <div class="lane">
+              <b>チューナー1</b>
+              <div class="lane-track"><i class="rec">録画中</i></div>
+            </div>
+            <div class="lane">
+              <b>チューナー2</b>
+              <div class="lane-track">
+                <i class="rec" style="--w: 42%">録画中</i><i class="gap" style="--w: 10%">停止</i
+                ><i class="rec" style="--w: 48%">自動で再開</i>
+              </div>
+            </div>
+            <div class="lane">
+              <b>チューナー3</b>
+              <div class="lane-track"><i class="rec">録画中</i></div>
+            </div>
+          </div>
+          <div class="memory">
+            <p>
+              <b>録画の処理を分離しても、メモリの使用量はわずかです。</b>4コア・8
+              GBのPCでの実測値です。
+            </p>
+            <dl>
+              <div>
+                <dt>チューナー1本あたりの増加</dt>
+                <dd>約20 MB</dd>
+              </div>
+              <div>
+                <dt>2局の全録の合計</dt>
+                <dd>約70 MB</dd>
+              </div>
+            </dl>
+          </div>
+          <ul class="facts stable">
+            <li>
+              <b>チューナーごとに、独立</b
+              >録画の処理をチューナーごとに分離しています。1つが停止しても、ほかの録画は続きます。
+            </li>
+            <li>
+              <b>停止しても、自動で再開</b
+              >異常を常に監視し、録画の処理が停止した場合は、自動で再起動します。
+            </li>
+            <li>
+              <b>全録専用のチューナー</b
+              >予約録画やライブ視聴とは別のチューナーを使用し、全録の中断を防止します。
+            </li>
+            <li>
+              <b>録画を、最優先で処理</b
+              >CPUを録画に優先して割り当て、変換や文字起こしの同時実行を制限します。
+            </li>
+            <li>
+              <b>更新中も、録画を継続</b
+              >通常の更新は、全録を停止せずに行います。停止が必要な更新は、事前に確認します。
+            </li>
+            <li>
+              <b>異常を、すぐに通知</b
+              >録画の状態を1分ごとに確認し、停止が続く場合はDiscordに通知します。
+            </li>
+          </ul>
+          <p class="tech">
+            構成や実測値などの、より技術的な内容は、<a href="https://fusengum.github.io/mirune-dtv/"
+              >技術者向けのページ</a
+            >で紹介しています。
+          </p>
+        </div>
+      </section>
+
+      <section id="compare">
+        <div class="wrap">
+          <h2>民生レコーダーとの違い</h2>
+          <p class="feature-lead">手軽さなら民生レコーダー、自由さならMiruneです。</p>
+          <div class="strengths">
+            <div class="strength mirune">
+              <h3>Miruneが得意なこと</h3>
+              <ul>
+                <li>全録の局を、あとから追加</li>
+                <li>ハードディスクを、あとから追加</li>
+                <li>字幕・音声・テロップで検索</li>
+                <li>ジャンルごとに画質を設定</li>
+                <li>ユーザーごとに、続きやおすすめを管理</li>
+              </ul>
+            </div>
+            <div class="strength recorder">
+              <h3>民生レコーダーが得意なこと</h3>
+              <ul>
+                <li>テレビに接続するのみで開始</li>
+                <li>リモコンで操作</li>
+                <li>ディスクにダビング</li>
+                <li>静かで、消費電力が小さめ</li>
+                <li>メーカーの保証とサポート</li>
+              </ul>
+            </div>
+          </div>
+          <details class="more compare-all">
+            <summary>すべての項目を比較する</summary>
+            <div>
+              <div class="table-wrap">
+                <table class="compare">
+                  <thead>
+                    <tr>
+                      <th scope="col"><span class="visually-hidden">項目</span></th>
+                      <th scope="col">民生レコーダー</th>
+                      <th scope="col">Mirune</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">始めるまで</th>
+                      <td class="good">
+                        <span class="tag">得意</span>購入して、テレビとアンテナに接続するのみ
+                      </td>
+                      <td>
+                        PC・チューナー・B-CASカードとカードリーダーを用意し、インストーラーを実行。端末でのコマンドの実行が必要
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">操作</th>
+                      <td class="good"><span class="tag">得意</span>テレビのリモコン</td>
+                      <td>PC・スマホのブラウザ。リモコンの十字キーでの操作は今後の予定</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">視聴する画面</th>
+                      <td>テレビの大きな画面</td>
+                      <td>LANの中のPC・スマホのブラウザ。テレビでは、接続したPCのブラウザで視聴</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">全録の局の数</th>
+                      <td>機種ごとに決まった数</td>
+                      <td class="good">
+                        <span class="tag">得意</span>チューナーの追加で、全録の対象の局を追加できる
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">全録の期間</th>
+                      <td>
+                        機種と容量による。全録に特化した上位の機種では、ハイビジョン放送を約28日間<sup
+                          >※</sup
+                        >
+                      </td>
+                      <td>
+                        ディスクの容量と全録する局の数による。放送が終わった番組は変換して、保持期間まで保存
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">録画の容量</th>
+                      <td>
+                        内蔵のハードディスクの容量まで。全録に外付けのハードディスクを使用できる機種は限られる
+                      </td>
+                      <td class="good">
+                        <span class="tag">得意</span
+                        >保存先のハードディスクを複数登録でき、あとから追加できる
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">画質と容量の調整</th>
+                      <td>録画のモードを選択（機種による）</td>
+                      <td class="good">
+                        <span class="tag">得意</span
+                        >放送が終わった番組をGPUで変換。ジャンルごとに画質やフレームレートを設定できる
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">検索</th>
+                      <td>番組名や番組の情報から検索</td>
+                      <td class="good">
+                        <span class="tag">得意</span>字幕・音声・テロップからも場面を検索できる
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">BS4K</th>
+                      <td class="good">
+                        <span class="tag">得意</span>4Kに対応した機種で録画できる
+                      </td>
+                      <td>対応する機器で予約録画と再生ができる。全録は対象外</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ディスクへのダビング</th>
+                      <td class="good">
+                        <span class="tag">得意</span
+                        >ブルーレイなどのディスクにダビングして保管できる
+                      </td>
+                      <td>ディスクへのダビングはできない</td>
+                    </tr>
+
+                    <tr>
+                      <th scope="row">電気代と音</th>
+                      <td class="good">
+                        <span class="tag">得意</span>録画のための機器のため、消費電力と音は小さめ
+                      </td>
+                      <td>PCを24時間動作させるため、PCの構成によっては消費電力と音が大きい</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">保証とサポート</th>
+                      <td class="good">
+                        <span class="tag">得意</span>メーカーの保証とサポートがある
+                      </td>
+                      <td>オープンソースのソフトウェアのため、保証とサポートはない</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">費用</th>
+                      <td>本体の購入費用</td>
+                      <td>ソフトウェアは無料。PC・チューナー・ハードディスクは各自で用意</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="table-note">
+                ※パナソニックの全自動ディーガの公式の値（15倍録モード。約1.6
+                Mbpsで、放送のDR（BSのハイビジョンで約24 Mbps）より強く圧縮する）。10
+                TBの4X1010は8チャンネル、6
+                TBの2X610は10チャンネルを約28日間。チャンネルの数を減らすと、4
+                TBの2X410の6チャンネル×約36日間のように、さらに長い機種もある。BS・CSの全録には、追加のチャンネルが必要。
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="next">
+        <div class="wrap">
+          <h2>次に確認する</h2>
+          <div class="next-links">
+            <a href="features.html"
+              ><span><b>機能をすべて確認する</b>録画・変換・再生・検索</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+            <a href="environment.html"
+              ><span><b>必要なものを確認する</b>PC・チューナー・ハードディスク</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+            <a href="faq.html"
+              ><span><b>よくある質問</b>費用・Windows・外出先からの視聴</span
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="foot-brand">
+          <a class="brand" href="index.html"
+            ><img src="images/icon.svg" alt="" width="36" height="36" /><b>Mirune</b></a
+          >
+          <p>レコーダーの全録体験を、PCでも。</p>
+          <a class="foot-github" href="https://github.com/fusengum/mirune"
+            ><svg viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+              /></svg
+            >GitHub</a
+          >
+        </div>
+        <nav aria-label="ページ（下）">
+          <div>
+            <h2>Miruneを知る</h2>
+            <a href="index.html#zenroku">予約のない全録</a><a href="features.html">機能</a
+            ><a href="immersive.html">イマーシブ</a><a href="screens.html">画面</a>
+          </div>
+          <div>
+            <h2>導入を検討する</h2>
+            <a href="environment.html">必要なもの</a
+            ><a href="environment.html#tuners">対応チューナー</a
+            ><a href="environment.html#disk">ハードディスクの容量</a
+            ><a href="faq.html">よくある質問</a>
+          </div>
+          <div>
+            <h2>開発</h2>
+            <a href="https://fusengum.github.io/mirune-dtv/">技術者向けのページ</a
+            ><a href="ai.html">AIを使用した開発</a
+            ><a href="ai.html#software">使用しているソフトウェア</a
+            ><a href="https://github.com/fusengum/mirune">GitHub</a>
+          </div>
+        </nav>
+        <p class="foot-note">
+          ソースコードは公開準備中です（MIT
+          Licenseの予定）。録画した番組は、私的利用の範囲で使用してください。このサイトの番組・局・映像は、架空のものです。
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
