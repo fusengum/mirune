@@ -1576,6 +1576,28 @@ section + section {
   display: inline-block;
   padding: 6px 0;
 }
+/* ヒーローの注意事項：淡い色を敷いたカード（明るい表示・暗い表示のどちらでも、注意の色を薄く混ぜる） */
+.notice-card {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--warn-text) 35%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn-text) 12%, transparent);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.notice-card b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--warn-text);
+}
+.notice-card a {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 4px 0;
+  font-weight: 700;
+}
 
 .notice {
   margin: 16px 0 0;
