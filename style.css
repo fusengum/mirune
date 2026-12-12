@@ -975,6 +975,120 @@ html.dark .zenroku {
   color: var(--text);
 }
 
+/* 使い方に合わせて */
+.styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* 段階・画像・見出し・説明・できること・必要なものの6行を、3枚のカードで揃える */
+.style {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.style-step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 16px;
+  color: var(--text-sub);
+  font-size: 15px;
+  font-weight: 700;
+}
+.style-step i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-style: normal;
+  font-size: 14px;
+}
+.style img {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.style h3 {
+  margin: 20px 0 8px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+.style > p:not(.style-step) {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.style-can {
+  margin: 16px 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.style-can li {
+  position: relative;
+  padding: 6px 0 6px 24px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.style-can li::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 4px;
+  width: 9px;
+  height: 5px;
+  border-bottom: 2px solid var(--keep);
+  border-left: 2px solid var(--keep);
+  transform: rotate(-45deg);
+}
+.style-need {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.style-need dt {
+  width: 100%;
+  margin-bottom: 4px;
+  color: var(--text-sub);
+  font-size: 13px;
+}
+.style-need dd {
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: 13px;
+}
+.style-need .add {
+  background: var(--tint);
+  color: var(--link);
+  font-weight: 700;
+}
+.style-need .none {
+  background: var(--tint-keep);
+  color: var(--ok-text);
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .styles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 主な機能のカード：機能のページへのリンク */
 a.card {
   color: var(--text-body);
