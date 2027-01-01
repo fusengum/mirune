@@ -1,0 +1,326 @@
+/*
+ * 1行 = 再生へのリンクと、保存のボタン（ボタンをリンクの中に入れられないので横に並べる）。
+ * 印は種類ごとに置き場所を分ける：状態と映像の種類はサムネイルの上、ジャンルは日時の下、
+ * 残している状態は「残す」のボタンの下
+ */
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--color-row-line);
+  background: var(--color-surface);
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+.item:active {
+  background: var(--color-nav-active);
+}
+
+.action {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-right: var(--space-4);
+}
+/* 「残すのをやめる」の確認の文は長いので、行を押しつぶさずに、行の下に全幅で出す */
+.action:has([role='alertdialog']) {
+  flex-basis: 100%;
+  padding: 0 var(--space-4) var(--space-3);
+}
+/*
+ * PCの幅では「残す」「視聴済みにする」を同じ幅にする（いちばん長い7字の文言に合わせる）。文言が切り替わっても、
+ * 行ごとにボタンの位置がずれない。スマホの幅は44pxのアイコンのボタンのまま
+ */
+@media (min-width: 721px) {
+  .action > span > button,
+  .imActions > span > button {
+    min-width: calc(7em + 2 * var(--space-4) + 2px);
+    justify-content: center;
+  }
+}
+
+.row {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'thumb body';
+  align-items: center;
+  gap: var(--space-4) calc(18px * var(--ui-scale));
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.item:hover {
+  background: var(--color-row-hover);
+}
+.row:hover {
+  color: var(--color-text);
+}
+.row > :first-child {
+  grid-area: thumb;
+}
+
+.body {
+  grid-area: body;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* 題名は2行まで（回の名前まで読めるように）。サムネイルの高さに収まる */
+.title {
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+  /* 局名を途中で折らない（「テレ／東」）。日時と局名のあいだの全角の空白や、かっこの前後で折れる */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.expiry {
+  /*
+   * 長い目安は途中で折れず、まとまりごとに次の行へ移る。列より長いとき（ボタンが2つ並ぶ行など）だけ列の中で
+   * 折り返す（nowrapのままだと列からはみ出し、右のボタンの下に重なる）
+   */
+  display: inline-block;
+  max-width: 100%;
+}
+.expiry::before {
+  /* 末尾のU+2060で、区切りのあとでは改行しない（折り返したとき「·」だけが1行に残らないように） */
+  content: '\3000·\3000\2060';
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* 日時の下のジャンルの印 */
+.genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.genres:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* 残している状態の文は出さない（行のアイコンのボタンの色で示す） */
+  /* Badgeのdisplayより強くする（読み込みの順に頼らない） */
+  span.keptStatus {
+    display: none;
+  }
+  /*
+   * 「残す」「視聴済みにする」は行の右の44pxの列（上が「残す」、下が「視聴済みにする」）。
+   * 確認・案内・失敗の文は行の下に全幅で出す
+   */
+  .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row dense;
+    align-items: center;
+  }
+  .row {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .action {
+    display: contents;
+  }
+  .action > :not([role='alertdialog']) {
+    display: contents;
+  }
+  .action button {
+    grid-column: 2;
+    margin-right: var(--space-2);
+  }
+  .action [role='alert'],
+  .action [role='status'],
+  .action [role='alertdialog'] {
+    grid-column: 1 / -1;
+    padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 112px + var(--space-3));
+  }
+  .row {
+    align-items: start;
+    gap: 0 var(--space-3);
+    padding: 10px var(--space-4);
+  }
+  .title {
+    font-size: var(--text-body);
+  }
+  .meta {
+    font-size: 12px;
+  }
+  .expiry {
+    display: block;
+  }
+  .expiry::before {
+    content: none;
+  }
+  .genres {
+    margin-top: 4px;
+  }
+}
+
+/*
+ * イマーシブの行（docs/design/immersive-mode.md §3.7・§13.2）。地に溶け込む行で、
+ * 左の「絵と文字」全体が詳細へのリンク、PCは右端に「残す」。重ねると地が少し明るくなる。
+ * スマホは絵を小さくし、番組名は2行まで。「残す」などのボタンは出さない（詳細で操作する）
+ */
+.imItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(20px * var(--ui-scale));
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+.imItem:hover {
+  background: var(--color-row-hover);
+}
+.imMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(20px * var(--ui-scale));
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.imMain:hover {
+  color: var(--color-text);
+}
+.imMain:active {
+  transform: scale(var(--press-scale));
+}
+.imMain:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.imArt {
+  flex: none;
+  width: calc(208px * var(--ui-scale));
+}
+/* 絵の上：局名（左上）と、続きのプログレスバー（下端） */
+.imChannel {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  overflow: hidden;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-badge);
+  background: var(--color-video-mark);
+  color: var(--color-on-video);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imProgress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--size-bar);
+  background: var(--color-video-overlay);
+}
+.imProgressFill {
+  display: block;
+  height: 100%;
+  background: var(--color-bar-played);
+}
+.imBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.imTitle {
+  overflow: hidden;
+  font-size: var(--text-title);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.imWhen {
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+.imInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.imActions {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+/* 「残すのをやめる」の確認は長い文なので、行の下に幅いっぱいで出す（横に並べると番組名の列が押しつぶされる） */
+.imActions:has([role='alertdialog']) {
+  flex-basis: 100%;
+}
+
+@media (max-width: 720px) {
+  .imItem {
+    padding: var(--space-2);
+    gap: var(--space-3);
+  }
+  .imMain {
+    gap: var(--space-3);
+  }
+  .imArt {
+    width: calc(132px * var(--ui-scale));
+  }
+  .imChannel {
+    left: 6px;
+    top: 5px;
+    padding: 0 6px;
+    font-size: calc(10px * var(--ui-scale));
+  }
+  .imBody {
+    gap: 3px;
+  }
+  .imTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-body);
+    white-space: normal;
+  }
+  .imWhen {
+    overflow: hidden;
+    font-size: var(--text-badge);
+    color: var(--color-text-sub);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .imActions {
+    display: none;
+  }
+}

@@ -1,0 +1,2 @@
+ALTER TABLE "workers" DROP CONSTRAINT "workers_flavor_check";--> statement-breakpoint
+ALTER TABLE "workers" ADD CONSTRAINT "workers_flavor_check" CHECK ("workers"."flavor" in ('nvidia', 'intel', 'amd', 'cpu'));

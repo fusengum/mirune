@@ -1,0 +1,1074 @@
+/*
+ * CMスキップ（ロゴを作る画面）。設定の部品（Settings.module.css）に足りない分のみ（docs/design/cm-detection.md §4.15）。
+ * 色・大きさはtokens.cssの変数のみ。
+ */
+
+/* ---- 局の一覧 ---- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-row-line);
+  font-size: var(--text-small);
+}
+.row:last-child {
+  border-bottom: none;
+}
+.rowBody {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rowName {
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+.rowStatus {
+  color: var(--color-text-body);
+  line-height: 1.6;
+}
+.rowStatus[data-tone='muted'] {
+  color: var(--color-text-sub);
+}
+.rowStatus[data-tone='ok'] {
+  color: var(--color-keep);
+  font-weight: 700;
+}
+.rowDetect {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rowAction {
+  min-width: calc(128px * var(--ui-scale));
+}
+.rowWarning {
+  color: var(--color-broadcast-text);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: var(--size-control-compact);
+  color: var(--color-link);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.backLink:hover {
+  text-decoration: underline;
+}
+
+/* ---- 手順の札 ---- */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard);
+}
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(26px * var(--ui-scale));
+  height: calc(26px * var(--ui-scale));
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+.step[data-state='done'] {
+  color: var(--color-text-body);
+}
+.step[data-state='done'] .stepNumber {
+  border-color: var(--color-keep);
+  background: var(--color-keep-fill);
+  color: var(--color-on-action);
+}
+.step[aria-current='step'] {
+  background: var(--color-nav-active);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.step[aria-current='step'] .stepNumber {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.stepLine {
+  display: none;
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-body);
+}
+
+/* 手順の中身。切り替えるたびに少し下から出る（motion.md の「出てくるもの」） */
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: var(--motion-slow) var(--ease-out) both step-enter;
+}
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.stepTitle {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+.note {
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-row-line);
+}
+.footerSpacer {
+  flex: 1 1 auto;
+}
+
+/* ---- 録画 ---- */
+.recordings {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+.recording {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-control);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-row-line);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+.recording:last-child {
+  border-bottom: none;
+}
+.recording:hover {
+  background: var(--color-row-hover);
+}
+.recording:active {
+  background: var(--color-nav-hover);
+}
+.recording:has(input:checked) {
+  background: var(--color-nav-active);
+}
+.recording:has(input:focus-visible) {
+  box-shadow: inset var(--focus-ring);
+}
+.recording input {
+  flex: none;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  accent-color: var(--color-action);
+}
+.recordingBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+}
+.recordingName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.recordingMeta {
+  color: var(--color-text-sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 場面（1枚を大きく） ---- */
+.frameStage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(100%, calc(800px * var(--ui-scale)));
+}
+.frameView {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+}
+.frameButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.frameButton:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+.frameButton:disabled {
+  cursor: progress;
+}
+.frameButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.frameImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: fill;
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    filter var(--motion-base) var(--ease-standard);
+}
+.frameButton:hover:not(:disabled) .frameImage {
+  filter: brightness(1.06);
+}
+.frameStage[data-waiting='true'] .frameImage {
+  opacity: 0.45;
+  filter: grayscale(0.4);
+}
+.framePlaceholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(
+    100deg,
+    var(--color-band) 30%,
+    var(--color-border-soft) 50%,
+    var(--color-band) 70%
+  );
+  background-size: 300% 100%;
+  animation: 1.4s linear infinite frame-shimmer;
+}
+@keyframes frame-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.frameWait {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+.frameSpinner {
+  width: calc(16px * var(--ui-scale));
+  height: calc(16px * var(--ui-scale));
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-action);
+  border-radius: 50%;
+  animation: 0.9s linear infinite frame-spin;
+}
+@keyframes frame-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .framePlaceholder,
+  .frameSpinner {
+    animation: none;
+  }
+}
+.frameCaption {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 範囲 ---- */
+.rectLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(280px * var(--ui-scale));
+  gap: var(--space-4);
+  align-items: start;
+}
+.rectMain {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.zoomBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+.zoomGroup {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.zoomButton {
+  min-width: calc(56px * var(--ui-scale));
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border: none;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard);
+}
+.zoomButton:last-child {
+  border-right: none;
+}
+.zoomButton:hover {
+  background: var(--color-bg);
+}
+.zoomButton[aria-pressed='true'] {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+.viewport {
+  position: relative;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: auto;
+  border-radius: var(--radius-control);
+  background: var(--color-video);
+  overscroll-behavior: contain;
+  /* 指の操作（範囲の移動、表示する場所の移動、2本指での拡大）は、すべてこの枠が受ける */
+  touch-action: none;
+}
+.stage {
+  box-sizing: content-box;
+  flex: none;
+  /* つまみの当たりは絵の外へはみ出す。余白の外へは出さない（1倍のときに枠がスクロールしないように） */
+  overflow: hidden;
+  /* 枠より絵が小さいとき（スマホの1倍）は真ん中に置く。autoの余白は、絵が枠より大きくなれば0になる */
+  margin: auto;
+}
+/* 拡大しているときは、絵の周りに余白を取る（端にあるロゴでも、範囲の外側のつまみを持てるように） */
+.stage[data-zoomed] {
+  padding: 40px;
+}
+.canvas {
+  position: relative;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.canvasImage {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: fill;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.canvas[data-sharp] .canvasImage {
+  image-rendering: pixelated;
+}
+
+/*
+ * 範囲の枠とつまみはreact-image-cropが描く（.ReactCrop__*）。色・太さ・当たりの大きさをトークンに合わせる。
+ * つまみの見た目は拡大しても同じ大きさ。当たりは範囲の外側へ広く取る（指がロゴを隠さず、小さな範囲でも中を持てる）
+ */
+.canvas :global(.ReactCrop) {
+  display: block;
+  max-width: none;
+  --rc-drag-handle-size: 10px;
+  --rc-drag-handle-mobile-size: 16px;
+  --rc-drag-handle-bg-colour: var(--color-surface);
+  --rc-border-color: var(--color-focus);
+  --rc-focus-color: var(--color-focus);
+  --rc-drag-bar-size: 12px;
+}
+.canvas :global(.ReactCrop__child-wrapper > img) {
+  max-width: none;
+}
+.canvas :global(.ReactCrop__crop-mask) > rect {
+  fill: var(--color-video-overlay);
+  fill-opacity: 1;
+}
+/* 枠の線は範囲の外側に描く（範囲の端の画素を線で隠さない）。動く点線は使わない */
+.canvas :global(.ReactCrop__crop-selection),
+.canvas :global(.ReactCrop__crop-selection:not(.ReactCrop--no-animate .ReactCrop__crop-selection)) {
+  background-image: none;
+  animation: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+.canvas :global(.ReactCrop__crop-selection:focus) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}
+.canvas :global(.ReactCrop__crop-selection:focus-visible) {
+  outline-color: var(--color-on-video);
+  box-shadow: 0 0 0 4px var(--color-focus);
+}
+.canvas :global(.ReactCrop__drag-handle) {
+  border: 2px solid var(--color-focus);
+  border-radius: 2px;
+  background-color: var(--color-surface);
+}
+.canvas :global(.ReactCrop__drag-handle:focus) {
+  background: var(--color-surface);
+  outline: none;
+}
+.canvas :global(.ReactCrop__drag-handle:focus-visible) {
+  background: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-on-video);
+}
+/* つまみの当たり：外側へ広く、内側へは少し */
+.canvas :global(.ReactCrop__drag-handle)::before {
+  content: '';
+  position: absolute;
+  inset: var(--cm-hit-in);
+}
+.canvas :global(.ReactCrop) {
+  --cm-hit-out: -10px;
+  --cm-hit-in: -3px;
+}
+.canvas :global(.ReactCrop__drag-handle.ord-nw)::before {
+  top: var(--cm-hit-out);
+  left: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-n)::before {
+  top: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-ne)::before {
+  top: var(--cm-hit-out);
+  right: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-e)::before {
+  right: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-se)::before {
+  bottom: var(--cm-hit-out);
+  right: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-s)::before {
+  bottom: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-sw)::before {
+  bottom: var(--cm-hit-out);
+  left: var(--cm-hit-out);
+}
+.canvas :global(.ReactCrop__drag-handle.ord-w)::before {
+  left: var(--cm-hit-out);
+}
+@media (pointer: coarse) {
+  /* 指：角の当たりは外側へ30px・内側へ12px（44px相当）。辺は外側へ24px・内側へ6pxの帯 */
+  .canvas :global(.ReactCrop) {
+    --cm-hit-out: -22px;
+    --cm-hit-in: -4px;
+  }
+  /* react-image-cropは、指では辺のつまみと一緒に辺の帯も隠す（角のみになる）。辺の帯は出して、辺も引けるようにする */
+  .canvas :global(.ReactCrop__drag-bar.ord-n),
+  .canvas :global(.ReactCrop__drag-bar.ord-s) {
+    display: block;
+    height: 30px;
+  }
+  .canvas :global(.ReactCrop__drag-bar.ord-e),
+  .canvas :global(.ReactCrop__drag-bar.ord-w) {
+    display: block;
+    width: 30px;
+  }
+  .canvas :global(.ReactCrop__drag-bar.ord-n) {
+    transform: translateY(-24px);
+  }
+  .canvas :global(.ReactCrop__drag-bar.ord-s) {
+    transform: translateY(24px);
+  }
+  .canvas :global(.ReactCrop__drag-bar.ord-e) {
+    transform: translateX(24px);
+  }
+  .canvas :global(.ReactCrop__drag-bar.ord-w) {
+    transform: translateX(-24px);
+  }
+}
+/* 解析中のサムネイルに重ねる範囲（見るのみ） */
+.rect {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--color-focus);
+  /* 範囲の外を暗くして、選んだところを見やすくする */
+  box-shadow: 0 0 0 9999px var(--color-video-overlay);
+}
+.rectInfo {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+/* 大きさと理由の欄。高さを取っておき、描いている途中に下の段が動かないようにする */
+.rectStatus {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: calc(var(--text-caption) * 1.6 + var(--text-small) * 1.6 + 2px);
+  line-height: 1.6;
+}
+.rectProblem {
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+.rectProblem[data-tone='warn'] {
+  color: var(--color-broadcast-text);
+  font-weight: 700;
+}
+.howtoTouch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .howtoPointer {
+    display: none;
+  }
+  .howtoTouch {
+    display: block;
+  }
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+.previewTitle {
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.previewImage {
+  width: 100%;
+  background-color: var(--color-video);
+  background-repeat: no-repeat;
+  border-radius: var(--radius-badge);
+  image-rendering: pixelated;
+}
+
+/* ---- 進み具合 ---- */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.progressHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.progressTrack {
+  height: calc(10px * var(--ui-scale));
+  border-radius: 5px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-soft);
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  background: var(--color-action);
+  /* 進み具合のバーの伸びは動きの決まりの対象外（motion.md §1） */
+  transition: width 0.6s ease;
+}
+.progressFill[data-indeterminate='true'] {
+  width: 30%;
+  animation: 1.4s linear infinite progress-slide;
+}
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progressFill[data-indeterminate='true'] {
+    animation: none;
+    width: 100%;
+    opacity: 0.35;
+  }
+}
+.progressFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+  font-variant-numeric: tabular-nums;
+}
+.scanFrame {
+  position: relative;
+  width: min(100%, calc(320px * var(--ui-scale)));
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+.scanFrame .frameImage {
+  border-radius: 0;
+}
+
+/* ---- 結果 ---- */
+.resultGrid {
+  display: grid;
+  grid-template-columns: calc(320px * var(--ui-scale)) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.logoPicture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.logoImage {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-band);
+  image-rendering: pixelated;
+}
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  animation: var(--motion-slow) var(--ease-out) both step-enter;
+}
+.checkHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.checkName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.checkRate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+.rateValue {
+  font-size: var(--text-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.verdictTag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-badge);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.verdictTag[data-tone='ok'] {
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+}
+.verdictTag[data-tone='warn'] {
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+}
+.verdictTag[data-tone='danger'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+/* 確かめの1本の入れ替え（「ほかの録画で確かめる」で開く代わりの録画の一覧。docs/design/cm-detection.md §4.19） */
+.swap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-soft);
+  animation: var(--motion-slow) var(--ease-out) both step-enter;
+}
+
+/* 録画全体の帯。CMの区間を塗る（区間の両端は2px空けて、チャプターの区切りのように見せる） */
+.bar {
+  position: relative;
+  height: calc(12px * var(--ui-scale));
+  border-radius: 3px;
+  background: var(--color-band);
+  overflow: hidden;
+}
+.barSegment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--color-bar-cm);
+  border-left: 2px solid var(--color-surface);
+  border-right: 2px solid var(--color-surface);
+  box-sizing: content-box;
+  margin-left: -2px;
+}
+.barLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.legendMark {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-1);
+  border-radius: 2px;
+  background: var(--color-bar-cm);
+  vertical-align: -1px;
+}
+.segments {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.segment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-row-line);
+  font-size: var(--text-small);
+}
+.segment:last-child {
+  border-bottom: none;
+}
+.segmentTime {
+  flex: 1 1 200px;
+  font-variant-numeric: tabular-nums;
+}
+.thumbs {
+  display: flex;
+  gap: var(--space-2);
+}
+.thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: calc(128px * var(--ui-scale));
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-badge);
+  background: var(--color-band);
+}
+
+/* ---- 使用中・前のロゴ ---- */
+.activeBody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+.activeImage {
+  display: block;
+  max-width: min(100%, calc(360px * var(--ui-scale)));
+  height: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-soft);
+  image-rendering: pixelated;
+}
+
+/* ---- ロゴのデータの読み込み（docs/design/cm-detection.md §4.17） ---- */
+.methodBody {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1) 0;
+}
+.methodNote {
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}
+.recording[data-disabled='true'] {
+  cursor: default;
+  color: var(--color-text-sub);
+}
+.logoProblem {
+  flex-basis: 100%;
+  color: var(--color-broadcast-text);
+  font-weight: 700;
+}
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+  text-align: center;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard);
+}
+.drop[data-dragging='true'] {
+  border-color: var(--color-action);
+  background: var(--color-nav-active);
+}
+.drop:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+.dropText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+.dropText label {
+  cursor: pointer;
+}
+.drop[data-disabled='true'] label {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.dropLimit {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+/* ファイルの選択はボタン（label）から開く。入力そのものは見えないが、キーボードで届く */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+@media (pointer: coarse) {
+  .dropPointer {
+    display: none;
+  }
+}
+.formatList {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+  line-height: 1.7;
+}
+.importGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(320px * var(--ui-scale));
+  gap: var(--space-4);
+  align-items: start;
+}
+.importMain {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.breakAnywhere {
+  overflow-wrap: anywhere;
+}
+.logoCanvas {
+  display: block;
+  height: auto;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-band);
+  image-rendering: pixelated;
+}
+.pictureEmpty {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+}
+.activeCanvas {
+  max-width: min(100%, calc(360px * var(--ui-scale)));
+}
+.frameCount {
+  font-variant-numeric: tabular-nums;
+}
+/* 場面の切り替え。狭い画面では数とボタンをまとめて次の行の右へ送る */
+.sceneSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.placeFrame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-video);
+}
+.placeCanvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+.placeRect {
+  position: absolute;
+  /* ロゴのデータの位置。ロゴを隠さないよう、外側に少し離した点線 */
+  outline: 1px dashed var(--color-on-video);
+  outline-offset: 3px;
+  pointer-events: none;
+}
+.placeLoading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+}
+.zoomCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-badge);
+  background: var(--color-video);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 1100px) {
+  .rectLayout,
+  .importGrid,
+  .resultGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホは上の帯が同じ一覧へ戻る */
+  .backLink {
+    display: none;
+  }
+  .steps {
+    display: none;
+  }
+  .stepLine {
+    display: block;
+  }
+  .rowBody {
+    flex-basis: 100%;
+  }
+  .row > a,
+  .row > button {
+    width: 100%;
+  }
+  /* ボタンは縦に積み、主のボタンを上に */
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .footer > * {
+    width: 100%;
+  }
+  .footerSpacer {
+    display: none;
+  }
+  .thumb {
+    width: calc(50% - var(--space-1));
+  }
+  .thumbs {
+    width: 100%;
+  }
+  /* 絵の枠は4:3にして、2本の指と、範囲の外側のつまみの当たりの場所を取る（1倍の絵は真ん中） */
+  .viewport {
+    aspect-ratio: 4 / 3;
+  }
+  /* 理由の文が2行に折り返しても、下の段が動かないように */
+  .rectStatus {
+    min-height: calc(var(--text-caption) * 1.6 + var(--text-small) * 1.6 * 2 + 2px);
+  }
+}

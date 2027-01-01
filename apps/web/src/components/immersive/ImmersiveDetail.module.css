@@ -1,0 +1,262 @@
+/*
+ * イマーシブの番組の詳細の中身（docs/design/immersive-mode.md §13.2）。
+ * PC：上に高さ420pxの大きな絵（下側に番組名と操作を重ねる）、その下に左：局・日時・説明、右：番組情報、さらに同じシリーズの回。
+ * スマホ：上に絵、その下に番組名・操作・情報を縦に並べる。
+ * 色は意味のトークンのみ（暗い値はイマーシブのダークテーマが置き換える）。動きは外枠（DetailFrame）が持つ
+ */
+
+.window {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hero {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  background: var(--color-band);
+}
+.heroArt {
+  position: absolute;
+  inset: 0;
+}
+/* 絵は枠いっぱいに。角丸・縦横比は絵の部品（ProgramArt）の既定を打ち消す。CSSの読み込み順によらず勝つよう、spanで強くする */
+.heroArt > span {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.heroFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(5 7 10 / 55%) 0%, transparent 70%);
+}
+/*
+ * 番組名と操作は絵の上なので、どの表示でも暗い影に白い文字で出す。影は文字のある範囲に敷く（番組名が何行でも、
+ * 明るい絵の上で比が4.5以上）。いちばん下は、イマーシブでは下の面につなげる
+ */
+.heroText {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 80px 44px 28px;
+  background: linear-gradient(
+    to top,
+    var(--hero-end) 0%,
+    rgb(5 7 10 / 72%) 170px,
+    rgb(5 7 10 / 62%) calc(100% - 80px),
+    transparent 100%
+  );
+  color: var(--color-on-video);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+  --hero-end: var(--color-video);
+}
+:global([data-mode='immersive']) .heroText {
+  --hero-end: var(--color-surface);
+}
+/* 押したあとの案内・確認の文は面の上の色なので、絵の上では面に載せる */
+@media (min-width: 721px) {
+  .heroText :is([role='alert'], [role='status'], [role='alertdialog'], [role='note']) {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    text-shadow: none;
+  }
+  /* 絵の下端と面の境目が見えるので、文との間を空ける */
+  :global(:root:not([data-mode='immersive'])) .body {
+    padding-top: var(--space-5);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: calc(34px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* 主の操作の下に並べる、丸いアイコンのボタン（最初から・残す・スキ・その他）。「その他」の面の位置の基準 */
+.tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-1);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-6);
+  padding: var(--space-2) 44px 0;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.badges:empty {
+  display: none;
+}
+
+.description {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.9;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  max-width: 100%;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.notes:empty {
+  display: none;
+}
+.note {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+/* 同じシリーズの回：絵・番組名・日時の行 */
+.series {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) 44px 44px;
+}
+.seriesTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-brand);
+  font-weight: 700;
+}
+.episodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.episodes > li {
+  border-top: 1px solid var(--color-border-soft);
+}
+.episode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-list);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--motion-base) var(--ease-standard);
+}
+.episode:active {
+  transform: scale(var(--press-scale));
+}
+@media (hover: hover) {
+  .episode:hover {
+    background: var(--color-band);
+  }
+}
+.episode:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.episodeArt {
+  flex: none;
+  width: 150px;
+}
+.episodeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.episodeTitle {
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.episodeWhen {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+@media (max-width: 720px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+    background: none;
+  }
+  .heroArt {
+    position: relative;
+    height: 232px;
+    overflow: hidden;
+  }
+  .heroFade {
+    height: 232px;
+    inset: 0 0 auto;
+    background: linear-gradient(to top, var(--color-surface) 0%, transparent 50%);
+  }
+  .heroText {
+    position: relative;
+    margin-top: -8px;
+    background: none;
+    color: inherit;
+    text-shadow: none;
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+  .title {
+    font-size: calc(24px * var(--ui-scale));
+  }
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) 0;
+  }
+  .series {
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+  .episodeArt {
+    width: 104px;
+  }
+}

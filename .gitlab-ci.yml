@@ -1,0 +1,438 @@
+# mainへのpush、タグ、マージリクエスト、スケジュールで動かす。
+# タグでは試験を流し直さない。タグはmainのCIが通ったコミットに打つので、同じコミットの試験は済んでいる。
+# タグはリリースの確認（release-check）と成果物の作成・リリースのみ。イメージのビルドの確認と検索の性能の試験は、
+# MR（関係するファイルが変わったとき）と週1回のスケジュールで行う（外から取得するものの変化もスケジュールで見つける）
+# 共有のrunnerは特権（privileged）なしのdockerのexecutorなので、dindは使わない：
+#   - 結合テストのPostgres・RedisはGitLabのservicesで起こし、環境変数で試験に渡す
+#   - イメージはkanikoで「ビルドできること」だけを確かめる（pushしない）
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+
+stages:
+  - check
+  - image
+  - perf
+  - release
+  - pages
+
+default:
+  image: node:22-bookworm
+  # 新しいコミットをpushしたら、動いている古いパイプラインを止める（runnerを空ける）
+  interruptible: true
+
+# 文書だけの変更では走らせない（lintだけが走る）。docs/imagesは試験が読む
+.code:
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - changes:
+        paths:
+          - .gitlab-ci.yml
+          - apps/**/*
+          - packages/**/*
+          - deploy/**/*
+          - scripts/**/*
+          - docs/images/**/*
+          - '*.json'
+          - '*.yaml'
+          - '*.mjs'
+          - '*.mts'
+          - LICENSE
+          - THIRD_PARTY*
+
+.pnpm:
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+  before_script:
+    - corepack enable
+    - pnpm config set store-dir "$CI_PROJECT_DIR/.pnpm-store"
+    - pnpm install --frozen-lockfile
+
+# eslint・prettierの結果をキャッシュする（pnpm lint:ci。手元のpnpm lintは変えない）。
+# CIはcheckoutのたびにmtimeが変わるので、内容で見る（--cache-strategy content）。
+# keyはlockfileとeslintの設定（filesは2つまで。apps/webの設定は共通の設定を読むだけ）。ファイルの内容が変われば、そのファイルだけ検査し直す。
+# 注意：型を使う規則（strictTypeChecked、import-x/no-cycle）は、別のファイルの型の変化では検査し直されない。
+# 型の誤りはtypecheckが毎回見るので、ここは速さを取る。疑わしいときはキャッシュのkeyを変える
+lint:
+  extends: .pnpm
+  stage: check
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: on_success
+  cache:
+    - key:
+        files:
+          - pnpm-lock.yaml
+      paths:
+        - .pnpm-store
+    - key:
+        prefix: lint
+        files:
+          - pnpm-lock.yaml
+          - eslint.config.mjs
+      paths:
+        - .cache
+        - apps/*/.cache
+        - packages/*/.cache
+  script:
+    - pnpm lint:ci
+
+typecheck:
+  extends: [.pnpm, .code]
+  stage: check
+  script:
+    - pnpm typecheck
+
+# 生成物が、今のソースと合っていること（runnerを1つで済ませるため、1つのジョブにまとめる）
+#   - 配る第三者のnpmパッケージのライセンス文（THIRD_PARTY_LICENSES.txt）。依存を足したら、pnpm licenses:generateで作り直してコミットする
+#   - スキーマを変えたのにマイグレーションを足し忘れていないか
+generated:
+  extends: [.pnpm, .code]
+  stage: check
+  script:
+    - pnpm licenses:check
+    - pnpm --filter @mirune/shared db:check
+    - pnpm --filter @mirune/shared db:generate
+    - test -z "$(git status --porcelain packages/shared/src/db/migrations)"
+
+# 本番と同じビルドが通ること。イメージは依存やDockerfileが変わったときしか作らないので、ソースの変更はここで確かめる。
+# 字幕の字体は、GitHubからの取得とwoff2への変換を毎回しないよう、キャッシュに入れる（変換に要るvenvはイメージにない）
+build:
+  extends: [.pnpm, .code]
+  stage: check
+  cache:
+    - key:
+        files:
+          - pnpm-lock.yaml
+      paths:
+        - .pnpm-store
+    - key: next-build
+      paths:
+        - apps/web/.next/cache
+        - apps/web/src/fonts/rounded-mplus-1m-arib.woff2
+  variables:
+    NEXT_TELEMETRY_DISABLED: '1'
+  before_script:
+    - |
+      if [ ! -e apps/web/src/fonts/rounded-mplus-1m-arib.woff2 ]; then
+        apt-get update -qq
+        apt-get install -y -qq --no-install-recommends python3-venv >/dev/null
+      fi
+    - !reference [.pnpm, before_script]
+  script:
+    - pnpm --filter @mirune/worker build
+    - pnpm --filter @mirune/shared build:migrate
+    - pnpm --filter @mirune/web build
+
+# mirakcのイメージのscan.sh（チューナーの一覧とスキャン）の試験は、イメージと同じくjqを使う。node:22-bookwormにはないので入れる
+test:
+  extends: [.pnpm, .code]
+  stage: check
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends jq >/dev/null
+    - !reference [.pnpm, before_script]
+  script:
+    - pnpm test:unit
+
+# タグがリリースできる形か（タグ＝v+package.jsonのversion、CHANGELOGの節、成果物の作成）と、
+# タグのコミットがmainに入っていて、mainのCIが通っていること（scripts/ci-tag-on-main.sh）。
+# GitHub Actionsの.github/workflows/release.ymlも、前半と同じ確認をする
+release-check:
+  stage: check
+  rules:
+    - if: $CI_COMMIT_TAG
+  script:
+    - scripts/release-assets.sh --dry-run "$CI_COMMIT_TAG"
+    - scripts/ci-tag-on-main.sh
+
+# 文字起こしとテロップの読み取りのサービス（deploy/asr）の試験。依存はイメージと同じ、ハッシュを固定したrequirements.txtから入れる。
+# 見分けの計算が元の調整のときと同じ答えを出すこと（tests/fixtures）も、ここで確かめる。
+# モデルは取得せず（帯域を1KB/秒に絞る）、本物のfaster-whisperとRapidOCRを入れたイメージと同じ環境で、サーバーが/healthzに応える（文字起こしとOCRの両方が取得中）ことまで確かめる。
+# 試験が使うcurlはslimのイメージにないので入れる
+asr:
+  stage: check
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - changes:
+        paths:
+          - .gitlab-ci.yml
+          - deploy/asr/**/*
+  image: python:3.12-slim-bookworm
+  script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends curl ca-certificates >/dev/null
+    - pip install -q --require-hashes -r deploy/asr/requirements.txt
+    - pip install -q pytest
+    - python -m pytest -q deploy/asr/tests
+    - MIRUNE_ASR_FETCH_RATE=1k ASR_MODEL_DIR=/tmp/asr-models python deploy/asr/server.py &
+    - sleep 5
+    - |
+      curl -sf http://127.0.0.1:9200/healthz | tee /dev/stderr | grep -q '"state": "downloading".*"ocr": {"state": "downloading"'
+
+# 結合テスト（search-perfを除く）：PostgresとRedisはservices（本番と同じバージョン。deploy/compose.yml）。
+# 試験は@mirune/shared/testingを通して、試験ごとに別のデータベース（Postgres）と別の番号（Redis）を使う。
+# バックアップの試験のpg_dump・pg_restoreは、サーバーと同じ16系のpostgresql-clientを入れて使う
+integration:
+  extends: [.pnpm, .code]
+  stage: check
+  services:
+    - name: postgres:16
+      alias: postgres
+      command: ['postgres', '-c', 'max_connections=300', '-c', 'fsync=off']
+    - name: redis:7
+      alias: redis
+  variables:
+    POSTGRES_HOST_AUTH_METHOD: trust
+    MIRUNE_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
+    MIRUNE_TEST_REDIS_URL: redis://redis:6379
+    MIRUNE_TEST_PG_BINDIR: /usr/lib/postgresql/16/bin
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends postgresql-common >/dev/null
+    - /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+    - apt-get install -y -qq --no-install-recommends postgresql-client-16 >/dev/null
+    - !reference [.pnpm, before_script]
+  script:
+    - pnpm test:integration:ci
+
+# 検索の性能の試験（約690万行を作って索引の効きと速さを測る。9分ほどかかる）は、毎回は走らせない。
+# 走らせるのは、検索の問い合わせと表の形（検索・字幕・音声・スキーマ・マイグレーション）が変わったMRと、スケジュール。
+# mainのpushはMRで確かめたものなので、走らせない。落ちたら止める（allow_failureにしない）。ほかの結合テストはintegrationで走る。
+# スケジュールの作り方はdocs/development.md
+search-perf:
+  extends: .pnpm
+  # 時間を測る試験なので、check段のほかのジョブと同じrunnerで取り合わないよう、最後の段で走らせる
+  # （check段で並べると、ほかのジョブの負荷で基準の1200msを超えて落ちることがある）
+  stage: perf
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - apps/web/src/lib/*search*
+          - apps/web/src/lib/caption-*
+          - apps/web/src/lib/audio-search*
+          - apps/web/src/lib/program-filter*
+          - apps/web/src/lib/programs*
+          - packages/shared/src/db/schema/**/*
+          - packages/shared/src/db/migrations/**/*
+          - packages/shared/src/domain/*search*
+  services:
+    - name: postgres:16
+      alias: postgres
+      command: ['postgres', '-c', 'max_connections=300', '-c', 'fsync=off']
+    - name: redis:7
+      alias: redis
+  variables:
+    POSTGRES_HOST_AUTH_METHOD: trust
+    MIRUNE_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
+    MIRUNE_TEST_REDIS_URL: redis://redis:6379
+  script:
+    - pnpm test:search-perf
+
+# イメージがビルドできるか（pushしない）。重いので、スケジュールでは全部、マージリクエストでは、そのイメージの
+# Dockerfileが読む依存やスクリプトが変わったときだけ、そのイメージを作る（Dockerfileを変えたらここも合わせる）。
+# アプリのソースだけの変更は、check段のbuildで確かめる。mainのpushはMRで確かめたものなので、作らない
+# kanikoはRUN --mount（pnpmのstoreのcache）を無視し、ADD --checksumの照合をしない。
+# どちらもビルドの成否には関わらない（照合は本番のビルドのdockerが行う）
+.image:
+  stage: image
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: ['']
+  # GitHubのリリースからの取得（ADD --checksum）が、ときどき「invalid response status 618」で失敗する
+  # （数分おくと通る）。kanikoは取得をやり直さないため、ジョブごとやり直す
+  retry:
+    max: 2
+    when: script_failure
+
+web-image:
+  extends: .image
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - .gitlab-ci.yml
+          - .dockerignore
+          - deploy/web/**/*
+          - deploy/vendor/**/*
+          - apps/web/scripts/caption-font/*
+          - apps/*/package.json
+          - packages/*/package.json
+          - package.json
+          - pnpm-lock.yaml
+          - pnpm-workspace.yaml
+          - tsconfig.base.json
+  script:
+    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile deploy/web/Dockerfile
+      --no-push --skip-unused-stages --snapshot-mode=redo --use-new-run
+
+# 変種（cpu、intel、amd、nvidia）は、時間のかかる前半（依存の導入、workerのビルド、CMの解析の道具のコンパイル）が共通なので、
+# 1つのジョブでまとめて作る（4つのジョブに分けると、前半を4回繰り返す）。最後に、4つすべてを参照する段を足して作らせる。
+# RUNの結果は次のビルドで使い回す。cacheのkeyは固定で、いつも最新の1つだけが残る（scripts/ci-kaniko.sh）
+worker-image:
+  extends: .image
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - .gitlab-ci.yml
+          - .dockerignore
+          - deploy/worker/**/*
+          - deploy/vendor/**/*
+          - apps/worker/scripts/*
+          - apps/*/package.json
+          - packages/*/package.json
+          - scripts/ci-kaniko.sh
+          - package.json
+          - pnpm-lock.yaml
+          - pnpm-workspace.yaml
+          - tsconfig.base.json
+          - THIRD_PARTY.md
+  cache:
+    key: kaniko-worker
+    paths:
+      - .cache/kaniko
+  script:
+    - |
+      {
+        cat deploy/worker/Dockerfile
+        echo 'FROM scratch AS all'
+        for flavor in cpu intel amd nvidia; do echo "COPY --from=$flavor /app/main.mjs /$flavor/"; done
+      } > worker-all.Dockerfile
+    - scripts/ci-kaniko.sh --context "$CI_PROJECT_DIR" --dockerfile worker-all.Dockerfile --target all
+
+mirakc-image:
+  extends: .image
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - .gitlab-ci.yml
+          - .dockerignore
+          - deploy/mirakc/**/*
+  script:
+    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile deploy/mirakc/Dockerfile
+      --custom-platform=linux/amd64 --no-push --skip-unused-stages --snapshot-mode=redo
+      --use-new-run
+
+# 録画用のディスクの見張り（guard）のイメージ。コンテキストはリポジトリのルート（compose.ymlと同じ）
+guard-image:
+  extends: .image
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - .gitlab-ci.yml
+          - .dockerignore
+          - deploy/storage/**/*
+          - deploy/lib/**/*
+  script:
+    - /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile deploy/storage/Dockerfile
+      --no-push --skip-unused-stages --snapshot-mode=redo --use-new-run
+
+# 文字起こしとテロップの読み取りのイメージ。コンテキストはdeploy/asr（compose.ymlと同じ）。cpuとcudaの両方がビルドできることを確かめる
+asr-image:
+  extends: .image
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths:
+          - .gitlab-ci.yml
+          - deploy/asr/**/*
+  parallel:
+    matrix:
+      - FLAVOR: [cpu, cuda]
+  script:
+    - /kaniko/executor --context "$CI_PROJECT_DIR/deploy/asr" --dockerfile Dockerfile
+      --target "$FLAVOR" --no-push --skip-unused-stages --snapshot-mode=redo --use-new-run
+
+# タグのリリース（docs/design/release-update.md §4.3）。すべての段が通ったあとに、成果物を
+# 汎用パッケージレジストリに上げて、そのリンクを持つリリースを作る。途中で止めない
+.release:
+  stage: release
+  interruptible: false
+  rules:
+    - if: $CI_COMMIT_TAG
+
+release-assets:
+  extends: .release
+  script:
+    - scripts/release-assets.sh --out release "$CI_COMMIT_TAG"
+    - VERSION=${CI_COMMIT_TAG#v}
+    - node scripts/release-notes.mjs "$VERSION" > release-notes.md
+    - |
+      for file in "mirune-$VERSION.tar.gz" "mirune-$VERSION.zip" release.json SHA256SUMS; do
+        curl --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "release/$file" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/mirune/$VERSION/$file"
+      done
+    - echo "RELEASE_VERSION=$VERSION" > release.env
+  artifacts:
+    paths:
+      - release-notes.md
+    reports:
+      dotenv: release.env
+
+release:
+  extends: .release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: [release-assets]
+  script:
+    - echo "$CI_COMMIT_TAG のリリースを作成する"
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: $CI_COMMIT_TAG
+    description: ./release-notes.md
+    assets:
+      links:
+        - name: mirune-${RELEASE_VERSION}.tar.gz
+          url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/${RELEASE_VERSION}/mirune-${RELEASE_VERSION}.tar.gz
+          link_type: package
+        - name: mirune-${RELEASE_VERSION}.zip
+          url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/${RELEASE_VERSION}/mirune-${RELEASE_VERSION}.zip
+          link_type: package
+        - name: release.json
+          url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/${RELEASE_VERSION}/release.json
+          link_type: package
+        - name: SHA256SUMS
+          url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/${RELEASE_VERSION}/SHA256SUMS
+          link_type: package
+
+# 紹介ページ（site/）をGitLab Pagesに公開する（GitLabのインスタンスでPagesを有効にしてあるとき）。
+# mainでsite/が変わったときのみ。GitHubでは.github/workflows/pages.ymlが同じことをする
+pages:
+  stage: pages
+  interruptible: false
+  image: alpine:3.21
+  needs: []
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - site/**/*
+        - .gitlab-ci.yml
+  script:
+    - mkdir -p public
+    - cp -R site/. public/
+    - rm -f public/README.md
+  artifacts:
+    paths:
+      - public

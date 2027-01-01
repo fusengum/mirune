@@ -1,0 +1,30 @@
+# チューナーPC（install.sh --tuner-pc）の定義。docs/design/tuner-pc-setup.md §5.1。
+# イメージはMirune本体のmirakcのものを使用する。チューナーPCに接続したカードリーダーで復号する（pcscdを起動する。
+# docs/design/tuner-pc-decode.md §3）。カードリーダーなしで用意したとき（CARD_READER=no）は、compose.local.yml で PCSCD を 0 にする。
+# チューナーのデバイスとカードリーダーは、インストーラーが生成する compose.local.yml で渡す。
+name: mirune-tuner
+
+services:
+  mirakc:
+    build:
+      context: ../..
+      dockerfile: deploy/mirakc/Dockerfile
+    image: mirune-mirakc
+    # 待ち受けるアドレスとポートは、生成する設定（server.addrs）で決定する
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PCSCD: '1'
+    volumes:
+      - ${MIRUNE_TUNER_DATA_DIR:-/var/lib/mirune-tuner}/mirakc:/var/lib/mirakc
+    healthcheck:
+      test: ['CMD', 'mirune-healthcheck', '40772']
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'

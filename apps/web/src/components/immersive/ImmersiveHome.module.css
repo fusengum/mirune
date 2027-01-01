@@ -1,0 +1,715 @@
+/*
+ * イマーシブのホーム（docs/design/immersive-mode.md §13.2、§15）。
+ * 色はtokens.cssの意味のトークン、時間は--motion-*。画像の上の文字（看板、カードの重ねる情報）は
+ * 画像の明るさによらず読めるよう、この画面の暗い重ねを持つ（--color-on-video系）。
+ * 順に現れる動き：--i（番号。最大9）×--motion-stagger。動きを減らす設定ではトークンが0になり、止まる
+ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise-shift));
+  }
+}
+/* 看板の静止画のゆっくりした拡大と横の移動（映像は流さない） */
+@keyframes ken {
+  from {
+    transform: scale(1.03) translate(0, 0);
+  }
+  to {
+    transform: scale(1.15) translate(-2.5%, -1.5%);
+  }
+}
+
+.page {
+  /* 中身の左右の余白（AppShellのwidth="full"の余白）を打ち消して、看板を画面の幅いっぱいに置く */
+  margin: calc(var(--space-5) * -1) calc(var(--space-6) * -1) 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 全録の異常の帯（異常のときのみ。看板の上） */
+.alert {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) calc(var(--space-6) * 2);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.alertLink {
+  font-weight: 400;
+  color: var(--color-link);
+}
+.alertDismiss {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .alert {
+    padding: var(--space-2) var(--space-5);
+  }
+}
+
+/* ---- 看板 ---- */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  /* 番組名と説明が長いときは、文字が上のメニューに重ならないよう、看板が伸びる */
+  min-height: calc(620px * var(--ui-scale));
+  overflow: hidden;
+  background: var(--color-video);
+  color: var(--color-on-video);
+}
+/* PCは、透明な上のメニュー（AppShellのoverHero）の下まで看板を潜らせる。異常の帯があるときは帯が先頭になり、看板は潜らない */
+@media (min-width: 721px) {
+  .hero:first-child {
+    margin-top: calc(var(--size-header) * -1);
+  }
+  .hero:first-child .heroBody {
+    margin-top: calc(var(--size-header) + var(--space-4));
+  }
+}
+/* 切り替える番組を同じ枠に重ね、選択している1本だけを見せる。高さは最も高い1本に合わせる */
+.heroSlides {
+  flex: 1;
+  display: grid;
+  touch-action: pan-y;
+}
+.heroSlide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 700ms var(--ease-standard),
+    visibility 0s linear 700ms;
+}
+.heroSlide[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 700ms var(--ease-standard);
+}
+.heroArt {
+  position: absolute;
+  inset: 0;
+  animation: ken 26s ease-in-out infinite alternate;
+}
+/* サムネイルがない番組の看板：ジャンルの色を混ぜた地（画像があれば隠れる。ProgramArtの仮の絵と同じ） */
+.heroArt {
+  --art-tone: var(--color-band);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--art-tone) 32%, var(--color-surface)) 0%,
+    var(--color-bg) 80%
+  );
+}
+.heroArt[data-tone='news'] {
+  --art-tone: var(--genre-vivid-news);
+}
+.heroArt[data-tone='drama'] {
+  --art-tone: var(--genre-vivid-drama);
+}
+.heroArt[data-tone='variety'] {
+  --art-tone: var(--genre-vivid-variety);
+}
+.heroArt[data-tone='sports'] {
+  --art-tone: var(--genre-vivid-sports);
+}
+.heroArt[data-tone='anime'] {
+  --art-tone: var(--genre-vivid-anime);
+}
+.heroArt[data-tone='info'] {
+  --art-tone: var(--genre-vivid-info);
+}
+.heroArt[data-tone='music_movie'] {
+  --art-tone: var(--genre-vivid-music-movie);
+}
+.heroArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(5 7 10 / 88%) 0%, rgb(5 7 10 / 45%) 45%, rgb(5 7 10 / 0%) 75%),
+    linear-gradient(to top, var(--color-bg) 0%, transparent 38%);
+}
+/* 狭いPC・折りたたみを開いた幅では文字が絵の右側まで伸びるので、明るい絵でも読めるよう影を広く濃くする */
+@media (min-width: 721px) and (max-width: 1280px) {
+  .heroShade {
+    background:
+      linear-gradient(
+        to right,
+        rgb(5 7 10 / 90%) 0%,
+        rgb(5 7 10 / 72%) 55%,
+        rgb(5 7 10 / 20%) 100%
+      ),
+      linear-gradient(to top, var(--color-bg) 0%, rgb(5 7 10 / 40%) 45%, transparent 75%);
+  }
+}
+.heroBody {
+  position: relative;
+  margin: var(--space-5) calc(var(--space-6) * 2) calc(150px * var(--ui-scale));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(600px, calc(100% - var(--space-6) * 4));
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}
+.heroBody > * {
+  margin: 0;
+  animation: var(--motion-rise) var(--ease-out) calc(var(--motion-stagger) * var(--i, 0) + 120ms)
+    both rise;
+}
+.heroMark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--color-on-video-sub);
+}
+.heroBadge {
+  /* 理由が長くても札の中で改行しない（スマホの幅で「おすすめ」が2行に割れる） */
+  flex: none;
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+.heroTitle {
+  /* 放送の番組名は長いので3行で切る（全体は詳細で読める） */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: calc(min(54px, 4.5vw) * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-shadow:
+    0 1px 3px rgb(0 0 0 / 60%),
+    0 2px 18px rgb(0 0 0 / 50%);
+}
+.heroMeta {
+  font-size: var(--text-body);
+  color: var(--color-on-video-sub);
+}
+.heroDesc {
+  font-size: calc(16px * var(--ui-scale));
+  line-height: 1.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.heroActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+.heroButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: calc(var(--radius-card) + 2px);
+  padding: var(--space-3) calc(var(--space-6) + 6px);
+  color: var(--color-on-video);
+  font-size: calc(18px * var(--ui-scale));
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    filter var(--motion-base) var(--ease-standard);
+}
+.heroButton:active {
+  transform: scale(var(--press-scale));
+}
+.heroButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+@media (hover: hover) {
+  .heroButton:hover {
+    filter: brightness(1.12);
+  }
+}
+.heroPlay,
+.heroPlay:hover {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.heroInfo,
+.heroInfo:hover {
+  background: rgb(255 255 255 / 18%);
+  color: var(--color-on-video);
+  backdrop-filter: blur(8px);
+}
+
+/* 切り替えの操作：一時停止と点。PCは文字の左端に揃え、下の行が重なる位置より上に置く */
+.heroControls {
+  position: absolute;
+  left: calc(var(--space-6) * 2 - 10px);
+  bottom: calc(112px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+}
+.heroPause,
+.heroDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-on-video);
+  cursor: pointer;
+}
+.heroPause {
+  width: 44px;
+}
+.heroPause:focus-visible,
+.heroDot:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 8px;
+}
+.heroDot span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 45%);
+  transition:
+    width var(--motion-base) var(--ease-standard),
+    background var(--motion-base) var(--ease-standard);
+}
+.heroDot[aria-current] span {
+  width: 22px;
+  background: var(--color-on-video);
+}
+.hero[data-carousel] .heroBody {
+  margin-bottom: calc(170px * var(--ui-scale));
+}
+
+/* ---- 横に流れる行 ---- */
+.rows {
+  position: relative;
+  padding-bottom: calc(var(--space-6) * 2);
+}
+.rows[data-hero] {
+  margin-top: calc(-104px * var(--ui-scale));
+}
+.empty {
+  padding: var(--space-6) calc(var(--space-6) * 2);
+}
+.row {
+  margin-bottom: var(--space-4);
+  animation: var(--motion-rise) var(--ease-out) calc(var(--motion-stagger) * var(--i, 0) + 300ms)
+    both rise;
+}
+.rowTitle {
+  margin: 0 calc(var(--space-6) * 2);
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+}
+
+/* 「ジャンルから選択する」の区画の見出し（ジャンル別の行の最初の前。区切り線つき） */
+.genreSection {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-6) calc(var(--space-6) * 2) 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-soft);
+  animation: var(--motion-rise) var(--ease-out) calc(var(--motion-stagger) * var(--i, 0) + 300ms)
+    both rise;
+}
+.genreSectionTitle {
+  margin: 0;
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+}
+.genreSectionNote {
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+}
+/* ジャンルの行の見出し：左に色の丸（暗い地でも見えるよう、濃い方の色を使う）、右に番組の数 */
+.rowTitle:has(.genreDot) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.genreDot {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--color-band);
+}
+.genreDot[data-tone='news'] {
+  background: var(--genre-vivid-news);
+}
+.genreDot[data-tone='drama'] {
+  background: var(--genre-vivid-drama);
+}
+.genreDot[data-tone='variety'] {
+  background: var(--genre-vivid-variety);
+}
+.genreDot[data-tone='sports'] {
+  background: var(--genre-vivid-sports);
+}
+.genreDot[data-tone='anime'] {
+  background: var(--genre-vivid-anime);
+}
+.genreDot[data-tone='info'] {
+  background: var(--genre-vivid-info);
+}
+.genreDot[data-tone='music_movie'] {
+  background: var(--genre-vivid-music-movie);
+}
+.genreCount {
+  margin-left: auto;
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+  font-weight: 400;
+}
+
+.wrap {
+  position: relative;
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  /* 上と下の余白は、重ねたときに拡大したカードが切れないための場所 */
+  padding: var(--space-4) calc(var(--space-6) * 2) var(--space-5);
+  scroll-padding: 0 calc(var(--space-6) * 2);
+  scrollbar-width: none;
+}
+.cards::-webkit-scrollbar {
+  display: none;
+}
+.item {
+  flex: none;
+  width: calc(236px * var(--ui-scale));
+  min-width: 0;
+}
+
+.card {
+  position: relative;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--motion-slow) var(--ease-standard);
+}
+.card:hover {
+  color: inherit;
+}
+.card:active {
+  transform: scale(var(--press-scale));
+}
+.card:focus-visible {
+  outline: none;
+}
+.card:focus-visible > :first-child {
+  box-shadow: var(--focus-ring);
+}
+
+/* 絵の上：局名（左上）、印（右上）、重ねたときの情報（下）、続きのプログレスバー（下端） */
+.channel {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  max-width: 60%;
+  overflow: hidden;
+  color: var(--color-on-video);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  /* 明るい絵の上でも読めるよう、縁取りに近い濃い影を重ねる */
+  text-shadow:
+    0 0 2px rgb(0 0 0 / 80%),
+    0 1px 6px rgb(0 0 0 / 70%);
+  white-space: nowrap;
+}
+/* ProgramArtの`.art img`（絵を枠いっぱいに広げる）より強くするため、カードから絞る */
+.card img.channelLogo {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  display: block;
+  height: calc(22px * var(--ui-scale));
+  width: auto;
+  max-width: 40%;
+  object-fit: contain;
+  border-radius: var(--radius-badge);
+  /* 透明な部分があるロゴが、暗い絵に沈まないように */
+  background: var(--color-on-video);
+}
+.badge {
+  position: absolute;
+  white-space: nowrap;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-badge);
+  background: var(--color-video-mark);
+  color: var(--color-on-video);
+  font-size: calc(11px * var(--ui-scale));
+  font-weight: 700;
+}
+.info {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: var(--space-3);
+  background: linear-gradient(
+    to top,
+    rgb(5 7 10 / 92%) 0%,
+    rgb(5 7 10 / 30%) 60%,
+    rgb(5 7 10 / 0%) 100%
+  );
+  color: var(--color-on-video);
+  font-size: var(--text-badge);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.infoSub {
+  color: var(--color-on-video-sub);
+}
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--color-bar-track);
+}
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--color-bar-played);
+}
+
+.title,
+.sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.title {
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.sub {
+  margin-top: 2px;
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+
+/* 送りの矢印（PCのみ。行に重ねるか、フォーカスで出る） */
+.arrow {
+  display: none;
+}
+
+/* ポインターのあるPC：カードに重ねると少し拡大して短い情報、行に重ねると矢印 */
+@media (hover: hover) and (min-width: 721px) {
+  .card:hover,
+  .card:focus-visible {
+    z-index: 2;
+    transform: scale(1.08);
+  }
+  .card > :first-child {
+    transition: box-shadow var(--motion-slow) var(--ease-standard);
+  }
+  .card:hover > :first-child,
+  .card:focus-visible > :first-child {
+    box-shadow: 0 14px 30px rgb(0 0 0 / 55%);
+  }
+  .card:focus-visible > :first-child {
+    box-shadow:
+      var(--focus-ring),
+      0 14px 30px rgb(0 0 0 / 55%);
+  }
+  .info {
+    display: flex;
+  }
+  .card:hover .info,
+  .card:focus-visible .info {
+    opacity: 1;
+  }
+  .arrow {
+    position: absolute;
+    top: var(--space-4);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: calc(236px * 9 / 16 * var(--ui-scale));
+    border: 0;
+    background: var(--color-video-mark);
+    color: var(--color-on-video);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--motion-base) var(--ease-standard);
+  }
+  .wrap:hover .arrow,
+  .arrow:focus-visible {
+    opacity: 1;
+  }
+  .arrowPrev {
+    left: 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .arrowNext {
+    right: 0;
+    border-radius: 8px 0 0 8px;
+  }
+}
+
+/* ---- スマホ：看板は中央に、行は横スワイプで1枚ずつ止まる ---- */
+@media (max-width: 720px) {
+  .page {
+    margin: 0;
+  }
+  .hero {
+    min-height: calc(580px * var(--ui-scale));
+  }
+  .heroShade {
+    background:
+      linear-gradient(to bottom, rgb(5 7 10 / 70%) 0%, rgb(5 7 10 / 0%) 18%),
+      linear-gradient(to top, var(--color-bg) 0%, rgb(5 7 10 / 75%) 30%, rgb(5 7 10 / 0%) 62%);
+  }
+  .heroArt {
+    animation-name: kenPhone;
+  }
+  .heroControls {
+    left: 0;
+    right: 0;
+    bottom: calc(6px * var(--ui-scale));
+    justify-content: center;
+  }
+  .hero[data-carousel] .heroBody {
+    margin-bottom: calc(56px * var(--ui-scale));
+  }
+  .heroBody {
+    margin: var(--space-5) var(--space-5) calc(22px * var(--ui-scale));
+    width: auto;
+    align-items: center;
+    gap: calc(10px * var(--ui-scale));
+    text-align: center;
+  }
+  .heroMark {
+    font-size: var(--text-badge);
+  }
+  .heroTitle {
+    /* 長い番組名で看板を埋めないよう、少し小さくする */
+    font-size: calc(28px * var(--ui-scale));
+    line-height: 1.3;
+  }
+  .heroMeta {
+    font-size: var(--text-caption);
+  }
+  .heroDesc {
+    font-size: var(--text-small);
+    line-height: 1.7;
+    -webkit-line-clamp: 2;
+  }
+  .heroActions {
+    width: 100%;
+  }
+  .heroButton {
+    height: calc(54px * var(--ui-scale));
+    padding: 0;
+    border-radius: var(--radius-list);
+    font-size: calc(17px * var(--ui-scale));
+  }
+  .heroPlay {
+    flex: 1;
+  }
+  .heroInfo {
+    width: calc(124px * var(--ui-scale));
+  }
+  .rows[data-hero] {
+    margin-top: 0;
+  }
+  .genreSection {
+    margin: var(--space-5) var(--space-5) 0;
+    padding-top: var(--space-4);
+  }
+  .rowTitle {
+    margin: var(--space-5) var(--space-5) var(--space-2);
+    font-size: var(--text-brand);
+  }
+  .cards {
+    padding: 0 var(--space-5) var(--space-1);
+    scroll-padding: 0 var(--space-5);
+    scroll-snap-type: x mandatory;
+  }
+  .item {
+    width: calc(164px * var(--ui-scale));
+    scroll-snap-align: start;
+  }
+  .cards[data-wide] .item {
+    width: calc(240px * var(--ui-scale));
+  }
+  .channel {
+    top: var(--space-1);
+    left: var(--space-2);
+  }
+  .badge {
+    top: var(--space-1);
+    right: var(--space-1);
+  }
+  .row {
+    margin-bottom: 0;
+  }
+  .empty {
+    padding: var(--space-5);
+  }
+}
+@keyframes kenPhone {
+  from {
+    transform: scale(1.03) translate(0, 0);
+  }
+  to {
+    transform: scale(1.16) translate(-3%, -1.5%);
+  }
+}
+
+/* 動きを減らす設定：看板の静止画は動かさない */
+@media (prefers-reduced-motion: reduce) {
+  .heroArt {
+    animation: none;
+  }
+  .heroSlide,
+  .heroSlide[data-active] {
+    transition: none;
+  }
+}

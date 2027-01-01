@@ -1,0 +1,733 @@
+/*
+ * 初期設定ウィザード（色・大きさはtokens.cssの変数のみ）。カードと入力はSettings.module.cssを使い、ここには
+ * 外枠と、ウィザードの部品（選択カード、「おすすめ」の印、チェックの一覧、「決まったこと」の帯、要約の一覧、下の帯）を置く。
+ * PCは左に手順の一覧、右に中身。スマホは上に進み具合の帯と「手順3 / 7」。「戻る／次へ」は、どの幅でも下の帯に固定する。
+ */
+
+.page {
+  /* PCは上の帯が貼り付くので、表の見出しと手順の一覧はその分だけ下に貼り付ける */
+  --sticky-top: var(--size-header);
+  /* 下の帯の高さ（中身の下の余白に使う） */
+  --setup-footer: calc(var(--size-control) + var(--space-3) * 2 + 1px);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  /* 手順の中身を横にずらして出す間、横のスクロールを出さない */
+  overflow-x: clip;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-header);
+  padding: var(--space-2) var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+/* 名前とアイコン。AppShellの.brandと同じ見た目 */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-brand);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.brandIcon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+.headerTitle {
+  font-size: var(--text-body);
+  color: var(--color-text-sub);
+}
+.spacer {
+  flex: 1 1 auto;
+}
+.body {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--page-max-read);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6);
+  padding-bottom: calc(var(--setup-footer) + var(--setup-footer-notice, 0px) + var(--space-6));
+  display: grid;
+  grid-template-columns: calc(240px * var(--ui-scale)) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* 手順の一覧（PC）。上の帯の下に貼り付く */
+.steps {
+  position: sticky;
+  top: calc(var(--sticky-top) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  list-style: none;
+  margin: 0;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+}
+.step:disabled {
+  color: var(--color-text-sub);
+  cursor: default;
+}
+.step:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+.step[aria-current='step'] {
+  background: var(--color-nav-active);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.stepNumber {
+  flex: 0 0 auto;
+  width: calc(22px * var(--ui-scale));
+  height: calc(22px * var(--ui-scale));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+  font-size: var(--text-badge);
+  font-weight: 700;
+}
+.step[aria-current='step'] .stepNumber {
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+.stepDone .stepNumber {
+  background: var(--color-keep-fill);
+  color: var(--color-on-action);
+}
+
+.main {
+  min-width: 0;
+  max-width: calc(780px * var(--ui-scale));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/*
+ * 手順の中身（見出しとカード）。手順を移ると、前の中身を短く消してから（--motion-fast）、次の中身を進む向きに
+ * 合わせて少しずらして出す（--motion-slow。docs/design/motion.md §6）。
+ * 次へは右から、戻るは左から。手順の一覧と下の帯はこの外にあり、動かない。
+ * 動きが終わったあとにtransformを残さない（中の固定配置の部品の基準を変えないため、fillは付けない）
+ */
+.stepBody {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+.stepBody[data-leaving='true'] {
+  opacity: 0;
+}
+.stepBody[data-direction='forward'] {
+  animation: var(--motion-slow) var(--ease-out) setup-step-forward;
+}
+.stepBody[data-direction='back'] {
+  animation: var(--motion-slow) var(--ease-out) setup-step-back;
+}
+@keyframes setup-step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(var(--motion-shift));
+  }
+}
+@keyframes setup-step-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--motion-shift) * -1));
+  }
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+.title {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+/* 手順を移ったときにフォーカスを受ける（読み上げのため）。操作する部品ではないので枠は出さない */
+.title:focus-visible {
+  box-shadow: none;
+}
+.counter {
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+.lead {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.8;
+  color: var(--color-text-body);
+}
+
+/* スマホの進み具合の帯 */
+.progressBar {
+  display: none;
+}
+.progressTrack {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-soft);
+  overflow: hidden;
+}
+.progressFill {
+  height: 100%;
+  background: var(--color-action);
+  transition: width var(--motion-progress) var(--ease-standard);
+}
+
+/* ---------- 下の帯（戻る、案内文、主ボタン）。どの幅でも下に固定 ---------- */
+.footer {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 20;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border-soft);
+}
+.footerInner {
+  max-width: var(--page-max-read);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* 下の帯の案内文（「このままでよければ「次へ」を押してください。」、進めない理由） */
+.hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+  text-align: right;
+}
+/* 失敗と進めない理由。下の帯のボタンの上に出す */
+.footerNotice {
+  max-width: var(--page-max-read);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-6) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1.6;
+}
+.footerNotice p {
+  flex: 1 1 16em;
+  margin: 0;
+}
+.footerNotice[data-tone='warn'] {
+  color: var(--color-broadcast-text);
+}
+.footerNotice[data-tone='danger'] {
+  color: var(--color-danger);
+}
+/* 下の帯が高くなる分、中身の終わりが隠れないよう余白を足す */
+.page[data-footer-notice] {
+  --setup-footer-notice: calc(var(--text-small) * 1.6 * 2 + var(--space-3));
+}
+
+/* ---------- ようこそ ---------- */
+.hero {
+  padding: calc(32px * var(--ui-scale)) var(--space-6);
+  gap: var(--space-4);
+}
+.heroTitle {
+  margin: 0;
+  font-size: calc(26px * var(--ui-scale));
+  line-height: 1.4;
+  font-weight: 700;
+}
+.points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(180px * var(--ui-scale)), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.points li {
+  padding: calc(14px * var(--ui-scale)) var(--space-4);
+  border-radius: var(--radius-list);
+  background: var(--color-row-open);
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+.points b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: var(--text-body);
+  color: var(--color-text);
+}
+
+/* ---------- 選択カード ---------- */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(220px * var(--ui-scale)), 1fr));
+  gap: var(--space-3);
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: calc(76px * var(--ui-scale));
+  padding: var(--space-4);
+  border: 2px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+.choice:hover:not(:disabled) {
+  background: var(--color-row-open);
+}
+.choice[aria-checked='true'] {
+  border-color: var(--color-action);
+  background: var(--color-nav-active);
+}
+.choice:disabled {
+  cursor: not-allowed;
+  color: var(--color-text-sub);
+}
+.choiceTitle {
+  font-size: calc(16px * var(--ui-scale));
+  font-weight: 700;
+}
+.choiceText {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+/* カードの下の補足（「必要な容量 約10.0 TB」） */
+.choiceNote {
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+/* 「おすすめ」の印 */
+.rec {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  vertical-align: 2px;
+}
+
+/* ---------- チェックの一覧 ---------- */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+.listRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(48px * var(--ui-scale));
+  padding: 6px var(--space-4);
+  border-top: 1px solid var(--color-row-line);
+  background: var(--color-surface);
+  font-size: var(--text-body);
+}
+.listRow:first-child {
+  border-top: 0;
+}
+/* 見つかった局を順に足すときの出方（短く、下から） */
+.listRowEnter {
+  animation: var(--motion-base) var(--ease-out) setup-row-enter;
+}
+@keyframes setup-row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--motion-shift) / 2));
+  }
+}
+.listLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(36px * var(--ui-scale));
+  cursor: pointer;
+}
+.listLabel input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+  accent-color: var(--color-action);
+}
+.listMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.listSub {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+  line-height: 1.6;
+}
+.listRight {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+  text-align: right;
+}
+.chno {
+  flex: 0 0 calc(28px * var(--ui-scale));
+  text-align: right;
+  font-weight: 700;
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+.check {
+  flex: 0 0 calc(22px * var(--ui-scale));
+  height: calc(22px * var(--ui-scale));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-keep-fill);
+  color: var(--color-on-action);
+  font-size: var(--text-caption);
+  font-weight: 700;
+}
+.check[data-state='ng'] {
+  background: var(--color-danger-fill);
+}
+.check[data-state='wait'] {
+  background: var(--color-badge-border);
+}
+
+/* ---------- 「決まったこと」の帯 ---------- */
+.decided {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  background: var(--color-row-open);
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+.decidedLabel {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--color-keep);
+  border-radius: var(--radius-badge);
+  color: var(--color-keep);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ---------- 要約の一覧（項目、値、変更） ---------- */
+.kv {
+  margin: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+.kvRow {
+  display: grid;
+  grid-template-columns:
+    minmax(calc(120px * var(--ui-scale)), calc(200px * var(--ui-scale)))
+    1fr auto;
+  align-items: center;
+  border-top: 1px solid var(--color-row-line);
+  background: var(--color-surface);
+}
+.kvRow:first-child {
+  border-top: 0;
+}
+.kvRow dt {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.kvRow dd {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.kvRow .kvAction {
+  padding: 0 var(--space-3);
+}
+.link {
+  min-height: var(--size-control);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- たたんだ区画（細かく設定する） ---------- */
+.details {
+  border-top: 1px solid var(--color-row-line);
+  padding-top: var(--space-2);
+}
+.detailsSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  color: var(--color-link);
+  font-size: var(--text-small);
+  cursor: pointer;
+  list-style: none;
+}
+.detailsSummary::-webkit-details-marker {
+  display: none;
+}
+.detailsSummary::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.details[open] > .detailsSummary::before {
+  transform: rotate(45deg);
+}
+.detailsInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+/* ---------- 必要な容量 ---------- */
+.capacityLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--text-body);
+}
+.capacityLine b {
+  font-size: var(--text-title);
+}
+.capacitySlash {
+  color: var(--color-text-sub);
+}
+.verdict {
+  margin-left: var(--space-2);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-badge);
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.verdict[data-level='converted_tight'] {
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+}
+.verdict[data-level='ring_short'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.verdict[data-level='unknown'] {
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+}
+.meter {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+.meterRing {
+  background: var(--color-bar-cm);
+}
+.meterConverted {
+  background: var(--color-action);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.legendMark {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+/* 大きい主ボタン（「受信できる局を検出」「ホームへ」） */
+.big {
+  min-height: calc(52px * var(--ui-scale));
+  padding: 0 calc(28px * var(--ui-scale));
+  font-size: var(--text-title);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.rowEnd {
+  align-self: flex-end;
+}
+/* スマホ幅では、並べたボタンを縦に積んで幅いっぱいにする（主ボタンを先に置く） */
+@media (max-width: 560px) {
+  .stackOnNarrow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stackOnNarrow > * {
+    width: 100%;
+  }
+}
+.grow {
+  flex: 1 1 calc(260px * var(--ui-scale));
+}
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 960px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: calc(var(--setup-footer) + var(--setup-footer-notice, 0px) + var(--space-5));
+  }
+  .steps {
+    display: none;
+  }
+  .progressBar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .page {
+    --sticky-top: 0px;
+  }
+  .header {
+    position: static;
+    min-height: 0;
+    padding: var(--space-2) var(--space-4);
+  }
+  .title {
+    font-size: var(--text-heading-sub);
+  }
+  .hero {
+    padding: var(--space-5) var(--space-4);
+  }
+  .heroTitle {
+    font-size: calc(22px * var(--ui-scale));
+  }
+  .footerInner {
+    padding: calc(10px * var(--ui-scale)) var(--space-4);
+    padding-bottom: calc(10px * var(--ui-scale) + env(safe-area-inset-bottom, 0px));
+  }
+  /* 案内文は下の帯に入らない（進めない理由と失敗は、ボタンの上の段に出す） */
+  .footerNotice {
+    padding: var(--space-2) var(--space-4) 0;
+  }
+  .hint {
+    display: none;
+  }
+  .footerInner > button {
+    flex: 1 1 0;
+  }
+  .kvRow {
+    grid-template-columns: 1fr auto;
+  }
+  .kvRow dt {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+  .kvRow dd {
+    padding-top: var(--space-1);
+  }
+}
+
+/* スマホの幅：チェックの一覧の右の値は、題の下に回す（題を細く折り返さない） */
+@media (max-width: 560px) {
+  .listRowStack {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .listRowStack > .listMain {
+    flex: 1 1 0;
+  }
+  .listRowStack > .listRight {
+    flex: 1 0 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+  .listRowStack[data-check='true'] > .listRight {
+    padding-left: calc(22px * var(--ui-scale) + var(--space-3));
+  }
+}

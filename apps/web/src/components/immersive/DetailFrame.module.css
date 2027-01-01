@@ -1,0 +1,200 @@
+/*
+ * イマーシブの番組の詳細の外枠（docs/design/immersive-mode.md §13.2）。
+ * .page：1枚の画面（上に「戻る」）。.overlay：開いていた画面の上に重なる窓。PCは幅880px、スマホは下から上がるシート。
+ * 時間はtokens.cssのトークン。動きを減らす設定では0になり、動かずに切り替わる
+ */
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* 窓の面（1枚の画面でも同じ見た目の札にする） */
+.window {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+/* 1枚の画面 */
+.page {
+  /* 後ろの絵（.pageBackdrop）を、この画面の中身の下・ページの地の上に置く */
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 880px;
+  margin: 0 auto;
+}
+/* 1枚の画面の後ろ：番組の絵を画面いっぱいにぼかして暗くする（絵がなければ暗い地のみ） */
+.pageBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--color-bg);
+  background-position: center;
+  background-size: cover;
+  filter: blur(28px) brightness(0.45) saturate(1.1);
+  transform: scale(1.08);
+  animation: var(--motion-slow) var(--ease-out) both fade;
+}
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-2) 0 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-body);
+  cursor: pointer;
+  animation: var(--motion-base) var(--ease-out) both fade;
+}
+.back:active {
+  transform: scale(var(--press-scale));
+}
+
+/* 重なる窓 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+}
+.backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: rgb(0 0 0 / 72%);
+  cursor: pointer;
+  animation: var(--motion-slow) var(--ease-out) both fade;
+  transition: opacity var(--motion-slow) var(--ease-standard);
+}
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: none;
+}
+.sheet {
+  pointer-events: auto;
+  width: min(880px, calc(100% - var(--space-4) * 2));
+  min-height: calc(100dvh - 36px);
+  margin: 36px auto 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 70%);
+  outline: none;
+  animation: var(--motion-rise) var(--ease-out) both window-in;
+  transition:
+    opacity var(--motion-slow) var(--ease-standard),
+    transform var(--motion-slow) var(--ease-standard);
+}
+/*
+ * 開いたときに窓へ焦点を移すが、窓そのものに焦点の枠は付けない（base.cssの:focus-visibleの影より強くし、
+ * 窓の左右に金色の線が出ないようにする）
+ */
+.sheet:focus-visible {
+  box-shadow: 0 30px 80px rgb(0 0 0 / 70%);
+}
+.handle {
+  display: none;
+}
+.close {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgb(11 13 18 / 80%);
+  color: #ffffff;
+  cursor: pointer;
+}
+.close:active {
+  transform: scale(var(--press-scale));
+}
+.close:focus-visible,
+.back:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 閉じる（フェードと少し下がる） */
+.overlay[data-closing] .sheet {
+  opacity: 0;
+  transform: translateY(20px);
+}
+.overlay[data-closing] .backdrop {
+  opacity: 0;
+}
+
+/* スマホ：下から上がるシート */
+@media (max-width: 720px) {
+  .scroller {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .sheet {
+    width: 100%;
+    min-height: 0;
+    max-height: 92dvh;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgb(0 0 0 / 60%);
+    animation: var(--motion-morph) var(--ease-standard) backwards sheet-up;
+  }
+  .sheet:focus-visible {
+    box-shadow: 0 -10px 40px rgb(0 0 0 / 60%);
+  }
+  .overlay[data-closing] .sheet {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+  .handle {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 5px;
+    margin-left: -20px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 55%);
+  }
+  .close {
+    top: 12px;
+    right: 12px;
+  }
+}

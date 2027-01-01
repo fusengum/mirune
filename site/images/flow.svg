@@ -1,0 +1,68 @@
+<!-- 構成の図の絵。<use>で読み込む。色はstyle.cssの.flow-artの変数（ライト・ダークで変わる） -->
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="tuner" viewBox="0 0 120 90">
+      <g fill="none" stroke="var(--flow-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M42 60 36 78M24 78h24" />
+        <path d="M48 78h6a6 6 0 0 0 6-6" />
+        <path fill="var(--flow-soft)" d="M18 20A36 36 0 0 0 66 66Z" />
+        <path d="M42 43 60 25" />
+        <path stroke="var(--flow-accent)" d="M64 9a13 13 0 0 1 13 13M64 -1a23 23 0 0 1 23 23" transform="translate(0 4)" />
+        <rect x="60" y="58" width="56" height="26" rx="6" fill="var(--flow-paper)" />
+        <path d="M70 71h18" />
+      </g>
+      <circle cx="62" cy="24" r="5" fill="var(--flow-accent)" />
+      <circle cx="98" cy="71" r="3" fill="var(--flow-green)" />
+      <circle cx="107" cy="71" r="3" fill="var(--flow-yellow)" />
+    </symbol>
+    <symbol id="server" viewBox="0 0 120 90">
+      <g fill="none" stroke="var(--flow-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="34" y="4" width="52" height="82" rx="9" fill="var(--flow-paper)" />
+        <path d="M44 16h32M44 26h20" />
+        <path fill="var(--flow-soft)" d="M92 50v26c0 3.5 4.900 6 11 6s11-2.5 11-6V50" />
+        <path d="M92 63c0 3.5 4.900 6 11 6s11-2.5 11-6" />
+        <ellipse cx="103" cy="50" rx="11" ry="5.5" fill="var(--flow-paper)" />
+        <circle cx="15" cy="68" r="11" fill="var(--flow-paper)" />
+      </g>
+      <circle cx="15" cy="68" r="5.5" fill="var(--flow-red)" />
+      <circle cx="75" cy="26" r="3" fill="var(--flow-green)" />
+      <g transform="translate(45 40) scale(.0586)">
+        <rect width="512" height="512" rx="113" fill="#2563eb" />
+        <rect x="118" y="140" width="76" height="232" rx="22" fill="#fff" />
+        <rect x="218" y="218" width="76" height="154" rx="22" fill="#c9d8fa" />
+        <rect x="318" y="140" width="76" height="232" rx="22" fill="#fff" />
+        <rect x="218" y="140" width="76" height="56" rx="22" fill="#e0a800" />
+      </g>
+    </symbol>
+    <symbol id="other" viewBox="0 0 120 90">
+      <g fill="none" stroke="var(--flow-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="34" y="4" width="52" height="82" rx="9" fill="var(--flow-paper)" />
+        <path d="M44 16h32M44 26h20" />
+        <path fill="var(--flow-soft)" d="M92 50v26c0 3.5 4.900 6 11 6s11-2.5 11-6V50" />
+        <path d="M92 63c0 3.5 4.900 6 11 6s11-2.5 11-6" />
+        <ellipse cx="103" cy="50" rx="11" ry="5.5" fill="var(--flow-paper)" />
+        <circle cx="15" cy="68" r="11" fill="var(--flow-paper)" />
+      </g>
+      <circle cx="15" cy="68" r="5.5" fill="var(--flow-red)" />
+      <circle cx="75" cy="26" r="3" fill="var(--flow-green)" />
+      
+    </symbol>
+    <symbol id="browser" viewBox="0 0 120 90">
+      <g fill="none" stroke="var(--flow-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M42 62v16M28 78h28" />
+        <rect x="3" y="6" width="78" height="56" rx="7" fill="var(--flow-paper)" />
+        <path d="M3 19h78" />
+        <rect x="84" y="30" width="32" height="56" rx="7" fill="var(--flow-paper)" />
+        <path d="M96 78h8" />
+      </g>
+      <rect x="90" y="38" width="20" height="14" rx="3" fill="var(--flow-soft)" />
+      <path d="M97.5 41.5v7l6-3.5z" fill="var(--flow-accent)" />
+      <path d="M91 59h18M91 66h11" stroke="var(--flow-ink)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" />
+      <circle cx="11" cy="12.5" r="2" fill="var(--flow-red)" />
+      <circle cx="18" cy="12.5" r="2" fill="var(--flow-yellow)" />
+      <circle cx="25" cy="12.5" r="2" fill="var(--flow-green)" />
+      <circle cx="42" cy="40" r="13" fill="var(--flow-accent)" />
+      <path d="M38 33.5v13l11-6.5z" fill="#fff" />
+    </symbol>
+  </defs>
+</svg>

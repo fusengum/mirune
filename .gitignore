@@ -1,0 +1,45 @@
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+.env
+.env.*
+!.env.example
+
+.DS_Store
+
+.claude/settings.local.json
+# 開発者ごとの環境（コミットしない）
+CLAUDE.local.md
+.claude/worktrees/
+*.log
+.vitest-cache/
+.pnpm-store/
+next-env.d.ts
+
+# 更新コマンドの状態（deploy/update/update.sh）
+deploy/.update-state/
+
+# リリースの成果物にのみ入れる取得元の情報（scripts/release-assets.sh）
+deploy/RELEASE
+
+# インストーラー（deploy/install/install.sh）が作るもの
+deploy/compose.local.yml
+deploy/tuner-pc/compose.local.yml
+deploy/.install-state/
+
+# eslint・prettierのキャッシュ（CIのlint:ci）
+.cache/
+
+# 字幕の字体（apps/web/scripts/caption-font/fetch.mjsが取得して作る）
+apps/web/src/fonts/*.woff2
+
+# Python
+__pycache__/
+
+# Windows版のインストーラーが書く、Windows側のファイルの指紋（docs/design/release-update.md §11）
+# ディレクトリはリポジトリに置く（ないと、webの起動のときにDockerがrootの持ち物として作る）
+deploy/windows-state/*
+!deploy/windows-state/.gitkeep

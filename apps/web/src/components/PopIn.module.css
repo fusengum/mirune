@@ -1,0 +1,30 @@
+/* 弾まないときは箱を作らない（印の並びを変えない） */
+.still {
+  display: contents;
+}
+
+.pop {
+  display: inline-flex;
+  animation: pop var(--motion-pop) var(--ease-out) backwards;
+}
+
+/* イマーシブのみ弾む印（予約の印）。ほかの表示では動かさない */
+.popImmersive {
+  display: contents;
+}
+:global([data-mode='immersive']) .popImmersive {
+  display: inline-flex;
+  animation: pop var(--motion-pop) var(--ease-out) backwards;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  to {
+    transform: scale(1);
+  }
+}

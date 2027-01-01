@@ -1,0 +1,48 @@
+/* 局の範囲の切り替え。種別のチップと同じ言葉の大きさで、2つが1つにつながった形 */
+
+.group {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: calc(16px * var(--ui-scale));
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.button {
+  min-height: calc(30px * var(--ui-scale));
+  padding: 0 var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-text-body);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard);
+}
+.button:active {
+  background: var(--color-band);
+}
+.button + .button {
+  border-left: 1px solid var(--color-border);
+}
+.button[aria-pressed='true'] {
+  --glide-bg: var(--color-band-strong);
+  /* 地が滑り終わるまで、文字の色も同じ時間で変える */
+  transition-duration: var(--motion-glide);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+.group[aria-busy='true'] {
+  opacity: 0.7;
+}
+
+/* スマホは「…」のシートの中に出る。押せる高さを44pxにする */
+@media (max-width: 720px) {
+  .button {
+    min-height: var(--size-control);
+    padding: 0 var(--space-4);
+    font-size: var(--text-small);
+  }
+}

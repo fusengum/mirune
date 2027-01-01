@@ -1,0 +1,695 @@
+/*
+ * ユーザーの画面。色・大きさはtokens.cssの値だけを使う。
+ * 人の丸の6色は、すでに画面にある濃い色（リンクの青、危険の赤、ホームの絵の紫、放送画質の茶、残すの緑、本文の灰）から選ぶ
+ */
+
+.avatar {
+  --c: var(--color-link);
+  --s: 32px;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--color-on-action);
+  font-size: calc(var(--s) * 0.42);
+  font-weight: 700;
+  line-height: 1;
+}
+.avatar[data-color='blue'] {
+  --c: var(--color-link);
+}
+.avatar[data-color='red'] {
+  --c: var(--color-danger);
+}
+.avatar[data-color='purple'] {
+  --c: var(--home-icon-list);
+}
+.avatar[data-color='brown'] {
+  --c: var(--color-broadcast-text);
+}
+.avatar[data-color='green'] {
+  --c: var(--color-keep);
+}
+.avatar[data-color='gray'] {
+  --c: var(--color-text-body);
+}
+.lock {
+  position: absolute;
+  right: -6%;
+  bottom: -6%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38%;
+  height: 38%;
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
+  color: var(--color-text-body);
+}
+.lock svg {
+  width: 62%;
+  height: 62%;
+}
+
+/* ---- 選ぶ画面、PINの面、最初の人の面（画面いっぱい。上のメニューとタブバーは出さない） ---- */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-3) var(--space-6) var(--space-6);
+}
+.brand {
+  align-self: flex-start;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-brand);
+  font-weight: 700;
+}
+.brandIcon {
+  width: 1.5em;
+  height: 1.5em;
+}
+.heading {
+  margin: 56px 0 28px;
+  font-size: var(--text-heading);
+  font-weight: 500;
+  text-align: center;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) 28px;
+}
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 116px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+.person .avatar {
+  --s: 96px;
+}
+.person:hover:not(:disabled) {
+  background: var(--color-surface);
+}
+.person:focus-visible {
+  outline: none;
+  background: var(--color-surface);
+  box-shadow: var(--focus-ring);
+}
+.foot {
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: var(--text-caption);
+}
+.foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-compact);
+}
+.pinBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: 48px;
+  text-align: center;
+}
+.pinBox .avatar {
+  --s: 80px;
+}
+.pinTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+}
+.pinLead {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+.error {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-danger);
+}
+.firstWrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 28px;
+}
+
+/*
+ * イマーシブの「ユーザーを選択してください」（docs/design/immersive-mode.md §3.3）。見出しと丸が順に現れる
+ * （丸は0.6倍から弾んで）。選んだ丸は、上のメニューの右の丸へ移動する（AvatarMorph）
+ */
+.immersive .heading {
+  animation: var(--motion-rise) var(--ease-out) both viewer-rise;
+}
+.immersive .person {
+  animation: var(--motion-pop) var(--ease-out) calc(var(--motion-stagger) * (var(--n) + 2)) both
+    viewer-pop;
+}
+@keyframes viewer-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise-shift));
+  }
+}
+@keyframes viewer-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/*
+ * イマーシブの「ユーザーを選択してください」のダークの配置（見出し40px、丸148px、名前20px。
+ * 丸の外側に細い輪）。丸の色は、白い文字が4.5:1以上で読める中間の濃さにする（トークンは地の上の文字用に明るくしてある）
+ */
+.immersive {
+  position: relative;
+  justify-content: center;
+  gap: 44px;
+}
+.immersive .brand {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-6);
+}
+.immersive .heading {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+}
+.immersive .people {
+  gap: 44px;
+}
+.immersive .person {
+  min-width: 0;
+  gap: 14px;
+  padding: 8px;
+  color: var(--color-text-sub);
+  font-size: 20px;
+  font-weight: 500;
+}
+.immersive .person:hover:not(:disabled) {
+  background: none;
+  color: var(--color-text);
+}
+.immersive .person .avatar {
+  --s: 148px;
+  box-shadow:
+    0 0 0 4px var(--color-bg),
+    0 0 0 6px rgb(255 255 255 / 14%);
+}
+.immersive .foot {
+  position: absolute;
+  bottom: var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+:global([data-mode='immersive']) .avatar[data-color='blue'] {
+  --c: #2563eb;
+}
+:global([data-mode='immersive']) .avatar[data-color='red'] {
+  --c: #c9372c;
+}
+:global([data-mode='immersive']) .avatar[data-color='purple'] {
+  --c: #7c4ddb;
+}
+:global([data-mode='immersive']) .avatar[data-color='brown'] {
+  --c: #a35a00;
+}
+:global([data-mode='immersive']) .avatar[data-color='green'] {
+  --c: #137a43;
+}
+:global([data-mode='immersive']) .avatar[data-color='gray'] {
+  --c: #5a6372;
+}
+
+@media (max-width: 720px) {
+  .immersive .person .avatar {
+    --s: 112px;
+  }
+  .immersive .heading {
+    font-size: 28px;
+  }
+  .immersive .people {
+    gap: var(--space-4);
+  }
+  .page {
+    padding: 10px var(--space-4) var(--space-5);
+  }
+  .heading {
+    margin: 40px 0 24px;
+    font-size: var(--text-heading-sub);
+  }
+  .people {
+    gap: var(--space-3) var(--space-2);
+  }
+  .person {
+    min-width: 104px;
+  }
+  .person .avatar {
+    --s: 80px;
+  }
+  .foot a {
+    min-height: var(--size-control);
+  }
+}
+
+/* ---- PINの4桁の入力（4つの枠。入力は透明な1つの欄が受ける） ---- */
+.pin {
+  position: relative;
+  display: inline-flex;
+  gap: var(--space-2);
+  justify-content: center;
+}
+.pinCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 52px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: 20px;
+}
+.pinCell[data-current='true'] {
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 2px var(--color-nav-active);
+}
+.pin[data-bad='true'] .pinCell {
+  border-color: var(--color-danger);
+}
+.pinInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  /* 欄は`type="text"`なので、読み上げなどに数字を出さない */
+  -webkit-text-security: disc;
+  /* iPhoneで拡大されない大きさ */
+  font-size: 16px;
+}
+
+/* ---- 面（追加・変更・最初の人）の中身 ---- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.preview .avatar {
+  --s: 56px;
+}
+.previewNote {
+  margin: 0;
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.hint {
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatch {
+  --c: var(--color-link);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  cursor: pointer;
+}
+.swatch[data-color='red'] {
+  --c: var(--color-danger);
+}
+.swatch[data-color='purple'] {
+  --c: var(--home-icon-list);
+}
+.swatch[data-color='brown'] {
+  --c: var(--color-broadcast-text);
+}
+.swatch[data-color='green'] {
+  --c: var(--color-keep);
+}
+.swatch[data-color='gray'] {
+  --c: var(--color-text-body);
+}
+.swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-text);
+}
+.swatch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.pinState {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+}
+.cardLead {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+@media (max-width: 720px) {
+  .swatch {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---- 設定「ユーザー」の一覧 ---- */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-row-line);
+}
+.row:first-of-type {
+  border-top: 0;
+}
+.rowText {
+  flex: 1;
+  min-width: 0;
+}
+.rowName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.rowMeta {
+  display: block;
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.row .avatar {
+  --s: 40px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-badge-border);
+  color: var(--color-text-body);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.badge svg {
+  width: 12px;
+  height: 12px;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-4);
+  font-size: var(--text-caption);
+}
+.two b {
+  display: block;
+  margin-top: 6px;
+}
+.two ul {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+  color: var(--color-text-body);
+}
+@media (max-width: 720px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- 上のメニューの今の人と、人のメニュー ---- */
+.who {
+  position: relative;
+}
+.whoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-2) 0 2px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  text-decoration: none;
+}
+.whoButton .avatar {
+  --s: 30px;
+}
+/* イマーシブ：丸だけ（名前と矢印は出さない。docs/design/immersive-mode.md §3.3） */
+.whoCircle {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.whoButton svg {
+  width: 14px;
+  height: 14px;
+  color: var(--color-text-sub);
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 40;
+  width: 240px;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-list);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+.menuHead {
+  padding: 4px 10px;
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--color-row-hover);
+  color: var(--color-text);
+}
+.menuItem .avatar {
+  --s: 24px;
+}
+.check {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--color-action-text);
+}
+.menuLine {
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--color-row-line);
+}
+/*
+ * イマーシブのユーザーの丸のメニュー（幅240px、浮かぶ面、角丸12px、上から現れる）。
+ * 見出しは「○○さん」で、線で区切る
+ */
+:global([data-mode='immersive']) .menu {
+  width: 240px;
+  padding: var(--space-2);
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-soft);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 60%);
+  animation: menu-rise var(--motion-slow) var(--ease-standard) both;
+}
+:global([data-mode='immersive']) .menuHead {
+  margin-bottom: 6px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--color-border-soft);
+  font-size: var(--text-caption);
+}
+:global([data-mode='immersive']) .menuItem {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-list);
+  font-size: var(--text-small);
+}
+:global([data-mode='immersive']) .menuItem:hover {
+  background: rgb(255 255 255 / 8%);
+}
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise-shift));
+  }
+}
+/* 狭いときは丸のみ */
+@media (max-width: 1100px) {
+  .whoName {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .who {
+    display: none;
+  }
+}
+
+/* ユーザーを決められなかったAPIの応答を受けたときの案内（選ぶ画面へ移るまでの間） */
+.required {
+  position: fixed;
+  top: var(--space-4);
+  left: 50%;
+  z-index: 80;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: var(--text-small);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+
+/* 削除の確認：残した番組とキャプチャの扱いの選択 */
+.option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: calc(10px * var(--ui-scale));
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  border-color: var(--color-action);
+  background: var(--color-action-bg);
+}
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-small);
+}
+
+.optionTitle {
+  font-weight: 700;
+  font-size: var(--text-body);
+}
+
+.deleteRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* 「個人設定」（/user）。設定の中身と同じ並びで、目次を持たない1列 */
+.userMain {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.linkList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.linkList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text-body);
+  text-decoration: none;
+}

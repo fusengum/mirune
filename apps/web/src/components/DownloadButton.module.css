@@ -1,0 +1,117 @@
+.wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+/* 狭い列に並んでも、印が縮んで点にならないようにする */
+.button svg {
+  flex: none;
+}
+.button:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+.button:hover {
+  background: var(--color-bg);
+}
+.button[aria-expanded='true'] {
+  background: var(--color-bg);
+}
+
+.compact {
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-4);
+}
+
+/* 押すと開く選択肢の枠。ボタンの下に出す */
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: 26em;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+.panel[hidden] {
+  display: none;
+}
+
+.intro {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-text-body);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* 録画が分かれた番組：録画ごとの見出し（「21:00から（14分）」）と、その録画の選択肢 */
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+.groupHeading {
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-sub);
+}
+
+.choice {
+  min-height: var(--size-control);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.choice:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+.choice:disabled {
+  color: var(--color-text-sub);
+  cursor: default;
+}
+.choice[aria-busy='true'] {
+  cursor: progress;
+}
+
+.note {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+}
+
+.error {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-danger);
+}

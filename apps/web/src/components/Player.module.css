@@ -1,0 +1,1688 @@
+/*
+ * 自前のプレーヤー。映像の上だけ暗い面（--color-video-*、--color-on-video、--color-bar-*）を使う。
+ * 大きさはすべてトークン経由なので、テレビモードで --ui-scaleを上げても同じ比率で広がる。
+ */
+
+.player {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 映像と、データ放送のリモコン。キーボード操作を受ける範囲（lib/player-keys.ts） */
+.playerMain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background-color: var(--color-video);
+  background-size: cover;
+  background-position: center;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-soft);
+  overflow: hidden;
+  /* 操作部を出し入れしても映像が動かないよう、操作部は絶対位置で重ねる */
+  isolation: isolate;
+}
+/* 押したあとのフォーカスはここ（キーボード操作を受ける）。枠は出さない */
+.stage:focus {
+  outline: none;
+}
+/* 全画面の間は、映像の面を画面いっぱいに置く（全画面の対象は文書の根。docs/design/series-playthrough.md §6.5）。
+   z-indexは上のメニュー（30）より上、枠（60〜）より下 */
+.stageFull {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background-image: none;
+}
+/* スマホ（プレーヤーが画面の幅いっぱいになる幅）では、角丸と左右の枠線をなくして画面の端に揃える */
+@media (max-width: 720px) {
+  .stage {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}
+/* 操作部を隠している間はカーソルも消す（PC） */
+.stageQuiet {
+  cursor: none;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-video);
+  object-fit: contain;
+}
+
+/* 再生を始める前は見せない。visibility: hiddenにしないのは、映像として見えていない要素（hidden）だと、ブラウザが
+   映像の準備（MediaSourceを開く）を遅らせることがあるため。透明にして、操作を受けないだけにする */
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 字幕の面（aribb24.jsのCanvasが入る）。映像と同じ大きさで、操作部より下に重なる */
+.captionLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* データ放送の画面（web-bml）。画面の大きさ（960×540）のまま、面に収まる大きさに縮めて中央に置く（lib/player-bml.tsのbmlFit）。操作はキーとリモコンで行う */
+.bmlLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.bmlHidden {
+  visibility: hidden;
+  /* BMLの文書は中の要素にvisibility: visibleを付けるので、親のvisibilityだけでは透けて見える。opacityで確かに隠す */
+  opacity: 0;
+  /*
+   * 隠している間も、文書の大きさ（960×540）のまま置くと画面の幅をはみ出す。縦向きの映像の枠は下に札を出すため
+   * overflowを切らないので、スマホ・折りたたみのブラウザがはみ出しに合わせて画面全体を縮めてしまう。枠の中に収める
+   */
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* 映像の面。タップで操作部の出し入れ、クリックで再生・一時停止 */
+.surface {
+  position: absolute;
+  inset: 0;
+  /* 操作部の高さぶんは下で操作部が受けるので、ここは全面でよい（操作部のほうが上に重なる） */
+  touch-action: manipulation;
+}
+
+/* ---- 再生前・失敗 ---- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-video-overlay);
+}
+
+.start {
+  min-height: calc(56px * var(--ui-scale));
+  padding: 0 calc(32px * var(--ui-scale));
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.start:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.start:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+/* 「始めから」：映像の上の暗い面に置く、枠だけのボタン（主は「続きから再生」） */
+.startSecondary {
+  min-height: calc(56px * var(--ui-scale));
+  padding: 0 calc(24px * var(--ui-scale));
+  border: 2px solid var(--color-on-video);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-video);
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.startSecondary:hover {
+  background: var(--color-on-video-hover);
+}
+
+.error,
+.notice {
+  max-width: 32em;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  text-align: center;
+}
+.error {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+/*
+ * 見終わったときの次の回の予告（series-playthrough.md §6）。
+ * 面が低いスマホの幅（720px以下）は、「最後まで再生しました。」の行を外し、サムネイルとボタンを小さくして詰める
+ */
+.nextOverlay {
+  gap: var(--space-2);
+}
+.nextCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 92%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-on-video-hover);
+  border-radius: var(--radius-control);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  text-align: left;
+}
+.nextText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.nextLabel,
+.nextDate {
+  font-size: var(--text-badge);
+  opacity: 0.8;
+}
+.nextTitle {
+  font-size: var(--text-small);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.nextNote,
+.nextCount {
+  margin: 0;
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+}
+.nextCount {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .endedNote {
+    display: none;
+  }
+  .nextOverlay {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+  .nextCard {
+    padding: var(--space-1) var(--space-2);
+  }
+  .nextCard > span:first-child {
+    width: 64px;
+    height: 36px;
+  }
+  .nextOverlay .start,
+  .nextOverlay .startSecondary {
+    min-height: 36px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-caption);
+  }
+}
+
+/* ---- 真ん中の印 ---- */
+
+.bigPlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(72px * var(--ui-scale));
+  height: calc(72px * var(--ui-scale));
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  cursor: pointer;
+}
+.bigPlay svg {
+  width: calc(40px * var(--ui-scale));
+  height: calc(40px * var(--ui-scale));
+}
+.bigPlay:hover {
+  background: var(--color-action);
+}
+
+/* 「この位置を準備しています。」「読み込んでいます。」 */
+.chip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100% - var(--space-6) * 2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+/*
+ * 映像の右下の置き場所：データ放送の読み込み中の札と、CMの「スキップ」・自動でとばしたときの知らせ。
+ * 縦に積む（札が上、「スキップ」がバーに近い下）ので、互いにぶつからない。操作バーが出ているときはその上に寄せる。
+ * 寄せる動きは操作バーの出し入れ（.controls）と同じ0.2秒にそろえる
+ */
+.corner {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: calc(100% - var(--space-3) * 2);
+  pointer-events: none;
+  transition: bottom 0.2s ease;
+}
+
+/* データ放送の読み込み中。テレビと同じく右下に小さく出す */
+.cornerChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  pointer-events: none;
+}
+.cornerAboveControls {
+  /* 操作バー：上の余白、再生位置の行と操作の行、行の間、下の余白 */
+  bottom: calc(
+    var(--space-6) + var(--size-control) * 2 + var(--space-1) + var(--space-2) + var(--space-2)
+  );
+}
+.cornerSpinner {
+  display: inline-flex;
+  width: calc(var(--size-icon) * 0.75);
+  height: calc(var(--size-icon) * 0.75);
+}
+.cornerSpinner svg {
+  width: 100%;
+  height: 100%;
+  animation: spin 1s linear infinite;
+}
+
+.spinner {
+  display: inline-flex;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  animation: spin 1s linear infinite;
+}
+.spinner svg {
+  width: 100%;
+  height: 100%;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- 操作部 ---- */
+
+.controls {
+  position: absolute;
+  inset: auto 0 0 0;
+  /* 「CMを自動でとばす」を列に置くか「その他」に入れるかを、操作部の幅で決める（下の @container） */
+  container: player-controls / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-3) var(--space-2);
+  background: var(--color-video-scrim);
+  color: var(--color-on-video);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.controlsHidden {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+  pointer-events: none;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-control);
+}
+
+.time {
+  flex: none;
+  min-width: 4.5ch;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-on-video);
+  text-align: center;
+}
+
+/* バー。見られる範囲・読み込み済み・再生した範囲を重ね、つまみを置く。つかむのは透明なrange */
+.track {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--size-control);
+  display: flex;
+  align-items: center;
+}
+/* バーの線をまとめて包む。CMの区間のある番組では、区間の両端の外側をmask-imageで切る（切れ目の幅が--cm-gap） */
+.bars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --cm-gap: calc(2px * var(--ui-scale));
+}
+
+.trackBase,
+.ready,
+.loaded,
+.played,
+.cmBand {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: var(--size-bar);
+  transform: translateY(-50%);
+  border-radius: calc(var(--size-bar) / 2);
+  pointer-events: none;
+}
+.trackBase {
+  width: 100%;
+  background: var(--color-bar-track);
+}
+.ready {
+  background: var(--color-bar-ready);
+}
+.loaded {
+  background: var(--color-bar-loaded);
+}
+.played {
+  background: var(--color-bar-played);
+}
+/* CMの区間（docs/design/cm-detection.md §4.16）。角は丸めない（チャプターの区切りのように見せる） */
+.cmBand {
+  border-radius: 0;
+  background-color: var(--color-bar-cm);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: var(--size-bar-thumb);
+  height: var(--size-bar-thumb);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--color-on-video);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+  pointer-events: none;
+  transition: transform 0.1s ease;
+}
+/* まだできていない位置で待っているつまみ。中を空けて、待っていると分かるようにする */
+.thumbPending {
+  background: var(--color-video);
+  border: calc(3px * var(--ui-scale)) solid var(--color-on-video);
+}
+/*
+ * 録画がない区間（docs/design/split-recordings.md §4.1）。バーの線は区間だけ消してあり（mask-image）、
+ * 高さの中央に細い点線を引く。幅は6px以上（2時間の番組の30秒でも見える）。新しい色は足さない
+ */
+.gapDots {
+  position: absolute;
+  top: 50%;
+  min-width: calc(6px * var(--ui-scale));
+  height: calc(2px * var(--ui-scale));
+  transform: translateY(-50%);
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--color-bar-track) 0 calc(3px * var(--ui-scale)),
+    transparent calc(3px * var(--ui-scale)) calc(6px * var(--ui-scale))
+  );
+  pointer-events: none;
+}
+/* 区間にポインタを載せた（スマホはつまみが上に来た）ときの吹き出し。時刻の代わりに区間の文を出す */
+.gapTip {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/*
+ * ストーリーボードのサムネイルと時刻（docs/design/storyboard.md §7）。バーの真上に、重ねた位置の中心に合わせて出す。
+ * 両端では枠が画面の外へはみ出さないよう、中心を枠の半分の幅だけ内側に寄せる。枠の大きさは--ui-scaleに従い、
+ * イマーシブ（--ui-scaleが大きい）では絵も大きくなる
+ */
+.storyboardTip {
+  --storyboard-width: calc(160px * var(--ui-scale));
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  /* 中心の位置（--storyboard-at）を、枠の半分の幅から、バーの幅 − 半分の幅の間に収める */
+  left: clamp(
+    calc(var(--storyboard-width) / 2),
+    var(--storyboard-at),
+    calc(100% - var(--storyboard-width) / 2)
+  );
+  width: var(--storyboard-width);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+.storyboardImage {
+  width: 100%;
+  border-radius: var(--radius-control);
+  background-color: var(--color-video);
+  background-repeat: no-repeat;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 50%);
+  border: calc(1px * var(--ui-scale)) solid var(--color-on-video);
+}
+.storyboardTime {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.track:hover .thumb,
+.range:focus-visible ~ .thumb {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.range:focus-visible {
+  opacity: 1;
+  box-shadow: none;
+  outline: none;
+}
+/* フォーカスの枠は、見えている範囲（バーの線）に出す */
+.range:focus-visible ~ .thumb {
+  box-shadow: var(--focus-ring);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--size-control);
+  height: var(--size-control);
+  background: transparent;
+  border: none;
+}
+.range::-moz-range-thumb {
+  width: var(--size-control);
+  height: var(--size-control);
+  background: transparent;
+  border: none;
+}
+.range::-webkit-slider-runnable-track,
+.range::-moz-range-track {
+  background: transparent;
+}
+
+.buttonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grow {
+  flex: 1 1 0;
+}
+
+.iconButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.iconButton svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+.iconButton:hover {
+  background: var(--color-on-video-hover);
+}
+.iconButton[aria-pressed='true'] {
+  color: var(--color-on-video-sub);
+}
+/* 押せないボタン（最後のチャプターの「次のチャプター」）。フォーカスは外さず、薄くする */
+.iconButton[aria-disabled='true'] {
+  color: var(--color-on-video-sub);
+  opacity: 0.5;
+  cursor: default;
+}
+.iconButton[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+.speedButton {
+  padding: 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 文字のボタン（字幕、d）。押している状態は下線で示す */
+.textButton {
+  padding: 0 var(--space-2);
+}
+.textButton[aria-pressed='true'] {
+  color: var(--color-on-video);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* 音量のつまみ（PC。iPhoneでは出さない） */
+.volume {
+  flex: none;
+  width: calc(96px * var(--ui-scale));
+  height: var(--size-control);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--color-on-video);
+}
+
+/* 「その他」（狭い画面のみ） */
+.moreButton {
+  display: none;
+}
+
+/* 「CMを自動でとばす」（チェック付きのボタン。30秒進むの右） */
+.cmAutoButton {
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.cmAutoButton svg {
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+}
+.cmAutoButton[aria-pressed='true'] {
+  color: var(--color-on-video);
+}
+/*
+ * 操作部の幅が足りないとき（PCの幅でも、右の欄が並ぶ1100〜1300px台の窓など）は、列に置かずに「その他」へ入れる。
+ * 境目は、「CMを自動でとばす」まで列が収まる幅。端末の文字の大きさを上げると、ボタンの大きさ（px）はそのままで
+ * 文字の幅だけが広がるので、境目は「文字の分（em）＋ボタンなどの分（px）」で書く（操作部の文字の大きさに連れて動く）。
+ * 文字の大きさが通常（15px）のとき、音声の選択がない番組は約910px、音声の選択がある番組は、選んだ音声の名前の分だけ
+ * 広い約1030px（操作部の中身の幅。左右の余白を除く）
+ */
+@container player-controls (max-width: calc(19.7em + 615px)) {
+  .cmAutoButton {
+    display: none;
+  }
+  .moreButtonCm {
+    display: inline-flex;
+  }
+}
+@container player-controls (max-width: calc(26.8em + 625px)) {
+  .rowWithAudio .cmAutoButton {
+    display: none;
+  }
+  .rowWithAudio .moreButtonCm {
+    display: inline-flex;
+  }
+}
+
+/* 選択の短い名前（音声は「音声」）。PCの幅（1024px以上）では選んだ音声の名前を出す */
+.labelShort {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .labelLong {
+    display: none;
+  }
+  .labelShort {
+    display: inline;
+  }
+}
+
+/*
+ * 狭い画面。ボタンは1段に収める：
+ * 再生・30秒進む｜キャプチャ・字幕・d・その他・全画面（最大7つ。30秒戻るは「その他」の枠へ。capture.md §7.1。44px × 7 + 間4px × 6 = 332pxで375pxに収まる）。
+ * DR／変換済み・解像度・音声・速度は「その他」の枠に入れ、消音と音量は省く（端末の音量キーで足りる）。
+ * CMの区間のある番組は、30秒戻る・進むの代わりに前のチャプター・次のチャプターを置く（数は同じ。cm-detection.md §4.21）。
+ * 狭いかどうかは、スマホの幅（720px以下）ではなく操作部の幅で決める。タブレットで端末の文字を大きくしていると、
+ * 720pxを超えても1段に入りきらず、全画面のボタンが映像の外へ出るため。境目は、全部の列が収まる幅
+ * （文字の大きさが通常のとき、音声の選択がない番組は約745px、ある番組は約860px。チャプター送りのある番組は、「その他」のボタンが1つ増える分だけ約50px広い。上の @container と同じく文字の分をemで書く）。
+ */
+@media (max-width: 720px) {
+  .controls {
+    padding-left: var(--space-2);
+    padding-right: var(--space-2);
+  }
+  .barRow {
+    gap: var(--space-2);
+  }
+  .buttonRow {
+    gap: var(--space-1);
+  }
+}
+@container player-controls (max-width: calc(10.7em + 585px)) {
+  .buttonRow .menuWrap,
+  .buttonRow .sourceLabel,
+  .buttonRow .wideOnly,
+  .buttonRow .speedButton,
+  .buttonRow .muteButton,
+  .buttonRow .volume {
+    display: none;
+  }
+  .buttonRow .moreButton {
+    display: inline-flex;
+  }
+}
+@container player-controls (max-width: calc(10.7em + 637px)) {
+  .buttonRow:has(.moreButtonCm) .menuWrap,
+  .buttonRow:has(.moreButtonCm) .sourceLabel,
+  .buttonRow:has(.moreButtonCm) .wideOnly,
+  .buttonRow:has(.moreButtonCm) .speedButton,
+  .buttonRow:has(.moreButtonCm) .muteButton,
+  .buttonRow:has(.moreButtonCm) .volume {
+    display: none;
+  }
+  .buttonRow:has(.moreButtonCm) .moreButton {
+    display: inline-flex;
+  }
+}
+@container player-controls (max-width: calc(18em + 590px)) {
+  .rowWithAudio .menuWrap,
+  .rowWithAudio .sourceLabel,
+  .rowWithAudio .wideOnly,
+  .rowWithAudio .speedButton,
+  .rowWithAudio .muteButton,
+  .rowWithAudio .volume {
+    display: none;
+  }
+  .rowWithAudio .moreButton {
+    display: inline-flex;
+  }
+}
+@container player-controls (max-width: calc(18em + 642px)) {
+  .rowWithAudio:has(.moreButtonCm) .menuWrap,
+  .rowWithAudio:has(.moreButtonCm) .sourceLabel,
+  .rowWithAudio:has(.moreButtonCm) .wideOnly,
+  .rowWithAudio:has(.moreButtonCm) .speedButton,
+  .rowWithAudio:has(.moreButtonCm) .muteButton,
+  .rowWithAudio:has(.moreButtonCm) .volume {
+    display: none;
+  }
+  .rowWithAudio:has(.moreButtonCm) .moreButton {
+    display: inline-flex;
+  }
+}
+
+/* さらに狭い端末（400px以下。幅320pxでも7つが収まるよう、ボタンを40pxにする） */
+@media (max-width: 400px) {
+  .iconButton {
+    min-width: var(--size-control-compact);
+  }
+  .textButton {
+    padding: 0 var(--space-1);
+  }
+  /* 伸びる隙間の両側の間を1つにする（7つ × 40px + 間4px × 6 = 304pxで、320pxの幅の304pxにちょうど収まる） */
+  .grow {
+    margin-inline-start: calc(-1 * var(--space-1));
+  }
+}
+
+/*
+ * キャプチャのあとの札（capture.md §7.1）。横の中央の下寄り。操作バーが出ているときは.cornerAboveControlsでその上へ。
+ * 右下の置き場所（.corner）とは横の位置で分ける
+ */
+.captureNotice {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3);
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-3);
+  max-width: calc(100% - var(--space-6) * 2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  text-align: center;
+  transition: bottom 0.2s ease;
+}
+/* .cornerAboveControlsは上で定めていて、.captureNoticeのbottomに負けるので、ここで重ねて指定する */
+.captureNotice.cornerAboveControls {
+  bottom: calc(
+    var(--space-6) + var(--size-control) * 2 + var(--space-1) + var(--space-2) + var(--space-2)
+  );
+}
+.captureLink {
+  color: var(--color-on-video);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/*
+ * 全画面でデータ放送を開いているときのリモコン。面の下が見えないので、操作部が出ている間だけ操作部の上の左に重ねる
+ * （右下の.cornerとは横の位置で分ける）
+ */
+.stageFull .remoteOverlay {
+  position: absolute;
+  left: var(--space-3);
+  bottom: calc(
+    var(--space-6) + var(--size-control) * 2 + var(--space-1) + var(--space-2) + var(--space-2)
+  );
+  max-width: calc(100% - var(--space-3) * 2);
+  border-radius: var(--radius-card);
+  background: var(--color-video-overlay);
+}
+
+/* ---- CMの「スキップ」と、自動でとばしたときの知らせ（映像の右下、.cornerの中） ---- */
+
+.cmSkip,
+.cmNotice {
+  pointer-events: auto;
+  animation: var(--motion-slow) var(--ease-out) both cm-skip-in;
+}
+
+/* 「スキップ」：映像の上の暗い面のボタン。白い枠で、映像の上でも押せるものと分かるようにする */
+.cmSkip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 1px solid var(--color-on-video-sub);
+  border-radius: var(--radius-control);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    border-color var(--motion-base),
+    transform var(--motion-fast);
+}
+.cmSkip svg {
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+}
+.cmSkip:hover {
+  border-color: var(--color-on-video);
+  background: var(--color-video-menu);
+}
+.cmSkip:active {
+  transform: scale(var(--press-scale));
+}
+
+/* 「CMをとばしました」と「戻る」 */
+.cmNotice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  max-width: 100%;
+  padding: 0 var(--space-1) 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-video-menu);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+.cmNoticeBack {
+  flex: none;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    transform var(--motion-fast);
+}
+.cmNoticeBack:hover {
+  background: var(--color-on-video-hover);
+}
+.cmNoticeBack:active {
+  transform: scale(var(--press-scale));
+}
+.cmSkip:focus-visible,
+.cmNoticeBack:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 出てくるとき（motion.md §3）。押したときの縮み（transform）とぶつからないよう、translateで動かす */
+@keyframes cm-skip-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-1);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---- ダブルタップで10秒戻る・進む（スマホ）。押した側に短く出す ---- */
+
+.tapSeek {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: tap-seek-in 0.15s ease-out;
+}
+.tapSeek svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+.tapSeekLeft {
+  left: 25%;
+  transform: translate(-50%, -50%);
+}
+/* キーボードの再生・一時停止、音量、消音、字幕の印。移動の印と重ならないよう、真ん中の上寄りに出す */
+.tapSeekCenter {
+  top: 22%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.tapSeekRight {
+  left: 75%;
+  transform: translate(-50%, -50%);
+}
+@keyframes tap-seek-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- 解像度・再生する映像の選択 ---- */
+
+.menuWrap {
+  position: relative;
+  flex: none;
+}
+
+.menuButton {
+  padding: 0 var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: calc(160px * var(--ui-scale));
+  padding: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--color-video-menu);
+  box-shadow: 0 0 0 1px var(--color-on-video-hover);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* 項目の右に添える文（DRの期限など） */
+.menuHint {
+  margin-left: auto;
+  padding-left: var(--space-3);
+  color: var(--color-on-video-sub);
+  font-size: var(--text-caption);
+}
+
+/* ボタンのキーボードのフォーカスの枠 */
+.iconButton:focus-visible,
+.menuItem:focus-visible,
+.volume:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.menuItem:hover {
+  background: var(--color-on-video-hover);
+}
+.menuItem[aria-checked='true'] {
+  font-weight: 700;
+}
+
+.menuCheck {
+  display: inline-block;
+  width: 1.2em;
+  text-align: center;
+}
+
+.menuFooter {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--color-on-video-hover);
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  color: var(--color-on-video-sub);
+}
+
+.menuNote {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--color-on-video-hover);
+  color: var(--color-on-video-sub);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+}
+
+/* どちらの映像を見ているか（選べないとき） */
+.sourceLabel {
+  flex: none;
+  padding: 0 var(--space-2);
+  color: var(--color-on-video-sub);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+/* 録画中の番組の案内（上に出す） */
+.liveNote {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  display: inline-block;
+  width: fit-content;
+  max-width: calc(100% - var(--space-3) * 2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-video-overlay);
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.liveNoteHidden {
+  opacity: 0;
+}
+
+/*
+ * ---- イマーシブの再生画面（docs/design/immersive-mode.md §19） ----
+ * すべて.immPlayerの中（Player.tsxがイマーシブの外枠の中にいるときのみ付ける）。通常の表示は変えない。
+ * 区分：PCは既定。スマホは「幅900px以下の縦向き」（映像を上に固定し、下に番組の情報）と「低い画面の横向きのタッチ端末」
+ * （全画面）。この条件は、immersive/ImmersiveWatch.module.cssとplayer/PlayerSheet.module.cssと同じ
+ */
+.immPlayer {
+  flex: 1 1 0;
+  min-height: 0;
+  /* シークバーの色と、CMの区間の色。再生画面の中のみ */
+  --color-bar-played: #5b8cff;
+  --color-bar-cm: #e0a800;
+}
+.immPlayer .playerMain {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.immPlayer .stage {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background-color: var(--color-video);
+}
+.immPlayer .stageFull {
+  position: fixed;
+  inset: 0;
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+
+/* 上の段：戻る、番組名と局・日時、PCは面のボタン、スマホは道具のボタン */
+.immTop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 18px 28px 44px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 78%), rgb(0 0 0 / 0%));
+  color: var(--color-on-video);
+  transition: opacity var(--motion-slow) var(--ease-standard);
+}
+.immTopHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.immBack {
+  border-radius: 50%;
+  background: var(--color-on-video-hover);
+}
+.immHeading {
+  flex: 1;
+  min-width: 0;
+}
+.immTitle,
+.immWhen {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.immTitle {
+  font-size: calc(18px * var(--ui-scale));
+  line-height: 1.4;
+}
+.immWhen {
+  margin-top: 2px;
+  font-size: var(--text-caption);
+  color: var(--color-on-video-sub);
+}
+.immPanelButtons {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+}
+.immPanelButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px var(--space-4);
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: var(--radius-pill);
+  background: rgb(11 13 18 / 50%);
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    transform var(--motion-fast);
+}
+.immPanelButton:hover {
+  background: rgb(11 13 18 / 80%);
+}
+.immPanelButton:active {
+  transform: scale(var(--press-scale));
+}
+.immPanelButton[aria-pressed='true'] {
+  border-color: var(--color-action-text);
+  background: var(--color-nav-active);
+}
+.immPanelButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.immTools {
+  display: none;
+}
+.toolButton {
+  flex: none;
+}
+
+/* スマホの中央の大きな印（PCでは出さない） */
+.immCenter {
+  display: none;
+}
+
+/*
+ * 下の列：シークバーを上に、ボタンを下に。再生する映像・解像度・音声・CMの自動スキップは「その他」の枠へ。
+ * 暗いぼかしはシークバーの高さまで濃いままにし、明るい映像の上でも白いバーと文字が読めるようにする
+ */
+.immPlayer .controls {
+  gap: 6px;
+  padding: 56px 28px 18px;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 86%) 0%,
+    rgb(0 0 0 / 72%) 55%,
+    rgb(0 0 0 / 0%) 100%
+  );
+}
+.immPlayer .barRow {
+  min-height: 28px;
+}
+.immPlayer .barRow .time {
+  display: none;
+}
+.immPlayer .track {
+  height: 28px;
+}
+.immPlayer .buttonRow {
+  gap: 4px;
+}
+.immPlayer .buttonRow .menuWrap,
+.immPlayer .buttonRow .sourceLabel,
+.immPlayer .buttonRow .cmAutoButton,
+.immPlayer .buttonRow .moreButton {
+  display: none;
+}
+.immPlayer .buttonRow .wideOnly,
+.immPlayer .buttonRow .speedButton,
+.immPlayer .buttonRow .muteButton {
+  display: inline-flex;
+}
+.immPlayer .buttonRow .volume {
+  display: block;
+  width: 92px;
+}
+/* 並び：再生・送り｜消音・音量・時間｜（隙間）｜キャプチャ・字幕・d・「DR・1080p」・速度・全画面 */
+.immPlayer .buttonRow .muteButton {
+  order: 1;
+}
+.immPlayer .buttonRow .volume {
+  order: 2;
+}
+.immTime {
+  order: 3;
+  margin-left: var(--space-3);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.immPlayer .buttonRow .grow {
+  order: 4;
+}
+.immPlayer .buttonRow .toolButton {
+  order: 5;
+}
+.immMore {
+  order: 6;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-3);
+  border: 1px solid rgb(255 255 255 / 34%);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-on-video);
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    transform var(--motion-fast);
+}
+.immMore:hover,
+.immMore[aria-expanded='true'] {
+  background: var(--color-on-video-hover);
+}
+.immMore:active {
+  transform: scale(var(--press-scale));
+}
+.immMore:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.immPlayer .buttonRow .speedButton {
+  order: 7;
+  min-width: 56px;
+  height: 36px;
+}
+.immPlayer .buttonRow .fullButton {
+  order: 8;
+}
+
+/* 一時停止の大きな印（PC） */
+.immPlayer .bigPlay {
+  width: calc(96px * var(--ui-scale));
+  height: calc(96px * var(--ui-scale));
+  background: rgb(11 13 18 / 66%);
+}
+
+/* 再生前・見終わった面の文字と札 */
+.immPlayer .overlay {
+  background: rgb(0 0 0 / 56%);
+  gap: var(--space-5);
+}
+.immPlayer .notice {
+  background: none;
+  color: var(--color-on-video);
+  font-size: calc(17px * var(--ui-scale));
+}
+.immPlayer .start {
+  border-radius: 10px;
+}
+.immPlayer .startSecondary {
+  border: none;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 16%);
+}
+.immPlayer .startSecondary:hover {
+  background: rgb(255 255 255 / 26%);
+}
+
+/* 右下：CMの「スキップ」・次の回の札。操作部が出ているときはその上 */
+.immPlayer .corner {
+  right: 28px;
+  bottom: 32px;
+  gap: var(--space-3);
+}
+.immPlayer .cornerAboveControls {
+  bottom: 128px;
+}
+.immPlayer .liveNote {
+  top: 80px;
+}
+
+/* 次の回の札（終わりの30秒前から。秒読みは見終わってから） */
+.nextCardImm {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 340px;
+  max-width: 100%;
+  padding: 14px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 12px;
+  background: rgb(21 25 34 / 97%);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 60%);
+  color: var(--color-on-video);
+  animation: var(--motion-slow) var(--ease-out) both cm-skip-in;
+}
+.nextCardImmHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  --size-thumb-small-w: 112px;
+  --size-thumb-small-h: 63px;
+}
+.nextLabelImm {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-size: var(--text-badge);
+  font-weight: 700;
+}
+.nextCardImmButtons {
+  display: flex;
+  gap: 10px;
+}
+.nextPlayImm,
+.nextCancelImm {
+  min-height: var(--size-control-compact);
+  border: none;
+  border-radius: 8px;
+  color: var(--color-on-video);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.nextPlayImm {
+  flex: 1;
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+.nextCancelImm {
+  padding: 0 var(--space-4);
+  background: var(--color-on-video-hover);
+}
+.nextPlayImm:focus-visible,
+.nextCancelImm:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* データ放送の操作：操作部の上の左（PC、横の全画面）。操作部が隠れたら一緒に隠す */
+.immPlayer .remoteImm {
+  position: absolute;
+  left: 28px;
+  bottom: 128px;
+  max-width: calc(100% - 56px);
+  border-radius: 12px;
+  background: rgb(11 13 18 / 86%);
+  transition: opacity var(--motion-slow) var(--ease-standard);
+}
+.immPlayer .remoteImmQuiet {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- スマホ（縦向き・横向きの全画面） ---- */
+@media (max-width: 900px) and (orientation: portrait),
+  (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .immTop {
+    gap: 2px;
+    padding: 4px;
+    background: linear-gradient(to bottom, rgb(0 0 0 / 60%), rgb(0 0 0 / 0%));
+  }
+  .immPanelButtons {
+    display: none;
+  }
+  .immTools {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .immTools .toolButton {
+    order: 0;
+  }
+  .immCenter {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    background: rgb(0 0 0 / 38%);
+    pointer-events: none;
+    transition: opacity var(--motion-slow) var(--ease-standard);
+  }
+  .immCenterHidden {
+    opacity: 0;
+  }
+  .immCenterSide,
+  .immCenterMain {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgb(11 13 18 / 60%);
+    color: var(--color-on-video);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: transform var(--motion-fast) var(--ease-standard);
+  }
+  .immCenterHidden .immCenterSide,
+  .immCenterHidden .immCenterMain {
+    pointer-events: none;
+  }
+  .immCenterSide:active,
+  .immCenterMain:active {
+    transform: scale(var(--press-scale));
+  }
+  .immCenterSide {
+    width: 52px;
+    height: 52px;
+  }
+  .immCenterSide span {
+    position: absolute;
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  .immCenterMain {
+    width: 64px;
+    height: 64px;
+  }
+  .immCenterMain svg {
+    width: 34px;
+    height: 34px;
+  }
+  .immCenterSide:focus-visible,
+  .immCenterMain:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  .immPlayer .bigPlay {
+    display: none;
+  }
+
+  /* 下の列：時間・チャプター・消音・全画面。シークバーは列の下 */
+  .immPlayer .controls {
+    gap: 0;
+    padding: 0 8px 2px;
+    background: linear-gradient(
+      to top,
+      rgb(0 0 0 / 78%) 0%,
+      rgb(0 0 0 / 60%) 55%,
+      rgb(0 0 0 / 0%) 100%
+    );
+  }
+  .immPlayer .buttonRow {
+    order: 1;
+    gap: 2px;
+  }
+  .immPlayer .barRow {
+    order: 2;
+    min-height: 24px;
+  }
+  .immPlayer .track {
+    height: 24px;
+  }
+  .immPlayer .buttonRow .playButton,
+  .immPlayer .buttonRow .seekJump,
+  .immPlayer .buttonRow .toolButton,
+  .immPlayer .buttonRow .immMore,
+  .immPlayer .buttonRow .speedButton,
+  .immPlayer .buttonRow .volume {
+    display: none;
+  }
+  .immTime {
+    order: 0;
+    margin-left: 4px;
+    font-size: var(--text-caption);
+  }
+  .immPlayer .buttonRow .grow {
+    order: 1;
+  }
+  .immPlayer .buttonRow .muteButton {
+    order: 2;
+  }
+  .immPlayer .buttonRow .fullButton {
+    order: 3;
+  }
+  .immPlayer .liveNote {
+    top: 52px;
+  }
+  .immPlayer .cornerAboveControls {
+    bottom: 84px;
+  }
+}
+
+/* 縦向き：映像は16:9で上に固定。操作の札は映像のすぐ下に出す（全画面のときは右下） */
+@media (max-width: 900px) and (orientation: portrait) {
+  .immPlayer {
+    flex: none;
+  }
+  .immPlayer .playerMain {
+    flex: none;
+  }
+  .immPlayer .stage:not(.stageFull) {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    overflow: visible;
+  }
+  .immPlayer .stage:not(.stageFull) .corner {
+    top: calc(100% + 8px);
+    right: 12px;
+    bottom: auto;
+    left: 12px;
+    align-items: stretch;
+  }
+  .immPlayer .stage:not(.stageFull) .corner.cornerAboveControls {
+    bottom: auto;
+  }
+  .immPlayer .stage:not(.stageFull) .nextCardImm {
+    width: 100%;
+  }
+  .immPlayer .stage:not(.stageFull) .corner > .cmSkip,
+  .immPlayer .stage:not(.stageFull) .corner > .cmNotice {
+    align-self: flex-end;
+  }
+  .immPlayer .stage:not(.stageFull) .remoteImm,
+  .immPlayer .stage:not(.stageFull) .remoteImmQuiet {
+    top: 100%;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    max-width: none;
+    border-radius: 0;
+    background: var(--color-surface);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .immPlayer .stage:not(.stageFull):has(.remoteImm) .corner {
+    top: calc(100% + 130px);
+  }
+  .immHeading {
+    display: none;
+  }
+}
+
+/* 横向き（全画面）：上に番組名と局・日時、右下の札 */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .immTop {
+    padding: 12px 20px;
+  }
+  .immTitle {
+    font-size: calc(16px * var(--ui-scale));
+    font-weight: 700;
+  }
+  .immWhen {
+    font-size: calc(12px * var(--ui-scale));
+  }
+  .immCenter {
+    gap: 36px;
+  }
+  .immCenterSide {
+    width: 60px;
+    height: 60px;
+  }
+  .immCenterMain {
+    width: 76px;
+    height: 76px;
+  }
+  .immPlayer .controls {
+    padding: 0 24px 10px;
+  }
+  .immPlayer .corner {
+    right: 20px;
+    bottom: 20px;
+  }
+  .immPlayer .remoteImm {
+    left: 20px;
+    bottom: 86px;
+    max-width: 560px;
+  }
+  .nextCardImm {
+    width: 270px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .immTop,
+  .immCenter,
+  .immPlayer .remoteImm {
+    transition: none;
+  }
+}
+
+/* データ放送のリモコンを映像の下に出す枠。再生画面では右の列に出し、右の列が下に回る1列の幅でだけここに出す
+  （1064pxは再生画面の2列の境目。app/watch/[mediaId]/page.module.css） */
+.remoteBelowNarrow {
+  display: none;
+}
+@container (max-width: 1063.98px) {
+  .remoteBelowNarrow {
+    display: block;
+  }
+}

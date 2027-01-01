@@ -1,0 +1,118 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-scrim);
+  animation: var(--motion-base) var(--ease-out) both backdrop-enter;
+}
+
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 61;
+  transform: translate(-50%, -50%);
+  width: min(calc(520px * var(--ui-scale)), calc(100vw - 48px));
+  max-height: 80dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border-radius: calc(14px * var(--ui-scale));
+  box-shadow: 0 12px 40px rgb(20 30 50 / 25%);
+  animation: var(--motion-slow) var(--ease-out) both dialog-enter;
+}
+
+/* 枠の出方。PCは中央で少し大きくなりながら、スマホは下から上がる（docs/design/motion.md） */
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.handle {
+  display: none;
+}
+
+.title {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.line {
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+
+.items {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.dangerPrimary {
+  border-color: var(--color-danger);
+  background: var(--color-danger-fill);
+}
+.dangerPrimary:hover:not(:disabled) {
+  background: #9a1d14;
+}
+
+@media (max-width: 720px) {
+  .dialog {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    max-height: 85dvh;
+    border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+    padding: var(--space-3) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    animation-name: sheet-enter;
+  }
+  .handle {
+    display: block;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+  .actions {
+    flex-direction: column-reverse;
+  }
+  .actions > * {
+    width: 100%;
+  }
+}

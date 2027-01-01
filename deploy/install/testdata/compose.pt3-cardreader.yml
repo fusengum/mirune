@@ -1,0 +1,21 @@
+# 試験用の黄金ファイル（PT3とカードリーダーを使うマシンに、インストーラーが生成するcompose.local.ymlと同じ中身）。
+# 配備には使わず、生成物がこれと同じ定義・同じconfig-hashになることの確認にだけ使う。
+# PT3は /dev/dvb（メジャー番号212）、B-CASのカードリーダーはUSB（189）。
+# デバイスを列挙せずディレクトリごと渡すので、抜き差し・番号の変更に追従する。
+
+services:
+  mirakc-a:
+    volumes:
+      - /dev/dvb:/dev/dvb
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - 'c 212:* rmw'
+      - 'c 189:* rmw'
+
+  # 予約・視聴（B）にもPT3を渡す（Bが使うのは用途がreserveのチューナーだけ。カードリーダーは渡さない）。
+  # profile managed-bのときだけ起きる
+  mirakc-b:
+    volumes:
+      - /dev/dvb:/dev/dvb
+    device_cgroup_rules:
+      - 'c 212:* rmw'

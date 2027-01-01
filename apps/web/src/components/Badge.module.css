@@ -1,0 +1,59 @@
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--color-badge-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.plain {
+  border-color: var(--color-badge-border);
+}
+
+.keep {
+  color: var(--color-keep);
+  border-color: var(--color-keep);
+}
+
+.broadcast {
+  color: var(--color-broadcast-text);
+  background: var(--color-broadcast-bg);
+  border-color: var(--color-broadcast-bg);
+}
+
+/* CMスキップ：再生画面のシークバーのCMの区間（--color-bar-cm）の枠。文字は読める濃さの同じ系統 */
+.cm {
+  color: var(--color-cm-text);
+  border-color: var(--color-bar-cm);
+}
+
+/* 字幕の一致：薄い橙の面（放送画質の橙の面より薄い） */
+.caption {
+  color: var(--color-caption-text);
+  background: var(--color-caption-bg);
+  border-color: var(--color-caption-bg);
+}
+
+/* 予約：操作の青の枠（「残す」の緑と別の色） */
+.reserve {
+  color: var(--color-reserve);
+  border-color: var(--color-reserve);
+}
+
+.danger {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger);
+}
+
+@media (max-width: 720px) {
+  .badge {
+    font-size: 10px;
+    padding: 0 5px;
+  }
+}

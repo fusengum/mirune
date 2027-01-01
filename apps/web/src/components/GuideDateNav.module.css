@@ -1,0 +1,130 @@
+/* 日付の切り替え。PCはタブ、スマホはボタンと一覧 */
+
+.tabs {
+  /*
+   * 日付のタブが数文字に潰れないよう、基準の幅を文字の大きさに連れて持たせる。足りないときは、
+   * 上の段の残りが次の段へ折り返す（端末の文字を大きくしていても、日付を選べる）
+   */
+  flex: 1 1 15em;
+  min-width: min(15em, 100%);
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  /* 横に長いので、マウスのホイールでも動かせるようにしてある（GuideDateNav.tsx）。棒は出さない */
+  scrollbar-width: none;
+}
+
+/* 先がある側の端をぼかす（GuideDateNav.tsxが`data-more`を付ける） */
+.tabs[data-more='start'] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--space-6));
+}
+.tabs[data-more='end'] {
+  mask-image: linear-gradient(to left, transparent, #000 var(--space-6));
+}
+.tabs[data-more='both'] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--space-6),
+    #000 calc(100% - var(--space-6)),
+    transparent
+  );
+}
+
+.tab {
+  flex: none;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--color-band);
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab:hover {
+  color: var(--color-text);
+}
+.tab:active {
+  transform: scale(var(--press-scale));
+}
+.tab[aria-current='date'] {
+  --glide-bg: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: calc(16px * var(--ui-scale));
+}
+
+.menu {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .tabs {
+    display: none;
+  }
+  .menu {
+    display: block;
+    position: relative;
+  }
+  .menuButton {
+    min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-small);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .menuList {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: 20;
+    list-style: none;
+    margin: 0;
+    padding: var(--space-1) 0;
+    min-width: calc(180px * var(--ui-scale));
+    max-height: 60vh;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-list);
+    box-shadow: 0 8px 24px rgb(20 30 50 / 16%);
+    transform-origin: top right;
+    animation: var(--motion-base) var(--ease-out) both menu-enter;
+  }
+  .menuItem {
+    display: flex;
+    align-items: center;
+    min-height: var(--size-control);
+    padding: 0 var(--space-4);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    text-decoration: none;
+  }
+  .menuItem:hover {
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .menuItem:active {
+    background: var(--color-band);
+  }
+  .menuItem[aria-current='date'] {
+    background: var(--color-nav-active);
+    font-weight: 700;
+  }
+}
+
+@keyframes menu-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}

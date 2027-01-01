@@ -1,0 +1,25 @@
+server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: "テスト総合１"
+    type: GR
+    channel: "27"
+  - name: "記号: \"テスト\" #{}"
+    type: GR
+    channel: "13"
+  - name: "ＢＳテスト"
+    type: BS
+    channel: "BS15_0"
+  - name: "ＣＳテスト２"
+    type: CS
+    channel: "CS2"
+  - name: "ＣＳテスト10"
+    type: CS
+    channel: "CS10"
+tuners:
+  - name: "pxs1urvideo0"
+    types: [GR]
+    command: "mirune-tune /dev/pxs1urvideo0 {{{channel_type}}} {{{channel}}}"

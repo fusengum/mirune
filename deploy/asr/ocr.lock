@@ -1,0 +1,6 @@
+# 取得するOCRのモデル（PP-OCRv5 mobileの文字の検出と認識。ONNXの形）。版（RapidOCRのタグ）を固定する。
+# 形式：SHA-256 バイト数 置き場の下のパス URL（空白区切り。# から始まる行は読み飛ばす）。
+# 更新するときは、版を替えて、ファイルごとにSHA-256と大きさを取り直し、TELOP_METHOD_VERSIONを上げる（docs/design/transcript-search.md §8.1）。
+# 出所：RapidAI/RapidOCR（ModelScope）。RapidOCR 3.10.0の既定の取得先と同じファイルで、SHA-256もその一覧と同じ。
+4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae 4819576 ch_PP-OCRv5_det_mobile.onnx https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx
+5825fc7ebf84ae7a412be049820b4d86d77620f204a041697b0494669b1742c5 16631306 ch_PP-OCRv5_rec_mobile.onnx https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx

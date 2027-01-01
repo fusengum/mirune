@@ -1,0 +1,386 @@
+/* キャプチャの一覧。トークンはstyles/tokens.css */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.lead {
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+
+.day {
+  margin-top: var(--space-5);
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-body);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 番組名を1行で切るので、列の幅を中身で広げない */
+.grid > li {
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-video);
+}
+
+.tile .pic {
+  border-radius: var(--radius-list);
+  border: 1px solid var(--color-border-soft);
+}
+
+.tile:hover .pic {
+  border-color: var(--color-action);
+}
+
+.tile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tileTitle {
+  overflow: hidden;
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tileMeta {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.scene {
+  display: inline;
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  border: 1px solid var(--color-badge-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.pic .badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+/* ---- 大きく出す面 ---- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-scrim);
+}
+
+.card {
+  width: min(1000px, calc(100% - 168px));
+  max-height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-radius: calc(14px * var(--ui-scale));
+  box-shadow: 0 12px 40px rgb(20 30 50 / 25%);
+}
+
+.card .pic {
+  border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+}
+
+.card .pic img {
+  object-fit: contain;
+}
+
+.head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+}
+
+.headTitle {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+
+.vtitle {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.vmeta {
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.vmeta .badge {
+  margin-left: var(--space-2);
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.error {
+  font-size: var(--text-caption);
+  color: var(--color-danger);
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grow {
+  flex: 1 1 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--color-bg);
+}
+
+.btn:focus-visible,
+.arrow:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.btnPrimary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+}
+
+.btnPrimary:hover {
+  background: var(--color-link);
+}
+
+.btnDanger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.btnDanger:hover {
+  background: var(--color-danger-bg);
+}
+
+/* PCの矢印は画面の左右の端。スマホでは絵に重ねる（下のメディアクエリ） */
+.arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.arrow svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.prev {
+  left: 20px;
+}
+
+.next {
+  right: 20px;
+}
+
+.arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホの余白（12px） */
+  .page {
+    padding: var(--space-3);
+  }
+  .heading {
+    font-size: var(--text-heading-sub);
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-2);
+  }
+
+  /* 局・放送日時の行と、場面の時刻の行を分ける */
+  .scene {
+    display: block;
+  }
+
+  .sep {
+    display: none;
+  }
+
+  .pic .badge {
+    padding: 0 5px;
+    font-size: 10px;
+  }
+
+  .overlay {
+    align-items: stretch;
+    background: var(--color-surface);
+  }
+
+  .card {
+    width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .card .pic {
+    border-radius: 0;
+  }
+
+  .head {
+    display: flex;
+  }
+
+  .info {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .acts {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .closeInActs {
+    display: none;
+  }
+
+  .grow {
+    display: none;
+  }
+
+  .arrow {
+    position: absolute;
+    border: 0;
+    background: var(--color-video-overlay);
+    color: var(--color-on-video);
+  }
+
+  .prev {
+    left: var(--space-2);
+  }
+
+  .next {
+    right: var(--space-2);
+  }
+}

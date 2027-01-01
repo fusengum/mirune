@@ -1,0 +1,206 @@
+/*
+ * 再生画面。2列：左に映像とその下の番組のカード
+ * （再生する映像と解像度の選択は映像の操作部の中）、右に同じシリーズと字幕から探す。
+ * 幅が足りなければ右の欄が下に回る（スマホは映像の下に番組のカード、その下に同じシリーズ）。
+ * 全体の幅の上限はAppShellの既定の幅（--page-max-wide。広い画面でも左右の余白が残りすぎない）。
+ */
+
+.layout {
+  /* 2列が入るかは、画面ではなくこの枠の幅で決める（下の@container。縦のスクロールバーの分で狂わない） */
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+/* 左の列：映像、番組のカード */
+.main {
+  flex: 999 1 720px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* 右の列：同じシリーズ、字幕から探す */
+.aside {
+  flex: 1 1 320px;
+  max-width: 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+/* 同じシリーズも字幕もなく、データ放送のリモコンも出ていない番組は、右の欄を空けずに映像を広げる */
+.aside:not(:has(> :not(.remoteSlot:empty))) {
+  display: none;
+}
+.remoteSlot:empty {
+  display: none;
+}
+
+/* カードの上段：番組名、印、案内 */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-size: var(--text-heading-sub);
+  line-height: 1.4;
+}
+
+.meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.note {
+  margin-top: var(--space-1);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+}
+/* 放送画質を残せなかった・コピーに失敗した案内は、ほかの補足より濃く出す */
+.note[data-problem='true'] {
+  color: var(--color-text-body);
+}
+
+/* 日時と局（番組名の下、印の前）。スマホは上の帯に出すので、カードでは出さない */
+.when {
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-3);
+  margin-top: var(--space-1);
+}
+
+/* 説明の下の操作の行：「残す」「ダウンロード」を均等に並べる（3つ目以降と、奇数のときの最後は1行を使う） */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.actions > * {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.actions > * > button {
+  width: 100%;
+  justify-content: center;
+  /* 2列に並ぶと幅が狭いので、左右の余白を詰めて文字と印を収める */
+  padding-inline: var(--space-3);
+}
+.actions > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+/* 「残すのをやめる」の確認、開いたダウンロードの選択、結果の案内は、ボタンの行の下に1行を使って折り返す */
+.actions > [role='alertdialog'],
+.actions > *:has(> span:not([hidden])) {
+  grid-column: 1 / -1;
+  order: 2;
+}
+
+/* 録画がない区間の文（録画が分かれた番組） */
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.othersNote {
+  flex-basis: 100%;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+/*
+ * タブレットの縦などで2列が入らない幅（映像720px＋間24px＋右の欄320px＝1064pxに足りない）：
+ * 1列にして、右の欄は幅いっぱいに下へ回る。画面の幅で決めると、縦のスクロールバーがある窓で
+ * 右の欄が400pxのまま左に寄って下に回る幅が残るので、枠の幅で決める
+ */
+@container (max-width: 1063.98px) {
+  .main,
+  .aside {
+    flex-basis: 100%;
+  }
+  .aside {
+    max-width: none;
+  }
+  /* 1列の幅では、リモコンは映像の下に出す（Player.module.cssの.remoteBelowNarrow） */
+  .remoteSlot {
+    display: none;
+  }
+  .aside:not(:has(> :not(.remoteSlot))) {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホ：映像を画面の幅いっぱいにし、カードはその直下に画面の幅いっぱいで縦に並べる */
+  .layout {
+    gap: 0;
+    padding-bottom: var(--space-4);
+  }
+  .main {
+    gap: var(--space-2);
+  }
+  .main,
+  .aside {
+    gap: var(--space-2);
+  }
+  .aside {
+    margin-top: var(--space-2);
+  }
+  .title {
+    font-size: var(--text-title);
+  }
+  .when {
+    display: none;
+  }
+}
+
+/* イマーシブの再生画面の「番組情報」のタブ（docs/design/immersive-mode.md §19）：説明、番組情報、録画がない区間の文 */
+.immInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.immDescription {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.9;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 番組情報：閉じて始める（押すと開く）。押せる範囲は44px以上 */
+.immDetails > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-control);
+  cursor: pointer;
+}
+.immDetails[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+.immSub {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-text-sub);
+}

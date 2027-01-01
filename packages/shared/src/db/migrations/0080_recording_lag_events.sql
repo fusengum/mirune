@@ -1,0 +1,2 @@
+ALTER TABLE "recording_events" DROP CONSTRAINT "recording_events_kind_check";--> statement-breakpoint
+ALTER TABLE "recording_events" ADD CONSTRAINT "recording_events_kind_check" CHECK ("recording_events"."kind" in ('recorder_started', 'recorder_stopped', 'record_started', 'events_connected', 'events_disconnected', 'mirakc_restarted', 'host_unreachable', 'host_reachable', 'recording_unreadable', 'recording_readable', 'recording_lagging', 'recording_caught_up'));

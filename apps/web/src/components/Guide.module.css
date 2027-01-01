@@ -1,0 +1,769 @@
+/* 番組表の表。大きさと色はtokens.cssの変数だけを使う */
+
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--color-surface);
+  overscroll-behavior: contain;
+}
+
+.inner {
+  min-width: calc(var(--guide-time-col) + var(--guide-cols) * var(--guide-col-min));
+}
+
+.headRow,
+.body {
+  display: grid;
+  grid-template-columns: var(--guide-time-col) repeat(
+      var(--guide-cols),
+      minmax(var(--guide-col-min), 1fr)
+    );
+}
+
+.headRow {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--color-surface);
+  border-bottom: 2px solid var(--color-band-strong);
+}
+
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  background: var(--color-surface);
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  height: var(--guide-head-h);
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border-left: 1px solid var(--color-border-soft);
+  font-size: var(--guide-text-channel);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* 局の番号（リモコンの3桁）の丸い印。3桁なので、1〜2桁の丸より少し横に長い */
+.channelNo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--guide-chno-size);
+  height: var(--guide-chno-size);
+  padding: 0 calc(var(--guide-chno-size) / 4);
+  border-radius: calc(var(--guide-chno-size) / 2);
+  background: var(--color-band-strong);
+  color: var(--color-on-action);
+  font-size: var(--guide-text-chno);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* 放送の局ロゴ（元は64×36か72×36）。高さを決め、幅は縦横比のまま。見出しの高さを変えない */
+.channelLogo {
+  flex: none;
+  display: block;
+  height: var(--guide-logo-h);
+  width: auto;
+  max-width: calc(var(--guide-logo-h) * 2);
+  object-fit: contain;
+  /* タイルにする。白地のロゴの端が分かる枠と、透明な部分があるロゴの背景 */
+  border-radius: var(--radius-badge);
+  background: var(--color-on-video);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* 局名は2行まで折り返す（1行だと「NHK総合…」のように切れて、同じ名前に見える列ができる）。見出しの高さは変えない */
+.channelName {
+  min-width: 0;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 契約していないため見られない有料の局の印「￥」。枠だけの印の形で、押せるように見せない（paid-channels-remote-card.md §2.4） */
+.unwatchable {
+  flex: none;
+  min-width: 1.5em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-broadcast-text);
+  border-radius: var(--radius-badge);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/*
+ * ロゴのある局は、番号の右にロゴと名前を縦に重ねる（横に並べると、番号とロゴで列の幅が埋まり、名前が2〜3字しか入らない）。
+ * PC（見出し48px）はロゴを小さくして名前を2行まで、スマホ（見出し34px）は名前を1行の小さい字にする
+ */
+.channelHasLogo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  justify-items: start;
+  gap: 1px var(--space-1);
+}
+.channelHasLogo .channelNo {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+.channelHasLogo .channelLogo {
+  height: calc(var(--guide-logo-h) * 0.7);
+}
+/* 「￥」は、ロゴの段の右端に置く（見出しの高さを変えない） */
+.channelHasLogo .unwatchable {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+}
+.channelHasLogo .channelNameWithLogo {
+  max-width: 100%;
+  font-size: var(--guide-text-channel-with-logo);
+  line-height: 1.15;
+}
+
+@media (max-width: 720px) {
+  .channelHasLogo .channelLogo {
+    height: calc(var(--guide-logo-h) * 0.8);
+  }
+  .channelHasLogo .channelNameWithLogo {
+    display: block;
+    font-size: var(--guide-text-mark);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .channel {
+    position: relative;
+  }
+}
+
+.body {
+  position: relative;
+}
+
+.times {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+}
+
+.hour {
+  flex: none;
+  height: var(--guide-hour-px);
+  padding-top: var(--space-1);
+  display: flex;
+  justify-content: center;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--guide-text-hour);
+  font-weight: 700;
+  color: var(--color-text-body);
+}
+
+.column {
+  position: relative;
+  height: calc(var(--guide-hour-px) * 24);
+  border-left: 1px solid var(--color-border);
+  /* 番組情報のない時間帯は斜線のまま見える */
+  background: var(--pattern-not-recorded);
+}
+
+.cell {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--cell-top);
+  height: var(--cell-height);
+  z-index: 1;
+  display: block;
+  /* hiddenにすると、中の見出し（.cellHead）が表のスクロールに貼り付かなくなるので、clipで切る */
+  overflow: clip;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--guide-cell-pad-left);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.cell {
+  transition:
+    filter var(--motion-base) var(--ease-standard),
+    box-shadow var(--motion-base) var(--ease-standard);
+}
+.cell:hover {
+  color: var(--color-text);
+  filter: brightness(0.97);
+}
+.cell:active {
+  filter: brightness(0.94);
+}
+.cell[aria-current='true'] {
+  z-index: 2;
+  box-shadow:
+    var(--reserve-ring),
+    inset 0 0 0 calc(var(--reserve-w) + 3px) var(--color-focus);
+  opacity: 1;
+}
+.cell:focus-visible {
+  z-index: 2;
+}
+
+/*
+ * 予約した番組の枠（docs/design/guide.md §10.3）。ジャンルの色は地に残し、内側に線を引く。
+ * 選んでいるマスの黄の枠は、この線の内側に重ねる（--reserve-wの分だけ太くして、上に予約の線を描く）
+ */
+.cell {
+  --reserve-w: 0px;
+  --reserve-ring: 0 0 0 0 transparent;
+}
+.reserved,
+.reserveConflict {
+  --reserve-w: 2px;
+  --reserve-ring: inset 0 0 0 var(--reserve-w) var(--reserve-color);
+  --reserve-color: var(--color-reserve);
+  box-shadow: var(--reserve-ring);
+}
+.reserveConflict {
+  --reserve-color: var(--color-danger);
+}
+/* 登録待ち：破線（まだ録画の仕組みに登録できていない） */
+.reserveWaiting {
+  outline: 2px dashed var(--color-reserve);
+  outline-offset: -2px;
+}
+/* 予約の印は塗り（枠だけの状態の印より目に入る） */
+.badges .reserveSolid {
+  background: var(--color-reserve-fill);
+  border-color: var(--color-reserve);
+  color: var(--color-on-action);
+}
+.badges .conflictSolid {
+  background: var(--color-danger-fill);
+  border-color: var(--color-danger);
+  color: var(--color-on-action);
+}
+
+/* つぶれたマス（短い番組）：題名を1行の小さい字にして、押せる最低限の高さを持たせる。隣の上に重ねる */
+.tiny {
+  min-height: var(--guide-tiny-min);
+  z-index: 2;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: var(--space-1);
+}
+.tiny .mark,
+.tiny .desc,
+.tiny .badges {
+  display: none;
+}
+.tiny .title {
+  font-size: var(--guide-text-mark);
+  line-height: var(--guide-tiny-min);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ジャンルの名前（色の意味を文字でも伝える）。短いマスでは広げたときだけ出す */
+.genre {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--guide-text-mark);
+  font-weight: 700;
+  color: var(--color-cell-sub);
+}
+.genreMore {
+  display: none;
+}
+.tiny .genre {
+  display: none;
+}
+
+/* ジャンルの色の凡例（表の上） */
+.legend {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-badge);
+  color: var(--color-text-body);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.legendTitle {
+  flex: none;
+  color: var(--color-text-sub);
+}
+.legendItem {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(28px * var(--ui-scale));
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-base) var(--ease-standard),
+    background-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.legendButton:active {
+  transform: scale(var(--press-scale));
+}
+.legendButton:hover,
+.legendButton:focus-visible {
+  border-color: var(--color-border);
+}
+.legendButton[aria-pressed='true'] {
+  border-color: var(--color-text-sub);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+/* ジャンルで絞り込んでいるとき（GuideGenreLegendがhtmlにdata-genre-filterを付ける）、ほかのジャンルの番組を薄くする */
+:global(html[data-genre-filter='news']) .cell:not([data-tone='news']),
+:global(html[data-genre-filter='drama']) .cell:not([data-tone='drama']),
+:global(html[data-genre-filter='variety']) .cell:not([data-tone='variety']),
+:global(html[data-genre-filter='sports']) .cell:not([data-tone='sports']),
+:global(html[data-genre-filter='anime']) .cell:not([data-tone='anime']),
+:global(html[data-genre-filter='info']) .cell:not([data-tone='info']),
+:global(html[data-genre-filter='music_movie']) .cell:not([data-tone='music_movie']),
+:global(html[data-genre-filter='none']) .cell:not([data-tone='none']),
+:global(html[data-genre-filter='reserved']) .cell:not([data-reserved]) {
+  opacity: 0.15;
+}
+
+.swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border);
+}
+/* 凡例の最後の、斜線の見本（「録っていない」） */
+.swatchNotRecorded {
+  background: var(--pattern-not-recorded);
+}
+.swatchReserved {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-reserve);
+}
+.legendNote {
+  padding: 0 var(--space-2);
+}
+
+/* 広げたマスにだけ出すもの（番組の時刻・印のない状態の名前）と、ふだんは隠す説明 */
+.more {
+  display: none;
+  margin-top: 2px;
+  font-size: var(--guide-text-mark);
+  color: var(--color-cell-sub);
+}
+.descMore {
+  display: none;
+}
+
+/*
+ * 広げたマス（GuideScrollerがdata-expandedを付ける。PCはマウスを載せたとき・フォーカスしたとき、
+ * タッチの端末は中身が収まらないマスを1回目にタップしたとき）。元の高さ以上で、中身が全部見える高さまで、
+ * 下のマスを押し下げずに上へ浮かせる。表の下端に収まらないときは、下端に揃えて上へ広げる（data-anchor）
+ */
+.cell[data-expanded='true'] {
+  height: auto;
+  min-height: var(--cell-height);
+  overflow: visible;
+  z-index: 3;
+  opacity: 1;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+  padding-left: var(--guide-cell-pad-left);
+  box-shadow:
+    0 6px 20px rgb(20 30 50 / 30%),
+    var(--reserve-ring),
+    inset 0 0 0 1px var(--color-band-strong);
+}
+.cell[data-expanded='true'][aria-current='true'] {
+  box-shadow:
+    0 6px 20px rgb(20 30 50 / 30%),
+    var(--reserve-ring),
+    inset 0 0 0 calc(var(--reserve-w) + 3px) var(--color-focus);
+}
+.cell[data-expanded='true'][data-anchor='bottom'] {
+  top: auto;
+  bottom: var(--cell-bottom);
+}
+.cell[data-expanded='true'] .mark,
+.cell[data-expanded='true'] .more,
+.cell[data-expanded='true'] .genre,
+.cell[data-expanded='true'] .desc {
+  display: block;
+}
+.cell[data-expanded='true'] .badges {
+  display: flex;
+}
+.cell[data-expanded='true'] .badges .quiet {
+  display: inline-block;
+}
+.cell[data-expanded='true'] .title {
+  font-size: var(--guide-text-title);
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+}
+
+/* 再生できない番組は薄く（後ろの斜線が透ける） */
+.dim {
+  opacity: 0.5;
+}
+
+.toneNews {
+  background: var(--genre-news);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-news);
+}
+.toneDrama {
+  background: var(--genre-drama);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-drama);
+}
+.toneVariety {
+  background: var(--genre-variety);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-variety);
+}
+.toneSports {
+  background: var(--genre-sports);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-sports);
+}
+.toneAnime {
+  background: var(--genre-anime);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-anime);
+}
+.toneInfo {
+  background: var(--genre-info);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-info);
+}
+.toneMusicMovie {
+  background: var(--genre-music-movie);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--genre-music-movie);
+}
+.toneNone {
+  background: var(--genre-none);
+  /* イマーシブで背景に混ぜる色（ジャンルの色） */
+  --tone: var(--color-text-sub);
+}
+
+/*
+ * 放送前の番組。斜線は「録画していません」の意味なので透かさず、ジャンルの色に白を重ねて薄くするのみ
+ * （文字の濃さは変えない）。貼り付く見出し（.cellHead）も同じ薄さにする
+ */
+.upcoming,
+.upcoming .cellHead {
+  background-image: linear-gradient(var(--guide-upcoming-veil), var(--guide-upcoming-veil));
+}
+
+/*
+ * マスの見出し（開始の分、番組名、ジャンルの名前、状態のバッジ）。表を下へ送ってマスの上の端が局の見出しの下に隠れても、
+ * マスが見えている間は、局の見出しのすぐ下に貼り付いて見える。マスの残りが見出しより短くなると、
+ * マスの下の端と一緒に送られて隠れ、次のマスの見出しに入れ替わる。下を流れる説明が透けないよう、マスと同じ色を敷く。
+ * つぶれたマス（.tiny）は1行しかないので貼り付けない。
+ */
+.cellHead {
+  position: sticky;
+  top: calc(var(--guide-head-h) + 2px + var(--space-1));
+  z-index: 1;
+  display: block;
+  background-color: inherit;
+}
+.tiny .cellHead {
+  position: static;
+}
+
+/* 開始の分は、マスの左の余白に置く（見出しと一緒に貼り付く） */
+.mark {
+  position: absolute;
+  left: calc(var(--guide-mark-left) - var(--guide-cell-pad-left));
+  top: calc(var(--guide-mark-left) - var(--space-1));
+  font-size: var(--guide-text-mark);
+  font-weight: 700;
+  color: var(--color-cell-sub);
+}
+
+.title {
+  display: block;
+  font-size: var(--guide-text-title);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--guide-text-desc);
+  line-height: 1.45;
+  color: var(--color-cell-sub);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-1);
+  margin-top: 3px;
+}
+.badges span {
+  font-size: var(--guide-text-mark);
+  padding: 0 5px;
+  line-height: 1.4;
+  /* 長い名前（変換できませんでした）はマスの幅で折り返す */
+  white-space: normal;
+}
+
+/* 「いま」の線（今日の表だけ） */
+.nowLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--color-now-line);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  /* スマホの凡例は「…」のシートの中。折り返して並べ、押せる高さを44pxにする */
+  .legend {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    overflow-x: visible;
+    white-space: normal;
+    font-size: var(--text-caption);
+  }
+  .legendTitle {
+    flex: 1 1 100%;
+  }
+  .legendButton,
+  .legendNote {
+    min-height: var(--size-control);
+  }
+  .legendButton {
+    border-color: var(--color-border-soft);
+  }
+
+  /* スマホのマスは番組名と保存の印だけ。説明と変換済みの印は、選んだときの詳細に出る */
+  .desc {
+    display: none;
+  }
+  .badges .quiet {
+    display: none;
+  }
+}
+
+/* 番組情報のない局の列。スクロールしても、見出しの下に貼りついて見える */
+.noInfo {
+  position: sticky;
+  top: calc(var(--guide-head-h) + var(--space-3));
+  margin: var(--space-3) var(--space-2) 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text-sub);
+}
+
+/*
+ * 全局を一度に見る（docs/design/guide.md §10.4）。
+ * 局の列の幅「狭く」：多くの局を1画面に入れる。説明は出さず（広げたときは出す）、番組名は折り返す。
+ * 種別の区切り：全種類の表で、地デジとBS、BSとCSの境目の列の左に太い線、見出しの左上に札
+ */
+:global([data-guide-width='narrow']) .inner {
+  --guide-col-min: calc(96px * var(--ui-scale));
+}
+:global([data-guide-width='narrow']) .desc {
+  display: none;
+}
+@media (max-width: 720px) {
+  :global([data-guide-width='narrow']) .inner {
+    --guide-col-min: calc(80px * var(--ui-scale));
+  }
+}
+/* 狭い列では、番号の横に名前が入らないので、番号の下に名前を1行で置く */
+:global([data-guide-width='narrow']) .channel {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+}
+:global([data-guide-width='narrow']) .channelName {
+  max-width: 100%;
+  font-size: var(--guide-text-title);
+  -webkit-line-clamp: 1;
+}
+
+.channel.typeStart,
+.column.typeStart {
+  border-left: 2px solid var(--color-band-strong);
+}
+.channel.typeStart {
+  position: relative;
+}
+.typeTag {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--color-band);
+  color: var(--color-text-body);
+  font-size: calc(9px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/*
+ * イマーシブの番組表（docs/design/immersive-mode.md §3.5）。マスは角丸の札で、選んでいる番組は金の枠（1つだけ）が追う。
+ * 枠はGuideScrollerが位置と大きさを書く（transformと大きさを--motion-glideで変える。マスごとの状態は持たない）
+ */
+/* イマーシブ（ダーク）は、淡いジャンルの色では見分けにくいので、鮮やかなジャンルの色を背景に混ぜる */
+:global([data-mode='immersive']) .toneNews {
+  --tone: var(--genre-vivid-news);
+}
+:global([data-mode='immersive']) .toneDrama {
+  --tone: var(--genre-vivid-drama);
+}
+:global([data-mode='immersive']) .toneVariety {
+  --tone: var(--genre-vivid-variety);
+}
+:global([data-mode='immersive']) .toneSports {
+  --tone: var(--genre-vivid-sports);
+}
+:global([data-mode='immersive']) .toneAnime {
+  --tone: var(--genre-vivid-anime);
+}
+:global([data-mode='immersive']) .toneInfo {
+  --tone: var(--genre-vivid-info);
+}
+:global([data-mode='immersive']) .toneMusicMovie {
+  --tone: var(--genre-vivid-music-movie);
+}
+:global([data-mode='immersive'])
+  .swatch:is(
+    .toneNews,
+    .toneDrama,
+    .toneVariety,
+    .toneSports,
+    .toneAnime,
+    .toneInfo,
+    .toneMusicMovie
+  ) {
+  border-color: transparent;
+  background: var(--tone);
+}
+:global([data-mode='immersive']) .cell {
+  left: 3px;
+  right: 3px;
+  top: calc(var(--cell-top) + 2px);
+  height: calc(var(--cell-height) - 4px);
+  border-bottom: 0;
+  /* 暗い背景に、ジャンルの色をわずかに混ぜる（ジャンルは背景の色で見分ける） */
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone, var(--color-surface)) 24%, var(--color-surface));
+  /* マスの中の線（band-strong）も、ダークでは暗い地に沈まない控えめの色にする（文字は--color-cell-sub） */
+  --color-band-strong: var(--color-text-sub);
+}
+/* 放送前は、白を重ねる代わりに地の色を暗い側へ寄せる（貼り付く見出しは地の色を引き継ぐ）。録っていない時間帯の斜線も暗い色にする */
+:global([data-mode='immersive']) .upcoming,
+:global([data-mode='immersive']) .upcoming .cellHead {
+  background-image: none;
+}
+:global([data-mode='immersive']) .upcoming {
+  background-color: color-mix(in srgb, var(--tone, var(--color-surface)) 12%, var(--color-bg));
+}
+:global([data-mode='immersive']) .column {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-bg) 0 6px,
+    color-mix(in srgb, var(--color-border) 45%, var(--color-bg)) 6px 8px
+  );
+}
+/* 暗い地では、重ねたマスを明るくする */
+:global([data-mode='immersive']) .cell:hover {
+  filter: brightness(1.18);
+}
+/* 再生できない番組は、透かさずに暗くする（淡い色に暗い文字のマスを半透明にすると、暗い地に沈んで文字が読めない） */
+:global([data-mode='immersive']) .cell.dim {
+  opacity: 1;
+  filter: brightness(0.62);
+}
+/* フォーカスの表示は金の枠が担う */
+:global([data-mode='immersive']) .cell:focus-visible {
+  outline: none;
+}
+:global([data-mode='immersive']) .nowLine {
+  background: var(--color-focus);
+}
+
+.ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 3px solid var(--color-focus);
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgb(224 168 0 / 28%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--motion-glide) var(--ease-standard),
+    width var(--motion-glide) var(--ease-standard),
+    height var(--motion-glide) var(--ease-standard),
+    opacity var(--motion-base) var(--ease-standard);
+  will-change: transform;
+}
+.ring[data-on='true'] {
+  opacity: 1;
+}
+/* 最初の1回は、左上から滑らせずに置く */
+.ring[data-glide='off'] {
+  transition: none;
+}

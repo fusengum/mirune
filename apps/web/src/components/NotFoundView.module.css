@@ -1,0 +1,31 @@
+/* 「見つかりません」の画面。空の状態（EmptyState）と同じ白い面に、題・文・録画一覧へのボタンを縦に並べる */
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 640px;
+  margin: var(--space-6) auto;
+  padding: calc(var(--space-6) * 1.5) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  text-align: center;
+}
+
+.heading {
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+}
+
+.text {
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+
+@media (max-width: 720px) {
+  .page {
+    margin: var(--space-4);
+  }
+}

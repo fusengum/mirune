@@ -1,0 +1,120 @@
+/*
+ * 「Miruneの更新」の一番上の状態（docs/design/release-update.md §7.6）。
+ * 一般的なソフトウェアの更新の画面と同じく、アイコンと大きな文で今の状態を1つ表示する。
+ * 状態の区別はアイコンの地の色とラベルで行い、カードの左に色の線は付けない。
+ */
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.heroIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(52px * var(--ui-scale));
+  height: calc(52px * var(--ui-scale));
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text-sub);
+}
+.heroIcon svg {
+  width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
+}
+.heroIcon[data-tone='ok'] {
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+}
+.heroIcon[data-tone='action'] {
+  background: var(--home-icon-guide-bg);
+  color: var(--home-icon-guide);
+}
+.heroIcon[data-tone='warn'] {
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+}
+.heroBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1;
+}
+.heroTitle {
+  margin: 0;
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+/* 変更の内容（新しいバージョンの説明）。区切りの線の下に置く */
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-row-line);
+}
+.notesTitle {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--color-text);
+}
+/* 前回の更新（ふだんは閉じる）。見出しに題と結果の文を並べ、開閉の印はSettings.module.cssの.summaryにそろえる */
+.lastSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  cursor: pointer;
+  list-style: none;
+}
+.lastSummary::-webkit-details-marker {
+  display: none;
+}
+.lastSummary::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin: 0 var(--space-1) 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+details[open] > .lastSummary::before {
+  transform: rotate(45deg);
+}
+.lastOutcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+@media (max-width: 720px) {
+  .hero {
+    gap: var(--space-3);
+  }
+  .heroIcon {
+    width: calc(44px * var(--ui-scale));
+    height: calc(44px * var(--ui-scale));
+  }
+  .heroIcon svg {
+    width: calc(24px * var(--ui-scale));
+    height: calc(24px * var(--ui-scale));
+  }
+}

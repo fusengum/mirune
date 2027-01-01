@@ -1,0 +1,71 @@
+.thumb {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-thumb-w);
+  height: var(--size-thumb-h);
+  border-radius: 4px;
+  background: var(--color-band);
+  color: var(--color-text-sub);
+  overflow: hidden;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* 見ている途中の番組：下端の細いバーで見た割合を示す（暗い面の上に操作の青） */
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--size-bar);
+  background: var(--color-video-overlay);
+}
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--color-bar-played);
+}
+
+.open {
+  width: var(--size-thumb-open-w);
+  height: var(--size-thumb-open-h);
+}
+
+/* 再生画面の「同じシリーズ」の行（スマホでも同じ大きさ） */
+.small {
+  width: var(--size-thumb-small-w);
+  height: var(--size-thumb-small-h);
+}
+.small svg {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 720px) {
+  .thumb {
+    width: 112px;
+    height: 63px;
+  }
+  .small {
+    width: var(--size-thumb-small-w);
+    height: var(--size-thumb-small-h);
+  }
+  .open {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}

@@ -1,0 +1,570 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`buildMirakcConfig（スナップショット） > チューナー2本を分ける：B は全部の地デジの局を持ち、復号と予約録画の置き場、番組情報を集めるジョブを持つ 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40773
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合１
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+      - 1025
+  - name: 日テレ１
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+      - 1041
+  - name: テレビ朝日
+    type: GR
+    channel: "24"
+    services:
+      - 1064
+tuners:
+  - name: local-pt3-t3
+    types:
+      - GR
+    command: recdvb --dev 3 {{{channel}}} {{{duration}}} -
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+recording:
+  basedir: /srv/mirune/archive
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+  update-schedules:
+    command: mirune-collect-eits{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+    schedule: 0 41 * * * * *
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > チューナー2本を分ける：全録は日テレだけ（A）、もう 1 本は予約・視聴（B） 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: 日テレ１
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+tuners:
+  - name: local-pt3-t1
+    types:
+      - GR
+    command: recdvb --dev 1 {{{channel}}} {{{duration}}} -
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+timeshift:
+  recorders:
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: local-pt3-t1
+        channel-type: GR
+        channel: "25"
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 1：予約・視聴 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40773
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+  - name: テレ朝
+    type: GR
+    channel: "24"
+    services:
+      - 1056
+tuners:
+  - name: local-pt3-t3
+    types:
+      - GR
+    command: recdvb --dev 3 {{{channel}}} {{{duration}}} -
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+recording:
+  basedir: /srv/mirune/archive
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+  update-schedules:
+    command: mirune-collect-eits{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+    schedule: 0 41 * * * * *
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 1：全録 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+tuners:
+  - name: local-pt3-t1
+    types:
+      - GR
+    command: recdvb --dev 1 {{{channel}}} {{{duration}}} -
+  - name: local-pt3-t2
+    types:
+      - GR
+    command: recdvb --dev 2 {{{channel}}} {{{duration}}} -
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+timeshift:
+  recorders:
+    ch_3273601024:
+      service-id: 3273601024
+      ts-file: /srv/mirune/ring/hdd0/3273601024.ts
+      data-file: /srv/mirune/ring/hdd0/3273601024.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: local-pt3-t2
+        channel-type: GR
+        channel: "27"
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: local-pt3-t1
+        channel-type: GR
+        channel: "25"
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 2：予約・視聴 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40773
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+  - name: テレ朝
+    type: GR
+    channel: "24"
+    services:
+      - 1056
+tuners:
+  - name: tuner-pc-pt3-t3
+    types:
+      - GR
+    command: mirune-remote-stream --url 'http://192.0.2.10:40772' --priority 0 --decode 0 --type {{{channel_type}}} --channel {{{channel}}} --mirakc 'http://127.0.0.1:40773'
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+recording:
+  basedir: /srv/mirune/archive
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+  update-schedules:
+    command: mirune-collect-eits{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+    schedule: 0 41 * * * * *
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 2：全録 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+tuners:
+  - name: tuner-pc-pt3-t1
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+  - name: tuner-pc-pt3-t2
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+timeshift:
+  recorders:
+    ch_3273601024:
+      service-id: 3273601024
+      ts-file: /srv/mirune/ring/hdd0/3273601024.ts
+      data-file: /srv/mirune/ring/hdd0/3273601024.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t2
+        channel-type: GR
+        channel: "27"
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t1
+        channel-type: GR
+        channel: "25"
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 3：全録（予約・視聴は生成しない） 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+tuners:
+  - name: tuner-pc-pt3-t1
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+  - name: tuner-pc-pt3-t2
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+timeshift:
+  recorders:
+    ch_3273601024:
+      service-id: 3273601024
+      ts-file: /srv/mirune/ring/hdd0/3273601024.ts
+      data-file: /srv/mirune/ring/hdd0/3273601024.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t2
+        channel-type: GR
+        channel: "27"
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t1
+        channel-type: GR
+        channel: "25"
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 4（上流が復号）：復号フィルターを空にして decode=1 で取る 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+tuners:
+  - name: tuner-pc-pt3-t1
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=1'"
+    decoded: true
+  - name: tuner-pc-pt3-t2
+    types:
+      - GR
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=1'"
+    decoded: true
+timeshift:
+  recorders:
+    ch_3273601024:
+      service-id: 3273601024
+      ts-file: /srv/mirune/ring/hdd0/3273601024.ts
+      data-file: /srv/mirune/ring/hdd0/3273601024.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t2
+        channel-type: GR
+        channel: "27"
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-pt3-t1
+        channel-type: GR
+        channel: "25"
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 6：予約・視聴 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40773
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK BS
+    type: BS
+    channel: BS15_0
+    services:
+      - 101
+      - 103
+tuners:
+  - name: bs-pc-px-bs2
+    types:
+      - BS
+      - CS
+    command: mirune-remote-stream --url 'http://192.0.2.20:40772' --priority 0 --decode 0 --type {{{channel_type}}} --channel {{{channel}}} --mirakc 'http://127.0.0.1:40773'
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+recording:
+  basedir: /srv/mirune/archive
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+  update-schedules:
+    command: mirune-collect-eits{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+    schedule: 0 41 * * * * *
+"
+`;
+
+exports[`buildMirakcConfig（スナップショット） > パターン 6：全録 1`] = `
+"server:
+  addrs:
+    - http: 0.0.0.0:40772
+epg:
+  cache-dir: /var/lib/mirakc/epg
+channels:
+  - name: NHK総合
+    type: GR
+    channel: "27"
+    services:
+      - 1024
+  - name: 日テレ
+    type: GR
+    channel: "25"
+    services:
+      - 1040
+  - name: NHK BS
+    type: BS
+    channel: BS15_0
+    services:
+      - 101
+      - 103
+tuners:
+  - name: local-pt3-t1
+    types:
+      - GR
+    command: recdvb --dev 1 {{{channel}}} {{{duration}}} -
+  - name: tuner-pc-px-gr
+    types:
+      - GR
+      - BS
+      - CS
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.10:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+  - name: bs-pc-px-bs
+    types:
+      - BS
+      - CS
+    command: "curl -fsSN --connect-timeout 5 --speed-limit 262144 --speed-time 20 -H 'X-Mirakurun-Priority: 0' 'http://192.0.2.20:40772/api/channels/{{{channel_type}}}/{{{channel}}}/stream?decode=0'"
+filters:
+  decode-filter:
+    command: arib-b25-stream-test -v 0
+timeshift:
+  recorders:
+    ch_3273601024:
+      service-id: 3273601024
+      ts-file: /srv/mirune/ring/hdd0/3273601024.ts
+      data-file: /srv/mirune/ring/hdd0/3273601024.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: tuner-pc-px-gr
+        channel-type: GR
+        channel: "27"
+    ch_3273801040:
+      service-id: 3273801040
+      ts-file: /srv/mirune/ring/hdd0/3273801040.ts
+      data-file: /srv/mirune/ring/hdd0/3273801040.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: local-pt3-t1
+        channel-type: GR
+        channel: "25"
+    ch_400101:
+      service-id: 400101
+      ts-file: /srv/mirune/ring/hdd0/400101.ts
+      data-file: /srv/mirune/ring/hdd0/400101.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: bs-pc-px-bs
+        channel-type: BS
+        channel: BS15_0
+    ch_400103:
+      service-id: 400103
+      ts-file: /srv/mirune/ring/hdd0/400103.ts
+      data-file: /srv/mirune/ring/hdd0/400103.json
+      chunk-size: 38502400
+      num-chunks: 9355
+      num-reserves: 4
+      priority: 128
+      uses:
+        tuner: bs-pc-px-bs
+        channel-type: BS
+        channel: BS15_0
+jobs:
+  scan-services:
+    command: mirune-scan-services{{#sids}} --sids={{{.}}}{{/sids}}{{#xsids}} --xsids={{{.}}}{{/xsids}}
+"
+`;
+
+exports[`buildRingPlan > 全録の局だけを、大きさが chunk-size の倍数ぴったりで並べる 1`] = `
+{
+  "entries": [
+    {
+      "chunkSize": 38502400,
+      "dataFile": "/srv/mirune/ring/hdd0/3273601024.json",
+      "mirakcServiceId": 3273601024,
+      "numChunks": 9355,
+      "numReserves": 4,
+      "recorder": "ch_3273601024",
+      "ringDays": 2,
+      "sizeBytes": 360189952000,
+      "tsFile": "/srv/mirune/ring/hdd0/3273601024.ts",
+    },
+    {
+      "chunkSize": 38502400,
+      "dataFile": "/srv/mirune/ring/hdd0/3273801040.json",
+      "mirakcServiceId": 3273801040,
+      "numChunks": 9355,
+      "numReserves": 4,
+      "recorder": "ch_3273801040",
+      "ringDays": 2,
+      "sizeBytes": 360189952000,
+      "tsFile": "/srv/mirune/ring/hdd0/3273801040.ts",
+    },
+  ],
+  "version": 1,
+}
+`;

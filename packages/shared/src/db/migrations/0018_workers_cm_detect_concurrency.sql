@@ -1,0 +1,2 @@
+ALTER TABLE "workers" ADD COLUMN "cm_detect_concurrency" integer DEFAULT 2 NOT NULL;--> statement-breakpoint
+ALTER TABLE "workers" ADD CONSTRAINT "workers_cm_detect_concurrency_check" CHECK ("workers"."cm_detect_concurrency" between 1 and 4);

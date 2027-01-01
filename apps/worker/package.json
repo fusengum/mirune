@@ -1,0 +1,29 @@
+{
+  "name": "@mirune/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/main.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cli": "node scripts/build.mjs && node dist/mirune.mjs"
+  },
+  "dependencies": {
+    "@mirune/shared": "workspace:*",
+    "arib-mmt-tlv-ts": "2.0.2",
+    "aribb24.js": "2.0.34",
+    "bullmq": "6.7.1",
+    "drizzle-orm": "0.45.4",
+    "execa": "10.2.1",
+    "ioredis": "6.0.0",
+    "pino": "10.4.0",
+    "web-bml": "1.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "esbuild": "0.28.2"
+  }
+}

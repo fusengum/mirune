@@ -1,0 +1,147 @@
+/*
+ * 番組表の「表に表示する局」と「ジャンルの色」。PCは囲みを消して、見出しの中に並べる。
+ * スマホは「…」のボタンから開く下からのシート（形は「その他」のシートと同じ：つまみ、上の角丸、下は端末の安全な余白まで）。
+ */
+
+/* PC：囲みは無いのと同じ。局の範囲と凡例が、見出し（.head）の並びにそのまま入る */
+.sheet {
+  display: contents;
+}
+.button,
+.backdrop,
+.handle,
+.sheetHead,
+.filterLabel {
+  display: none;
+}
+.filter {
+  display: contents;
+}
+/* PC：局の範囲は、種別の札（.types）と同じ高さに並ぶ（札の段の下の余白と同じだけ空ける） */
+@media (min-width: 721px) {
+  .filter > * {
+    margin-bottom: var(--space-2);
+  }
+  /* 列の幅は「標準／狭く」だけでは何の切り替えか分からないので、PCでも名前を添える */
+  .filterLabelWide {
+    display: block;
+    align-self: flex-end;
+    line-height: calc(30px * var(--ui-scale));
+    font-size: var(--text-caption);
+    color: var(--color-text-sub);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  /* 題の段の右端の「…」（44pxの四角） */
+  .button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size-control);
+    height: var(--size-control);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: transform var(--motion-fast) var(--ease-standard);
+  }
+  .button:active {
+    transform: scale(var(--press-scale));
+  }
+  .button svg {
+    width: var(--size-icon);
+    height: var(--size-icon);
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--color-scrim);
+    animation: var(--motion-base) var(--ease-out) both options-backdrop-enter;
+  }
+
+  /* 閉じているあいだは見えないが、描いたままにする（凡例の絞り込みを持ち続ける） */
+  .sheet {
+    display: none;
+  }
+  .sheet[data-open='true'] {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+    box-shadow: 0 -8px 32px rgb(20 30 50 / 25%);
+    animation: var(--motion-slow) var(--ease-out) both options-sheet-enter;
+  }
+
+  .handle {
+    display: block;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+  .sheetHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .sheetTitle {
+    margin: 0;
+    font-size: var(--text-title);
+    font-weight: 700;
+  }
+  .close {
+    min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-small);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .filter {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .filterLabel {
+    display: block;
+    font-size: var(--text-caption);
+    color: var(--color-text-sub);
+  }
+}
+
+@keyframes options-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes options-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

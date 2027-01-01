@@ -1,0 +1,31 @@
+# タグのpushで、リリースの成果物を作成してGitHubのリリースを公開する（docs/design/release-update.md §4.4）。
+# .gitlab-ci.ymlのrelease-check・release段と同じことをする
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: タグを確認する
+        run: scripts/release-assets.sh --dry-run "$GITHUB_REF_NAME"
+      - name: 成果物を作成する
+        run: |
+          scripts/release-assets.sh --out release "$GITHUB_REF_NAME"
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+      - name: リリースを作成する
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" release/*
+          --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag

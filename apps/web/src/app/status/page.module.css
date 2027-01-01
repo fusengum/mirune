@@ -1,0 +1,268 @@
+/* 全録の状態。濃い帯の要約と、放送の種類ごとの表 */
+
+.band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--color-band-strong);
+  color: var(--color-on-action);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+.bandItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-right: 1px solid var(--color-text-sub);
+  min-width: 0;
+}
+.bandItem:last-child {
+  border-right: none;
+}
+.bandLabel {
+  font-size: var(--text-badge);
+  color: var(--color-on-band-sub);
+}
+.bandWarn {
+  color: var(--color-on-band-warn);
+  font-weight: 700;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-nav-hover);
+  border-radius: var(--radius-list);
+}
+.groupTitle {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-body);
+}
+.groupHint {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-text-sub);
+}
+.groupTitle .groupHint {
+  margin-left: var(--space-4);
+}
+
+/* 受信の案内。その局の行のすぐ下の段に、続けて出す */
+.table tr.advice td {
+  padding: 4px 8px 6px;
+  border-radius: 0 0 4px 4px;
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-caption);
+  white-space: normal;
+}
+
+/* 下の、たたんだ行の枠（1枠に4行まで） */
+.folds {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+}
+.kvList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kvList > div > dd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+/* 保存先の空きの目盛り（使っている割合。少ないときは注意の色） */
+.meter {
+  flex: none;
+  align-self: center;
+  width: 72px;
+  height: 6px;
+  margin-left: var(--space-2);
+  border-radius: 3px;
+  background: var(--color-nav-hover);
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--color-action);
+}
+.meter[data-low='true'] i {
+  background: var(--color-broadcast-text);
+}
+
+/* 全録の停止・再開の記録（1件は、1段めに日時と題、2段めに文） */
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--color-row-line);
+  font-size: var(--text-caption);
+}
+.eventMessage {
+  grid-column: 1 / -1;
+}
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0 3px;
+}
+/* 貼り付いた見出しの地は、表を包む区画の色（白のままだと浮く） */
+.table th {
+  background: var(--color-nav-hover);
+}
+.table td {
+  background: var(--color-surface);
+  border-bottom: none;
+}
+.table td:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.table td:last-child {
+  border-radius: 0 4px 4px 0;
+}
+/*
+ * 「受信状態」「使うチューナー」「見られる期間」「変換」には長い文（「変換中1本・変換待ち1本」
+ * 「居間のPCのチューナー2（3局まとめて）」など）が入る。折り返して、表を横に送らずに収める
+ * （折り返さないと、約1126pxの幅で「変換」の列が隠れる）。局名と状態は折り返さない。
+ * 文節で折れるブラウザでは文節で折る（「このマシンの／チューナー2」。ほかは文字で折れる）
+ */
+.table th:nth-child(n + 3),
+.table td:nth-child(n + 3) {
+  white-space: normal;
+  word-break: auto-phrase;
+}
+/* 受信状態：塊の中では折り返さない（スマホのカードでは普通に折り返す） */
+@media (min-width: 721px) {
+  .phrase {
+    white-space: nowrap;
+  }
+}
+/* 見られる期間：「変換済み約14日」と「／DR約2日」を、それぞれひとまとまりで折る */
+.period {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.period > span {
+  white-space: nowrap;
+}
+.number {
+  margin-left: 6px;
+  font-size: var(--text-badge);
+}
+
+/*
+ * スマホ：表を横に送らず、局ごとのカードにする（1段めに局名と状態、その下に項目名と値を1行ずつ）。
+ * 表の見出しの行は出さず、項目名は各マスのdata-labelから出す
+ */
+@media (max-width: 720px) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border-radius: var(--radius-control);
+  }
+  .table tr:last-child {
+    margin-bottom: 0;
+  }
+  .table td,
+  .table td:first-child,
+  .table td:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0;
+    background: transparent;
+    border-radius: 0;
+    text-align: right;
+  }
+  .table td:nth-child(1) {
+    grid-column: 1;
+    justify-content: flex-start;
+    align-items: baseline;
+    margin-bottom: var(--space-1);
+    font-size: var(--text-body);
+    text-align: left;
+    white-space: normal;
+  }
+  .table td:nth-child(2) {
+    grid-column: 2;
+    margin-bottom: var(--space-1);
+    white-space: nowrap;
+  }
+  .table td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--color-text-sub);
+    font-size: var(--text-caption);
+    text-align: left;
+  }
+  .period {
+    justify-content: flex-end;
+  }
+  /* 受信の案内の行は、その局のカードの続きにする（カードの下の余白を詰めて、地を注意の色にする） */
+  .table tr.advice {
+    display: block;
+    margin-top: calc((var(--space-2) + var(--space-1)) * -1);
+    padding: 0;
+    border-radius: 0 0 var(--radius-control) var(--radius-control);
+    background: var(--color-broadcast-bg);
+  }
+  .table tr.advice td {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+  }
+
+  .band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bandItem:nth-child(2) {
+    border-right: none;
+  }
+  .bandItem:nth-child(1),
+  .bandItem:nth-child(2) {
+    border-bottom: 1px solid var(--color-text-sub);
+  }
+}
+
+/* 幅1024pxのタブレットの横向きでも表を横に送らない：受信状態は2〜3行に収まる幅を確保し、ほかの列の余白を詰める */
+@media (min-width: 721px) and (max-width: 1299px) {
+  .table th,
+  .table td {
+    padding-inline: 6px;
+  }
+  .table td:nth-child(3) {
+    min-width: 172px;
+  }
+}

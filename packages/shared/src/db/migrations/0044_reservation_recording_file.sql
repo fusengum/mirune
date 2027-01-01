@@ -1,0 +1,2 @@
+ALTER TABLE "program_media" DROP CONSTRAINT "program_media_status_check";--> statement-breakpoint
+ALTER TABLE "program_media" ADD CONSTRAINT "program_media_status_check" CHECK (("program_media"."kind" = 'broadcast' and "program_media"."status" in ('recording', 'available', 'overwritten', 'copied', 'detached', 'recorded', 'recording_file', 'expired', 'deleted')) or ("program_media"."kind" = 'converted' and "program_media"."status" in ('queued', 'extracting', 'encoding', 'verifying', 'ready', 'expired', 'deleted', 'failed', 'cancelled')));

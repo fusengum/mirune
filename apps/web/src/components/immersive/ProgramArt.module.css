@@ -1,0 +1,88 @@
+/* イマーシブの番組の絵（16:9）。ホームのカード、詳細の大きな絵、同じシリーズのカードで共通 */
+
+.art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--radius-card) + 4px);
+  /* サムネイルがないときの仮の絵：ジャンルの色を混ぜた地（サムネイルがあれば画像で隠れる） */
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--art-tone) 32%, var(--color-surface)) 0%,
+    var(--color-surface) 75%
+  );
+  color: var(--color-text-sub);
+  --art-tone: var(--color-band);
+}
+.art[data-tone='news'] {
+  --art-tone: var(--genre-vivid-news);
+}
+.art[data-tone='drama'] {
+  --art-tone: var(--genre-vivid-drama);
+}
+.art[data-tone='variety'] {
+  --art-tone: var(--genre-vivid-variety);
+}
+.art[data-tone='sports'] {
+  --art-tone: var(--genre-vivid-sports);
+}
+.art[data-tone='anime'] {
+  --art-tone: var(--genre-vivid-anime);
+}
+.art[data-tone='info'] {
+  --art-tone: var(--genre-vivid-info);
+}
+.art[data-tone='music_movie'] {
+  --art-tone: var(--genre-vivid-music-movie);
+}
+/* 仮の絵の番組名（ポスターのように大きく、2行まで） */
+.label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0 12%;
+  color: var(--color-text);
+  font-size: calc(17px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.row .label {
+  padding: 0 8%;
+  font-size: calc(12px * var(--ui-scale));
+}
+.hero .label {
+  font-size: calc(26px * var(--ui-scale));
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.art svg {
+  width: calc(40px * var(--ui-scale));
+  height: calc(40px * var(--ui-scale));
+}
+
+/* 録画一覧の行：角丸は小さめ */
+.row {
+  border-radius: var(--radius-list);
+}
+.row svg {
+  width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
+}
+
+/* 詳細の大きな絵：影を付けて浮かせる */
+.hero {
+  border-radius: calc(var(--radius-card) + 6px);
+  box-shadow: 0 24px 50px rgb(26 29 35 / 18%);
+}

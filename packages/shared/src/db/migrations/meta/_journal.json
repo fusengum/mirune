@@ -1,0 +1,629 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793991103518,
+      "tag": "0000_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793991107532,
+      "tag": "0001_init",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793995961659,
+      "tag": "0002_converted_record_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794046886656,
+      "tag": "0003_channel_remote_key_user_nickname",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794050117046,
+      "tag": "0004_station_logos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794051956425,
+      "tag": "0005_program_info",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794056619622,
+      "tag": "0006_user_default_resolution",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794066014160,
+      "tag": "0007_keep_broadcast_copy_detached",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794071022640,
+      "tag": "0008_series_and_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794082027516,
+      "tag": "0009_setup_wizard_and_display_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794094988002,
+      "tag": "0010_storage_display_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794125934667,
+      "tag": "0011_setup_task_channel_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794128406355,
+      "tag": "0012_converted_cancelled",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794151417402,
+      "tag": "0013_recording_events_and_skip_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794161343788,
+      "tag": "0014_user_prefer_compatibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1794192711820,
+      "tag": "0015_host_yield_to_others",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794228955971,
+      "tag": "0016_cm_logos",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794267904821,
+      "tag": "0017_cm_detection",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794304406406,
+      "tag": "0018_workers_cm_detect_concurrency",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794311349157,
+      "tag": "0019_workers_cm_detect_concurrency_default",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794317687086,
+      "tag": "0020_signal_error_per_minute",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794319057291,
+      "tag": "0021_workers_cm_detect_concurrency_reset",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794322218827,
+      "tag": "0022_household_user",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794335505574,
+      "tag": "0023_reservations",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794339484317,
+      "tag": "0024_reservation_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794360750108,
+      "tag": "0025_timeshift_shards",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794368571633,
+      "tag": "0026_timeshift_layout_setting",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794388070679,
+      "tag": "0027_setup_task_card_reader",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794405366680,
+      "tag": "0028_decode_setting",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794428264137,
+      "tag": "0029_convert_skip_reason_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794431864137,
+      "tag": "0030_tuner_role_mode",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1794445536631,
+      "tag": "0031_programs_shared_with",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794457990520,
+      "tag": "0032_program_identity_stage1",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1794483373610,
+      "tag": "0033_cm_logos_recording_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1794549372199,
+      "tag": "0034_program_identity_stage5a",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794559368282,
+      "tag": "0035_program_identity_stage5b",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794659367153,
+      "tag": "0036_program_identity_stage5c",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794667150089,
+      "tag": "0037_series_playthrough",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794669451529,
+      "tag": "0038_workers_flavor_amd",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794686184824,
+      "tag": "0039_channel_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794693736232,
+      "tag": "0040_captures",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1794913610845,
+      "tag": "0041_caption_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1794920236296,
+      "tag": "0042_caption_norm",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1794983634570,
+      "tag": "0043_reservation_continues",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1795012926022,
+      "tag": "0044_reservation_recording_file",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795014857413,
+      "tag": "0045_skip_convert_cm_channel",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1795092695432,
+      "tag": "0046_watch_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795109899905,
+      "tag": "0047_recommendation_snapshots",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795133340879,
+      "tag": "0048_recommendation_logs_section",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795139234448,
+      "tag": "0049_recommendation_hidden",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795143635213,
+      "tag": "0050_viewers",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795146283228,
+      "tag": "0051_viewers_owners",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1795160549271,
+      "tag": "0052_recommend_review2",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1795162060764,
+      "tag": "0053_program_likes",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1795243665174,
+      "tag": "0054_caption_fonts",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795251182699,
+      "tag": "0055_viewer_prefs",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796025026595,
+      "tag": "0056_transcripts",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1796060842269,
+      "tag": "0057_telops",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796098771924,
+      "tag": "0058_scrambled",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796114593190,
+      "tag": "0059_telop_kana_fold",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796115593190,
+      "tag": "0060_tuner_command_mirune_tune",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796688612679,
+      "tag": "0061_store_copy",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796700311442,
+      "tag": "0062_status_alert_dismissed",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796707687826,
+      "tag": "0063_user_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796794087826,
+      "tag": "0064_pg_stat_statements",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796880487826,
+      "tag": "0065_program_snapshot",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796966887826,
+      "tag": "0066_fallback_copy_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796966900000,
+      "tag": "0067_programs_write_wal",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796967000000,
+      "tag": "0068_programs_missing_since",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1797059793528,
+      "tag": "0069_tuners_lnb_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1797089717616,
+      "tag": "0070_channel_type_enum",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1797097425521,
+      "tag": "0071_user_saved_searches",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1797103577270,
+      "tag": "0072_users_hide_routine_programs",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1797106232232,
+      "tag": "0073_programs_caption_from_lines",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1797920680983,
+      "tag": "0074_status_and_recommendation_log_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797951384020,
+      "tag": "0075_drop_unused_column_definitions",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798160628856,
+      "tag": "0076_drop_unused_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1798185893709,
+      "tag": "0077_telop_char_fold",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798427763706,
+      "tag": "0078_export_targets",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1798474385266,
+      "tag": "0079_export_verify",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798516524468,
+      "tag": "0080_recording_lag_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798526795484,
+      "tag": "0081_export_notices",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798531907553,
+      "tag": "0082_export_setup_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798596437647,
+      "tag": "0083_disk_setup_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798637951645,
+      "tag": "0084_home_genres",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1798656400467,
+      "tag": "0085_worker_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798665677793,
+      "tag": "0086_update_setup_tasks",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798778365722,
+      "tag": "0087_remove_access_password",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798799489443,
+      "tag": "0088_data_broadcast_auto_open",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# IntelのGPU（QSV）をworkerに渡し、QSVEncC入りのイメージ（intel）を使う。
+#   docker compose -f compose.yml -f compose.intel.yml up -d
+# インストーラーは .envのCOMPOSE_FILEにこのファイルを重ねる（compose.yml:compose.local.yml:compose.intel.yml）。
+# ホストに追加のパッケージは要らない（カーネルのドライバーi915かxeが付いていればよい）。
+# renderのGIDはホストに合わせる（インストーラーが数値で .envのMIRUNE_RENDER_GIDに書く。getent group render）。
+# GPUが複数あるマシンでは、インストーラーがMIRUNE_RENDER_NODE（/dev/dri/renderD129など）も書く。
+# image: の前置きMIRUNE_IMAGE_PREFIXはcompose.ymlと同じ（空なら前置きなし）。
+
+services:
+  worker:
+    build:
+      target: intel
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:intel
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - video
+      - '${MIRUNE_RENDER_GID:-render}'
+    environment:
+      MIRUNE_RENDER_NODE: ${MIRUNE_RENDER_NODE:-}
+
+  admin:
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:intel
+
+  # 初期化（deploy/reset/reset.sh）もworkerと同じイメージ
+  reset:
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:intel

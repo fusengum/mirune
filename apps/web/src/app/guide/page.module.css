@@ -1,0 +1,151 @@
+/* 番組表のページ。PCは上に日付・詳細、下に表。スマホは上に見出し・日付、真ん中に表、下に詳細 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 120px);
+  min-height: 480px;
+}
+
+.head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.heading {
+  margin: 0 var(--space-2) var(--space-2) 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+  padding: 6px var(--space-3);
+  border-radius: calc(16px * var(--ui-scale));
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font-size: var(--text-caption);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.chip:hover {
+  color: var(--color-text);
+}
+.chip:active {
+  transform: scale(var(--press-scale));
+}
+.chip[aria-current='true'] {
+  --glide-bg: var(--color-band-strong);
+  /* 地が滑り終わるまで、文字の色も同じ時間で変える */
+  transition-duration: var(--motion-glide), var(--motion-glide), var(--motion-fast);
+  border-color: var(--color-band-strong);
+  color: var(--color-on-action);
+}
+
+.chipOff {
+  color: var(--color-text-sub);
+  background: transparent;
+  border-style: dashed;
+}
+
+.detailSlot {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.detailSlot > * {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 720px) {
+  /* 上のMiruneの帯は出さない（AppShell。スマホはどの画面も出さない）ので、下のタブの上までを使う */
+  .page {
+    height: calc(100dvh - var(--size-tabbar));
+    min-height: 0;
+  }
+
+  /*
+   * 表の上は2段：題・日付・「…」の段（52px）と、種別の札の段（44px）。
+   * 局の範囲とジャンルの色は「…」から開くシートに入る（GuideViewOptions）
+   */
+  .head {
+    align-items: center;
+    padding: var(--space-1) var(--space-2) 0 var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-soft);
+    gap: 0 var(--space-2);
+  }
+
+  .heading {
+    flex: 1 1 0;
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .types {
+    order: 2;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    min-height: var(--size-control);
+    margin: 0;
+    padding: 0 var(--space-2) 0 0;
+  }
+
+  /* 札が多くて入りきらないときは、札の並びを横に送る */
+  .chips {
+    flex: 0 1 auto;
+    min-width: 0;
+    /* 札の上下に広げた押せる範囲（下の::after）が、横に送る枠で切れないよう、枠の中に余白として持つ */
+    padding: 5px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* 札の見た目は小さいまま、押せる範囲を44pxに広げる（上下に5px、左右は隣の札との間の半分） */
+  .chip {
+    position: relative;
+    flex: none;
+  }
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: -5px -3px;
+  }
+
+  /* 詳細は画面の下 */
+  .detailSlot {
+    order: 3;
+    max-height: 55dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* イマーシブ（スマホ）：「現在の時刻へ移動」が加わる段で、題が折り返さないようにする */
+@media (max-width: 720px) {
+  :global([data-mode='immersive']) .heading {
+    flex: none;
+    white-space: nowrap;
+  }
+}

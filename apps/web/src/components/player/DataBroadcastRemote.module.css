@@ -1,0 +1,152 @@
+/* データ放送のリモコン（面の下）。色ボタンは放送の4色、ほかは操作部と同じ落ち着いた色 */
+
+.remote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+}
+
+.key {
+  flex: none;
+  min-width: calc(44px * var(--ui-scale));
+  height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.key:hover {
+  background: var(--color-border-soft);
+}
+
+.blue {
+  background: #2d5bd1;
+  border-color: #2d5bd1;
+  color: #fff;
+}
+.red {
+  background: #c8342d;
+  border-color: #c8342d;
+  color: #fff;
+}
+.green {
+  background: #2a7f4f;
+  border-color: #2a7f4f;
+  color: #fff;
+}
+.yellow {
+  background: #d9a300;
+  border-color: #d9a300;
+  color: #222;
+}
+
+.close {
+  margin-left: auto;
+}
+
+/* 縦長のリモコン（PCの再生画面の右の列） */
+.handset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: 56px 56px 72px 72px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+}
+.colors .key {
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+}
+
+/* 十字キー：丸い台に上下左右、中央に決定 */
+.pad {
+  display: grid;
+  grid-template-areas:
+    '. up .'
+    'left enter right'
+    '. down .';
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: calc(168px * var(--ui-scale));
+  aspect-ratio: 1;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-soft);
+  border-radius: 50%;
+  background: var(--color-bg);
+}
+.pad .padKey {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: var(--text-body);
+}
+.pad .padKey:hover {
+  background: var(--color-border-soft);
+}
+.pad .enter {
+  border: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+}
+.up {
+  grid-area: up;
+}
+.left {
+  grid-area: left;
+}
+.enter {
+  grid-area: enter;
+}
+.right {
+  grid-area: right;
+}
+.down {
+  grid-area: down;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  width: 100%;
+}
+.row .key {
+  min-width: 0;
+  border-radius: 999px;
+}
+
+/* 上の端の閉じる（テレビのリモコンの電源ボタンの位置） */
+.top {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-bottom: calc(var(--space-3) * -1);
+}
+.top .close {
+  border-radius: 999px;
+}

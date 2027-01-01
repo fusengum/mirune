@@ -1,0 +1,635 @@
+/*
+ * 「おすすめ・よく見る番組」の部品の見た目。
+ * 色・大きさはtokens.cssの変数のみ。スマホ（720px以下）のタップの大きさは44px。
+ */
+
+/* ---- 上の大きな1本 ---- */
+.hero {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.heroThumb {
+  flex: none;
+  display: block;
+}
+.heroBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.heroTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  color: var(--color-text);
+}
+.heroTitle a {
+  color: inherit;
+  text-decoration: none;
+}
+.heroTitle a:hover {
+  text-decoration: underline;
+}
+.heroDesc {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.heroActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- 段 ---- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.colHead {
+  display: flex;
+  align-items: center;
+  min-height: calc(43px * var(--ui-scale));
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.colIcon {
+  flex: none;
+  width: calc(43px * var(--ui-scale));
+  height: calc(43px * var(--ui-scale));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-nav-hover);
+  color: var(--color-text-body);
+}
+.colIcon svg {
+  width: calc(23px * var(--ui-scale));
+  height: calc(23px * var(--ui-scale));
+}
+.colIcon[data-tone='pick'],
+.colIcon[data-tone='liked'] {
+  background: var(--color-nav-active);
+  color: var(--color-link);
+}
+.colIcon[data-tone='keyword'] {
+  background: var(--color-caption-bg);
+  color: var(--color-caption-text);
+}
+.colIcon[data-tone='news'],
+.colIcon[data-tone='drama'],
+.colIcon[data-tone='variety'],
+.colIcon[data-tone='sports'],
+.colIcon[data-tone='anime'],
+.colIcon[data-tone='info'],
+.colIcon[data-tone='music_movie'] {
+  /* ジャンルの淡い色の上の絵（ダークテーマでも淡い色のまま） */
+  color: var(--color-on-genre-body);
+}
+.colIcon[data-tone='news'] {
+  background: var(--genre-news);
+}
+.colIcon[data-tone='drama'] {
+  background: var(--genre-drama);
+}
+.colIcon[data-tone='variety'] {
+  background: var(--genre-variety);
+}
+.colIcon[data-tone='sports'] {
+  background: var(--genre-sports);
+}
+.colIcon[data-tone='anime'] {
+  background: var(--genre-anime);
+}
+.colIcon[data-tone='info'] {
+  background: var(--genre-info);
+}
+.colIcon[data-tone='music_movie'] {
+  background: var(--genre-music-movie);
+}
+.colTitle {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  text-align: center;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.colBand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: calc(28px * var(--ui-scale));
+  padding: 0 var(--space-3);
+  background: var(--color-nav-hover);
+  color: var(--color-text-body);
+  font-size: var(--text-badge);
+}
+.colBand a,
+.bandLink {
+  color: var(--color-link);
+  text-decoration: none;
+}
+.colBand a:hover {
+  text-decoration: underline;
+}
+.colBand .showAll {
+  margin-left: auto;
+  color: var(--color-text-body);
+}
+
+/* 帯の左の、リンクに見えるボタン */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  cursor: pointer;
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+/* 画面の下の「おすすめに出さない番組（N）」 */
+.foot {
+  margin: 0;
+  font-size: var(--text-caption);
+}
+
+/* ---- 行 ---- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(58px * var(--ui-scale));
+  padding: 6px 6px 6px var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+}
+.rowIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-body);
+}
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rowMain:hover .rowTitle {
+  text-decoration: underline;
+}
+.rowTitle {
+  display: block;
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 局・日時と理由は、列が狭いときは折り返す（切らない） */
+.rowMeta {
+  display: block;
+  font-size: var(--text-badge);
+  line-height: 1.4;
+  color: var(--color-text-sub);
+}
+.rowMeta span {
+  display: inline-block;
+  margin-right: 0.5em;
+  /* 日時の途中では折らない（入りきらないときだけ折る） */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.rowWhy {
+  display: block;
+  font-size: var(--text-badge);
+  line-height: 1.4;
+  color: var(--color-text-body);
+}
+.count {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: 10px;
+  background: var(--color-nav-hover);
+  color: var(--color-text-body);
+  font-size: var(--text-badge);
+  font-weight: 700;
+}
+.rowActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* PCの行の「残す」は28px（スマホは絵のみのボタンで、KeepButtonの決まりのまま） */
+@media (min-width: 721px) {
+  .rowActions.rowActions > span > button {
+    min-height: calc(28px * var(--ui-scale));
+    padding: 0 var(--space-2);
+    font-size: var(--text-badge);
+  }
+}
+.moreButton {
+  flex: none;
+  width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text-body);
+  cursor: pointer;
+}
+.moreButton:hover {
+  background: var(--color-nav-hover);
+}
+.moreButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  font-size: var(--text-badge);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+.hintButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(28px * var(--ui-scale));
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- メニュー（PCはその場、スマホは下からのシート） ---- */
+.menuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: transparent;
+}
+.menu {
+  position: fixed;
+  z-index: 61;
+  top: var(--menu-top, 0);
+  right: var(--menu-right, 0);
+  width: 220px;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-list);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: calc(36px * var(--ui-scale));
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-caption);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--color-row-hover);
+  color: var(--color-text);
+}
+
+/* ---- 面（PCは中央、スマホは下から） ---- */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-scrim);
+}
+.sheet {
+  position: fixed;
+  z-index: 61;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 32px));
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 22%);
+}
+.handle {
+  display: none;
+}
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.sheetTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+}
+.sheetLead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-caption);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.button:disabled {
+  color: var(--color-text-sub);
+  cursor: progress;
+}
+.buttonPrimary {
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
+}
+.buttonPrimary:hover:not(:disabled) {
+  background: var(--color-action);
+  color: var(--color-on-action);
+  opacity: 0.92;
+}
+.sheetActions {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.sheetActions .grow {
+  flex: 1;
+}
+.addForm {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-action);
+  box-shadow: 0 0 0 2px var(--color-nav-active);
+}
+.error {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-caption);
+  color: var(--color-danger);
+}
+.items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(52px * var(--ui-scale));
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-row-line);
+  color: inherit;
+  text-decoration: none;
+}
+.itemText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.itemTitle {
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.itemMeta {
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.episodeThumb {
+  flex: none;
+}
+
+/* ---- 札（取り消せる操作のあとに数秒出る） ---- */
+.toast {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(520px, calc(100vw - 32px));
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-list);
+  background: var(--color-band-strong);
+  color: var(--color-on-action);
+  font-size: var(--text-caption);
+}
+.toast button {
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- 幅に合わせる ---- */
+@container (max-width: 1000px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 720px) {
+  .hero {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .heroThumb > span {
+    width: 128px;
+    height: 72px;
+  }
+  .heroBody {
+    flex: 1 1 180px;
+  }
+  .heroActions {
+    width: 100%;
+  }
+  .heroActions > :first-child {
+    flex: 1;
+  }
+  .colBand {
+    min-height: 44px;
+    font-size: var(--text-caption);
+  }
+  .row {
+    padding-right: 0;
+  }
+  .moreButton {
+    width: 44px;
+    height: 44px;
+  }
+  .moreButton svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* 各段は3行（おすすめは4行）。残りは「すべてを表示」から */
+  .grid .list > li:nth-child(n + 4):not([data-pick]) {
+    display: none;
+  }
+  .grid .list > li[data-pick]:nth-child(n + 5) {
+    display: none;
+  }
+  .menuBackdrop {
+    background: var(--color-scrim);
+  }
+  .menu {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .menuItem {
+    min-height: 44px;
+    font-size: var(--text-small);
+  }
+  .sheet {
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 85dvh;
+    transform: none;
+    padding: var(--space-2) var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .sheet .button,
+  .sheet .input {
+    min-height: var(--size-control);
+  }
+  .handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto var(--space-2);
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+  .foot .linkButton {
+    min-height: var(--size-control);
+  }
+  .toast {
+    bottom: calc(var(--size-tabbar) + var(--space-3) + env(safe-area-inset-bottom));
+  }
+}

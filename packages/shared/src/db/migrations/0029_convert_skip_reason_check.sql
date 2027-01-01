@@ -1,0 +1,2 @@
+ALTER TABLE "program_media" DROP CONSTRAINT "program_media_convert_skip_reason_check";--> statement-breakpoint
+ALTER TABLE "program_media" ADD CONSTRAINT "program_media_convert_skip_reason_check" CHECK ("program_media"."convert_skip_reason" is null or "program_media"."convert_skip_reason" in ('too_short', 'outside_hours', 'no_profile', 'no_archive'));

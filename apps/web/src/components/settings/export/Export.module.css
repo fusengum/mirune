@@ -1,0 +1,80 @@
+/*
+ * 「録画のバックアップ」のページの部品（docs/design/export.md §8.1）。
+ * 色と大きさはtokens.cssの変数のみ。カードやセルの左に色の線を付けない（状態は文と注意の背景で見分ける）。
+ */
+
+/* フォルダーの選択（枠と余白は消し、子は縦に並べる） */
+.folders {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* フォルダー名・置き場所のパス（長い名前は折り返す） */
+.path {
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+/* カードの見出しの行：名前と状態の札 */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* 状態の札（背景の色で見分ける） */
+.state {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-badge);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+}
+.state[data-state='missing'],
+.state[data-state='full'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+.state[data-state='paused'] {
+  background: var(--color-nav-hover);
+  color: var(--color-text-sub);
+}
+
+/* 本文の戻るリンク（スマホは上の帯が戻る） */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: var(--size-control-compact);
+  color: var(--color-link);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.backLink:hover {
+  text-decoration: underline;
+}
+
+/* 欄の要約の、バックアップ先ごとの1行 */
+.summaryLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 720px) {
+  .backLink {
+    display: none;
+  }
+}

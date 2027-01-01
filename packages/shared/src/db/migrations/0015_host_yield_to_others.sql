@@ -1,0 +1,1 @@
+ALTER TABLE "tuner_hosts" ADD COLUMN "yield_to_others" boolean DEFAULT false NOT NULL;

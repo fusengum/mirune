@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "program_media_converted_record_unique" ON "program_media" USING btree ("mirakc_recorder","mirakc_record_id") WHERE "program_media"."kind" = 'converted';

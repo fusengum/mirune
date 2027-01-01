@@ -1,0 +1,361 @@
+/*
+ * デザインのトークン。
+ * 色・文字の大きさ・余白・角丸をここだけに置く。部品のCSSはこの変数だけを参照し、色やpxを直接書かない。
+ */
+:root {
+  --ui-scale: 1;
+
+  /* 基本の色 */
+  --color-bg: #eef1f5;
+  --color-surface: #ffffff;
+  /* 面の上に浮かぶ面（メニュー、検索の欄）。ライトでは面と同じ */
+  --color-surface-raised: var(--color-surface);
+  /* ダイアログとシートの後ろを暗くする幕 */
+  --color-scrim: rgb(20 30 50 / 35%);
+  --color-band: #dfe3e9;
+  --color-band-strong: #3d4553;
+  --color-text: #1a1d23;
+  --color-text-sub: #5a6372;
+  --color-text-body: #3d4553;
+  --color-border: #c7ced8;
+  --color-action: #2563eb;
+  /* 地の上に文字として置く操作の色（イマーシブのダークでは明るい青にする。塗りの--color-actionとは分ける） */
+  --color-action-text: var(--color-action);
+  --color-focus: #e0a800;
+  --color-keep: #137a43;
+  /* 「残す」の緑の薄い面（うまくいった案内、「おすすめ」の印、「収まります」） */
+  --color-keep-bg: #ddf5e7;
+  /* 予約の印（「残す」の緑と別の色。操作の青の系統で、明るい面の上で読める濃さ。docs/design/reservation.md §8.1） */
+  --color-reserve: #1d4ed8;
+  /* 塗りの面（白い文字を重ねる）。文字・枠の色（--color-keep・--color-danger・--color-reserve）とは分けてある。イマーシブのダークでは、文字用が明るくなるので塗りだけ濃く保つ */
+  --color-keep-fill: var(--color-keep);
+  --color-danger-fill: var(--color-danger);
+  --color-reserve-fill: var(--color-reserve);
+
+  /* 基本の色の間をつなぐ色 */
+  --color-border-soft: #dce1e8;
+  --color-row-line: #e2e5ea;
+  --color-row-hover: #f5f8ff;
+  --color-row-open: #f7f9fc;
+  --color-nav-hover: #e2e6ec;
+  --color-nav-active: #e3ecff;
+  --color-link: #1d4ed8;
+  --color-link-hover: #1e40af;
+  --color-badge-border: #9aa3b2;
+  --color-on-action: #ffffff;
+  /* 濃い背景（--color-band-strong）の上の文字：控えめな見出し、注意の値。イマーシブのダークでもその背景の上で読める明るさにする */
+  --color-on-band-sub: #c7ced8;
+  --color-on-band-warn: #ffd166;
+  /* 番組表のセルの中の補助の文字（説明・ジャンル・印）。ライトでは濃い文字の色、イマーシブでは地の色に合わせる */
+  --color-cell-sub: var(--color-band-strong);
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-video: #05070a;
+
+  /* 映像の上に重ねる操作部（ここだけ暗い面。ライトテーマの例外） */
+  --color-video-overlay: rgb(5 7 10 / 55%);
+  /* サムネイルに重ねる小さな印の地（白い字が明るい画像の上でも読める濃さ） */
+  --color-video-mark: rgb(5 7 10 / 72%);
+  /* 再生画面のメニュー。半透明だと後ろのシークバーの線とつまみが透けて文字に重なるので、不透明にする */
+  --color-video-menu: rgb(5 7 10);
+  --color-video-scrim: linear-gradient(to top, rgb(5 7 10 / 80%), rgb(5 7 10 / 0%));
+  --color-on-video: #ffffff;
+  --color-on-video-sub: rgb(255 255 255 / 72%);
+  --color-on-video-hover: rgb(255 255 255 / 16%);
+  --color-bar-track: rgb(255 255 255 / 18%);
+  --color-bar-ready: rgb(255 255 255 / 38%);
+  --color-bar-loaded: rgb(255 255 255 / 70%);
+  --color-bar-played: var(--color-action);
+  /*
+   * CMの区間（docs/design/cm-detection.md §4.11・§4.15）。#9A5B00の系統で、
+   * 映像の上の暗い面と、設定の明るい面の両方で見分けられる明るさ
+   */
+  --color-bar-cm: #d9861a;
+  /* CMの区間のうち、再生した範囲に重なる部分（シークバー。再生した範囲の青と同じく、まだの部分より強く見せる） */
+  --color-bar-cm-played: #f5ac3f;
+  /* 「CMスキップ」の印の文字（--color-bar-cmの系統で、明るい面の上で読める濃さ） */
+  --color-cm-text: #8a4d00;
+
+  /* 放送画質の印（保存・標準などの印とは別の色） */
+  --color-broadcast-text: #7a4a00;
+  --color-broadcast-bg: #ffe2a8;
+
+  /* 字幕の印と、字幕の当たりの強調（検索の「字幕 3場面」） */
+  --color-caption-text: #7a4a00;
+  --color-caption-bg: #fff1d6;
+  --color-caption-mark: #ffe7a8;
+
+  /* ホームの大きなメニューの印（丸の地と線） */
+  --home-icon-guide-bg: #e3ecff;
+  --home-icon-guide: #1d4ed8;
+  --home-icon-list-bg: #ede7fb;
+  --home-icon-list: #5b3fb8;
+  --home-icon-search-bg: #e6f4ec;
+  --home-icon-search: #137a43;
+  --home-icon-settings-bg: #eef0f3;
+  --home-icon-settings: #3d4553;
+
+  /* ジャンルの色（番組表） */
+  --genre-news: #dcebfa;
+  --genre-drama: #fbe1e7;
+  --genre-variety: #fff3c4;
+  --genre-sports: #ddf2e2;
+  --genre-anime: #ece3fa;
+  --genre-info: #fce7d6;
+  --genre-music-movie: #ddf1f2;
+  /* 暗い地の上のジャンルの色（イマーシブの仮の絵・始まりの演出のカード）。鮮やかな色と深い色 */
+  --genre-vivid-news: #3b82f6;
+  --genre-deep-news: #172554;
+  --genre-vivid-drama: #d9468f;
+  --genre-deep-drama: #4a1436;
+  --genre-vivid-variety: #eab308;
+  --genre-deep-variety: #5a3a06;
+  --genre-vivid-sports: #22c55e;
+  --genre-deep-sports: #0f3d24;
+  --genre-vivid-anime: #8b5cf6;
+  --genre-deep-anime: #2e1a66;
+  --genre-vivid-info: #14b8a6;
+  --genre-deep-info: #0d3b3e;
+  --genre-vivid-music-movie: #f97316;
+  --genre-deep-music-movie: #5a240d;
+  --genre-none: var(--color-surface);
+  /* ジャンルの淡い色の上に置く文字（ダークテーマでも、淡い色のまま使うセルの中の文字はこの濃さ） */
+  --color-on-genre: #1a1d23;
+  --color-on-genre-body: #3d4553;
+  --color-on-genre-sub: #5a6372;
+  --pattern-not-recorded: repeating-linear-gradient(135deg, #eef0f3 0 6px, #dadfe6 6px 8px);
+  /* 放送前の番組のセルに重ねる白（ジャンルの色を薄くする。斜線は透かさない） */
+  --guide-upcoming-veil: rgb(255 255 255 / 55%);
+
+  /* 文字（通常モード → テレビモードは24→36、17→26、15→20、13→18） */
+  --font-family:
+    'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic',
+    Meiryo, system-ui, sans-serif;
+  --text-heading: calc(24px * var(--ui-scale));
+  --text-heading-sub: calc(20px * var(--ui-scale));
+  --text-title: calc(17px * var(--ui-scale));
+  --text-body: calc(15px * var(--ui-scale));
+  --text-small: calc(14px * var(--ui-scale));
+  --text-caption: calc(13px * var(--ui-scale));
+  --text-badge: calc(12px * var(--ui-scale));
+  --text-brand: calc(18px * var(--ui-scale));
+
+  /* 余白 */
+  --space-1: calc(4px * var(--ui-scale));
+  --space-2: calc(8px * var(--ui-scale));
+  --space-3: calc(12px * var(--ui-scale));
+  --space-4: calc(16px * var(--ui-scale));
+  --space-5: calc(20px * var(--ui-scale));
+  --space-6: calc(24px * var(--ui-scale));
+
+  /* 角丸 */
+  --radius-badge: 3px;
+  --radius-control: 6px;
+  --radius-list: 8px;
+  --radius-card: 10px;
+  --radius-pill: 20px;
+
+  /* 部品の大きさ（押しやすさの下限は44px、40pxはPCの密な場所だけ） */
+  --size-control: calc(44px * var(--ui-scale));
+  --size-control-compact: calc(40px * var(--ui-scale));
+  --size-thumb-w: calc(160px * var(--ui-scale));
+  --size-thumb-h: calc(90px * var(--ui-scale));
+  --size-thumb-open-w: calc(240px * var(--ui-scale));
+  --size-thumb-open-h: calc(135px * var(--ui-scale));
+  --size-thumb-small-w: calc(96px * var(--ui-scale));
+  --size-thumb-small-h: calc(54px * var(--ui-scale));
+  --size-tabbar: calc(64px * var(--ui-scale));
+  --size-icon: calc(24px * var(--ui-scale));
+  --size-bar: calc(6px * var(--ui-scale));
+  --size-bar-thumb: calc(16px * var(--ui-scale));
+
+  /* 選択中（フォーカス）の枠 */
+  --focus-ring: 0 0 0 3px var(--color-focus);
+
+  /*
+   * 動き（docs/design/motion.md）。押したときの反応はfast、色や面の変化はbase、画面の切り替えや枠の出入りはslow。
+   * 動きを減らす設定（prefers-reduced-motion）では下の @media で0にし、すべての動きが止まる
+   */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --motion-progress: 600ms;
+  /* 画面の移動中の線（NavProgress）が伸びきるまでの時間。移動が終わればその時点で消える */
+  --motion-nav-progress: 8s;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  /* 押し込んだときの縮み（ボタン・タイル・行） */
+  --press-scale: 0.97;
+  /* ずらして出すときの距離（初期設定の手順の入れ替わり、始まりの演出の文字。motion.md §6） */
+  --motion-shift: 12px;
+  /*
+   * 初期設定の始まりの演出（motion.md §6）のみに使う。icon・text：アイコン、文字（名前・キャッチフレーズ）が現れる時間。
+   * at-*：それぞれが現れ始める時刻。drift：後ろのカードがゆっくり上へ流れる時間。leave：全体を薄くして1ページ目へ
+   * つなぐ時間。lib/setup-intro.tsの値とそろえる
+   */
+  --motion-intro-icon: 420ms;
+  --motion-intro-text: 360ms;
+  --motion-intro-at-icon: 150ms;
+  --motion-intro-at-name: 520ms;
+  --motion-intro-at-tagline: 820ms;
+  --motion-intro-drift: 2400ms;
+  --motion-intro-leave: 360ms;
+  /*
+   * なめらかな動き（docs/design/immersive-mode.md §1）。glide：選んでいる地・下線・枠が次の項目へ滑る。
+   * morph：つながる遷移（遷移元の部品が遷移先の部品へ変化する）。rise・stagger：順に現れる（間隔）。
+   * pop：弾む印。rise-shift：順に現れるときの距離
+   */
+  --motion-glide: 340ms;
+  --motion-morph: 480ms;
+  --motion-rise: 400ms;
+  --motion-stagger: 45ms;
+  --motion-pop: 360ms;
+  --motion-rise-shift: 12px;
+
+  /*
+   * 中身の幅の上限（PC）。広い画面で左右の余白が無駄に残らないよう、AppShellが画面の種類で決める（docs/design/layout.md）。
+   * wide：番組表と検索のほかすべて（ホーム、一覧、設定、全録の状態、再生）。read：検索と初期設定
+   */
+  --page-max-wide: 1680px;
+  --page-max-read: 1120px;
+
+  /*
+   * 上のメニューの高さ（PC。余白8px×2＋40pxの項目 ＋ 下の線1px）。
+   * メニューはページの上に貼り付くので、表の見出しや左の目次を貼り付けるときは --sticky-topの分だけ下げる。
+   * スマホはメニューが貼り付かないので0（AppShellとSetupが上書きする）
+   */
+  --size-header: calc(var(--size-control-compact) + var(--space-2) * 2 + 1px);
+  --sticky-top: 0px;
+
+  /* 番組表（N_GuideはPC、M_Guideはスマホ。スマホの値は下の @media で置き換える） */
+  --color-now-line: #d92d20;
+  --guide-hour-px: calc(120px * var(--ui-scale));
+  --guide-time-col: calc(56px * var(--ui-scale));
+  --guide-col-min: calc(150px * var(--ui-scale));
+  --guide-head-h: calc(48px * var(--ui-scale));
+  --guide-tiny-min: calc(12px * var(--ui-scale));
+  --guide-cell-pad-left: calc(28px * var(--ui-scale));
+  --guide-mark-left: calc(5px * var(--ui-scale));
+  --guide-text-title: calc(14px * var(--ui-scale));
+  --guide-text-desc: calc(12px * var(--ui-scale));
+  --guide-text-mark: calc(11px * var(--ui-scale));
+  --guide-text-hour: calc(20px * var(--ui-scale));
+  --guide-text-channel: calc(15px * var(--ui-scale));
+  --guide-chno-size: calc(22px * var(--ui-scale));
+  --guide-text-chno: calc(12px * var(--ui-scale));
+  /* 局ロゴの高さ（元の36pxの2/3と1/2。見出しの高さ48px / 34pxに収める） */
+  --guide-logo-h: calc(24px * var(--ui-scale));
+  /* ロゴのある局の名前（ロゴと番号の分だけ幅が狭いので、1段小さくして折り返す） */
+  --guide-text-channel-with-logo: calc(12px * var(--ui-scale));
+}
+
+@media (max-width: 720px) {
+  :root {
+    --guide-hour-px: calc(80px * var(--ui-scale));
+    --guide-time-col: calc(30px * var(--ui-scale));
+    --guide-col-min: calc(120px * var(--ui-scale));
+    --guide-head-h: calc(34px * var(--ui-scale));
+    --guide-tiny-min: calc(18px * var(--ui-scale));
+    --guide-cell-pad-left: calc(20px * var(--ui-scale));
+    --guide-mark-left: calc(3px * var(--ui-scale));
+    --guide-text-title: calc(12px * var(--ui-scale));
+    --guide-text-mark: calc(10px * var(--ui-scale));
+    --guide-text-hour: calc(13px * var(--ui-scale));
+    --guide-text-channel: calc(13px * var(--ui-scale));
+    --guide-chno-size: calc(18px * var(--ui-scale));
+    --guide-text-chno: calc(10px * var(--ui-scale));
+    --guide-logo-h: calc(18px * var(--ui-scale));
+    --guide-text-channel-with-logo: calc(11px * var(--ui-scale));
+  }
+}
+
+/* 動きを減らす設定：時間を0にして、すべての動き（押したときの反応、面の変化、画面の切り替え）を止める */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-progress: 0ms;
+    --motion-nav-progress: 0ms;
+    --press-scale: 1;
+    --motion-shift: 0px;
+    --motion-intro-icon: 0ms;
+    --motion-intro-text: 0ms;
+    --motion-intro-at-icon: 0ms;
+    --motion-intro-at-name: 0ms;
+    --motion-intro-at-tagline: 0ms;
+    --motion-intro-drift: 0ms;
+    --motion-intro-leave: 0ms;
+    --motion-glide: 0ms;
+    --motion-morph: 0ms;
+    --motion-rise: 0ms;
+    --motion-stagger: 0ms;
+    --motion-pop: 0ms;
+    --motion-rise-shift: 0px;
+  }
+}
+
+/*
+ * イマーシブのダークテーマ（docs/design/immersive-mode.md §13.1）。
+ * 色のトークンだけを暗い値に置き換える。部品のCSSは変えないので、イマーシブ専用の部品がない画面
+ * （予約・設定・再生など）も暗くなる。地は#0b0d12、面は#151922、文字は#f2f4f8（地との比は17:1）。
+ * 差し色は青（塗りは#2563eb、地の上の文字は#8ab4ff）。番組表の金とジャンルの色は保つ。
+ * 文字と地の比はWCAG AA（4.5:1）以上。塗りの上の白い文字が3:1以上のものは大きい文字に限る
+ */
+:root[data-mode='immersive'] {
+  color-scheme: dark;
+
+  --color-bg: #0b0d12;
+  --color-surface: #151922;
+  --color-surface-raised: #1f2530;
+  --color-scrim: rgb(0 0 0 / 65%);
+  /* 上のメニューの高さ（貼り付く表の見出しの位置もこれで決まる） */
+  --size-header: 64px;
+  --color-band: #2a313d;
+  --color-band-strong: #3a4352;
+  --color-text: #f2f4f8;
+  --color-text-sub: #a7b0bf;
+  --color-text-body: #d5dbe6;
+  --color-border: #3a4352;
+  --color-action-text: #8ab4ff;
+  --color-keep: #3dba7a;
+  --color-keep-bg: #12301f;
+  --color-reserve: #7aa2ff;
+  --color-keep-fill: #137a43;
+  --color-danger-fill: #b42318;
+  --color-reserve-fill: #1d4ed8;
+
+  --color-border-soft: #2a313d;
+  --color-row-line: #222936;
+  --color-row-hover: #1b2230;
+  --color-row-open: #121620;
+  --color-nav-hover: #1f2530;
+  --color-nav-active: #22314f;
+  --color-link: #8ab4ff;
+  --color-link-hover: #b8d0ff;
+  --color-on-band-sub: #d5dbe6;
+  --color-cell-sub: var(--color-text-sub);
+  --color-badge-border: #6b7585;
+  --color-danger: #ff8a80;
+  --color-danger-bg: #3a1a18;
+
+  --color-broadcast-text: #ffc766;
+  --color-broadcast-bg: #3a2a0c;
+  --color-caption-text: #ffc766;
+  --color-caption-bg: #2e2410;
+  --color-caption-mark: #5c4a12;
+  --color-cm-text: #ffb25c;
+
+  --home-icon-guide-bg: #22314f;
+  --home-icon-guide: #8ab4ff;
+  --home-icon-list-bg: #2b2547;
+  --home-icon-list: #b9a6ff;
+  --home-icon-search-bg: #123a27;
+  --home-icon-search: #5ad08b;
+  --home-icon-settings-bg: #2a313d;
+  --home-icon-settings: #d5dbe6;
+
+  /* ジャンル不明のセルは、淡い色のまま（上の文字が暗い色のため） */
+  --genre-none: #eef1f5;
+  --pattern-not-recorded: repeating-linear-gradient(135deg, #1b2029 0 6px, #262d39 6px 8px);
+}

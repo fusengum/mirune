@@ -1,0 +1,4 @@
+CREATE INDEX "recording_captions_pending_idx" ON "recording_captions" USING btree ("status") WHERE "recording_captions"."status" <> 'done';--> statement-breakpoint
+CREATE INDEX "recording_telops_pending_idx" ON "recording_telops" USING btree ("status") WHERE "recording_telops"."status" <> 'done';--> statement-breakpoint
+CREATE INDEX "recording_transcripts_pending_idx" ON "recording_transcripts" USING btree ("status") WHERE "recording_transcripts"."status" <> 'done';--> statement-breakpoint
+CREATE INDEX "watch_events_recommendation_log_id_idx" ON "watch_events" USING btree ("recommendation_log_id") WHERE "watch_events"."recommendation_log_id" is not null;

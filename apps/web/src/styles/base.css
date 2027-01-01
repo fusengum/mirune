@@ -1,0 +1,96 @@
+/*
+ * 要素の既定（全体）。Tailwindの部品（utilities）がこれより強くなるよう、baseの層に入れる（層の順はtailwind.css）。
+ * CSS Modulesは層の外なので、これより強い
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /*
+ * 画面全体のスクロールバーは出さない（ホイール・指・キーで送る）。バーの幅だけ中身が縮んだり、
+ * 窓を開いて下の画面を止めたとき（bodyのoverflow: hidden）にバーが消えて中身が横にずれたりしないようにする
+ */
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: none;
+  }
+  /* 再生画面の全画面は文書の根に掛ける。映像の面の後ろのページが送られないようにする */
+  html:fullscreen {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-family);
+    font-size: var(--text-body);
+    line-height: 1.5;
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  button,
+  input,
+  select {
+    font-family: inherit;
+  }
+
+  /* キーボードや十字キーで選んでいる場所の枠 */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  /* 読み上げの起点として見出しへ移したフォーカス（始まりの演出のあとなど）は、押せる場所ではないので枠を出さない */
+  h1[tabindex='-1']:focus-visible {
+    box-shadow: none;
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  /* スマホの幅では入力欄の文字を16px以上にする（16px未満だとiOSのSafariが押すたびに拡大する）。各画面のCSSより優先するため!important */
+  @media (max-width: 720px) {
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='file'],
+      [type='color'],
+      [type='button'],
+      [type='submit'],
+      [type='reset'],
+      [type='image']
+    ),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * リンクのホバーの色は層の外に置く。CSS Modulesのクラス1つの色より強い優先順を保つため
+ * （層に入れると、クラスで色を付けたリンクがホバーで色を変えなくなる）。Tailwindで書いたリンクは、
+ * 色に!を付けてこれより強くする（docs/design/layout.md「Tailwind」）
+ */
+a:hover {
+  color: var(--color-link-hover);
+}

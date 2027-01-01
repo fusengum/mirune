@@ -1,0 +1,68 @@
+/*
+ * おすすめ・よく見る番組。段の幅は、画面ではなく、ここの幅で決める
+ * （Recommend.module.cssの@container）。色・大きさはtokens.cssの変数のみ。
+ */
+
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 500;
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  font-size: var(--text-badge);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+
+/* 「すべてを表示」の一覧：行は段と同じ部品で、幅いっぱいに1列 */
+.lead {
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+.all {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.groupTitle {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) 0;
+  }
+  .heading {
+    font-size: var(--text-heading-sub);
+  }
+}

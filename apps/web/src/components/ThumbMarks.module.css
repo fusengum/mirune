@@ -1,0 +1,163 @@
+/* サムネイルに重ねる印。暗い地に白の小さな字とアイコン（画像の上で読めるように） */
+.state,
+.media {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: calc(100% - 8px);
+}
+.state {
+  top: 4px;
+  left: 4px;
+}
+.media {
+  right: 4px;
+  bottom: 4px;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+}
+/* 見ている途中の番組は、下端の見た割合のバーの上に置く */
+.aboveBar {
+  bottom: calc(var(--size-bar) + 4px);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: var(--color-video-mark);
+  color: var(--color-on-video);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* アイコンの印は、文字の印と同じ高さの正方形に近い形 */
+.icon {
+  padding: 2px 3px;
+}
+.icon svg {
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.recording {
+  background: var(--color-danger-fill);
+}
+.reserved {
+  background: var(--color-reserve-fill);
+}
+
+/* 「印の見方」のボタン（一覧の見出しの段に置く、文字のリンクと同じ見た目） */
+.legendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-compact);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+.legendButton svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 凡例。PCは画面の中央、スマホは下からのシート */
+.legend {
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 8px 32px rgb(20 30 50 / 25%);
+}
+.legend::backdrop {
+  background: var(--color-scrim);
+}
+.legendTitle {
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.legendList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
+}
+.legendRow {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-caption);
+}
+.legendRow dd {
+  margin: 0;
+}
+.legendMarks {
+  display: flex;
+  gap: 3px;
+}
+.legendClose {
+  width: 100%;
+  min-height: var(--size-control-compact);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .mark {
+    padding: 1px 4px;
+    font-size: 10px;
+  }
+  .icon {
+    padding: 1px 2px;
+  }
+  .legendButton {
+    justify-content: center;
+    min-width: var(--size-control);
+    min-height: var(--size-control);
+  }
+  .legendButton svg {
+    width: 22px;
+    height: 22px;
+  }
+  .legendText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .legend {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+  }
+}

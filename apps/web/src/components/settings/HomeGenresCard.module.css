@@ -1,0 +1,36 @@
+/* 個人設定の「ホームのジャンル」。行は背景の帯で区切り、左の色の線は使わない */
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 480px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--color-band);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.move {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+}

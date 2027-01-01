@@ -1,0 +1,27 @@
+/* 「スキ」：ハートと文字を並べる。ハートはどの幅でも出し、押してある間は塗る（文字は変えない） */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.heart {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.button[aria-pressed='true'] .heart {
+  fill: currentcolor;
+}
+
+@media (max-width: 720px) {
+  /* 行のハートのみのボタン（KeepButton.module.cssのiconButton）では、ほかの絵と同じ大きさ */
+  .button .heart {
+    width: 22px;
+    height: 22px;
+  }
+}

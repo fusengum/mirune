@@ -1,0 +1,108 @@
+/* 全録の状態の、問題のない局の札と詳細の帯 */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: var(--size-control);
+  padding: 6px var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.tile:active {
+  transform: scale(var(--press-scale));
+}
+.tile:hover {
+  background: var(--color-row-hover);
+}
+.tile[aria-pressed='true'] {
+  border-color: var(--color-action);
+  background: var(--color-nav-active);
+}
+.name {
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.number {
+  margin-left: 6px;
+  font-size: var(--text-badge);
+  font-weight: 400;
+  color: var(--color-text-sub);
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-badge);
+}
+/* 印の丸。色だけに頼らないよう、横の文字（録画中など）を必ず添える */
+.state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.state[data-tone='ok'] {
+  color: var(--color-keep);
+  font-weight: 700;
+}
+.state[data-tone='muted'] {
+  color: var(--color-text-sub);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: start;
+  gap: 2px var(--space-5);
+  margin: 0;
+  padding: 10px var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+.detail dd {
+  margin: 0;
+}
+.detailName {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+.detailItem dt {
+  font-size: var(--text-badge);
+  color: var(--color-text-sub);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .detail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

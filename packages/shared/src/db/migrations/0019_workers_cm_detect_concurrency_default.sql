@@ -1,0 +1,1 @@
+ALTER TABLE "workers" ALTER COLUMN "cm_detect_concurrency" SET DEFAULT 1;

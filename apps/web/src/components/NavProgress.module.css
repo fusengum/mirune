@@ -1,0 +1,23 @@
+/*
+ * 画面の移動中の細い線（docs/design/motion.md §2.1）。画面に重ねて置き、中身の位置を動かさない。
+ * 左から伸び、終わりに近づくほど遅くなる。動きを減らす設定ではトークンが0msになり、伸びきった線を出すだけになる
+ */
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* 確認の枠（60〜61）・札（70〜80）より上。初期設定の始まりの演出（100）より下 */
+  z-index: 90;
+  width: 90%;
+  height: 3px;
+  background: var(--color-link);
+  pointer-events: none;
+  transform-origin: left;
+  animation: var(--motion-nav-progress) var(--ease-out) both navProgressGrow;
+}
+
+@keyframes navProgressGrow {
+  from {
+    transform: scaleX(0);
+  }
+}

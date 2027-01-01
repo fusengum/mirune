@@ -1,0 +1,236 @@
+/* 予約の一覧。録画一覧・「毎回残す」の一覧と同じ作り（PCは行、スマホは1行1カードの並び） */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.total {
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+/* 見た目はAsideLink。スマホは押せる範囲を44pxにする（要素を付けてAsideLinkより強くする） */
+@media (max-width: 720px) {
+  a.link {
+    min-height: var(--size-control);
+  }
+}
+
+.lead {
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHeading {
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* 日付の区切り（録画一覧の「日付」の分類と同じ見た目の帯） */
+.dayHeading {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-band);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  align-self: flex-start;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-row-line);
+}
+.item:last-child {
+  border-bottom: none;
+}
+
+.body {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.name {
+  font-size: var(--text-title);
+  font-weight: 500;
+}
+
+.nameLink {
+  color: inherit;
+  text-decoration: none;
+}
+.nameLink:hover {
+  text-decoration: underline;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.result {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: var(--space-3) var(--space-4);
+  }
+  .heading {
+    font-size: 18px;
+  }
+  .sectionHeading {
+    font-size: 16px;
+  }
+}
+
+/* 「一覧／チューナーごと」の切り替え（番組表の局の範囲の切り替えと同じ形。docs/design/reservation.md §15.2） */
+.views {
+  display: inline-flex;
+  align-self: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: calc(16px * var(--ui-scale));
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.view {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-4);
+  color: var(--color-text-body);
+  font-size: var(--text-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.view + .view {
+  border-left: 1px solid var(--color-border);
+}
+.view:hover {
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+.view[aria-current='page'] {
+  background: var(--color-band-strong);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+
+/* 一覧の上の、チューナーが足りない予約の注意（番組表の注意の箱と同じ橙） */
+.conflictNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.conflictNote::before {
+  content: '⚠';
+  font-weight: 700;
+}
+.conflictLink {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* チューナーごとの表。表の中だけをスクロールさせる（番組表と同じ枠） */
+.tuners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* 日付のタブ（番組表の部品）は横の並びの中で伸びる作りなので、横の並びで包む */
+.tunerDays {
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--color-border-soft);
+}
+.tunerNote {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.tunerFrame {
+  display: flex;
+  flex-direction: column;
+  height: min(70dvh, calc(var(--guide-hour-px) * 8 + var(--guide-head-h)));
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+/* スマホは、チューナー3台までが幅に入るよう、列を番組表（120px）より少し狭くする */
+@media (max-width: 720px) {
+  .tunerFrame {
+    --guide-col-min: calc(100px * var(--ui-scale));
+  }
+}

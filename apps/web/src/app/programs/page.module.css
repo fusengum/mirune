@@ -1,0 +1,219 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+/* 通常の表示では、ほかの部品を包むだけ（イマーシブで、分類・条件の札・一覧の置き場所を決める） */
+.facets,
+.bar,
+.listSlot,
+.pager {
+  display: contents;
+}
+
+.main {
+  flex: 999 1 640px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.total {
+  font-size: var(--text-caption);
+  color: var(--color-text-body);
+}
+
+.sort {
+  flex: none;
+}
+
+.spacer {
+  flex: 1 1 0;
+}
+
+/* 見出しの下の一文（何の一覧か、いつまで見られるか）。見出しの段の下に、幅いっぱいで置く */
+.intro {
+  flex: 1 1 100%;
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-body);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  overflow: hidden;
+}
+
+/* スマホの幅でのみ出す、分類の札の下の一文（下の@media） */
+.introNarrow {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /*
+   * 一覧の上は3段：題と並び順の段（52px）、分類の札、見られる期間の一文。
+   * 上のMiruneの帯は出さない（AppShell。スマホはどの画面も出さない）。DOMの順は分類が先なので、orderで題の段を上にする
+   */
+  .layout {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+  .main {
+    display: contents;
+  }
+  .head {
+    order: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: calc(52px * var(--ui-scale));
+    padding: 0 var(--space-2) 0 var(--space-4);
+    background: var(--color-surface);
+  }
+  .facets {
+    display: block;
+    order: 2;
+  }
+  .introNarrow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    order: 3;
+    padding: var(--space-1) var(--space-4);
+    font-size: var(--text-badge);
+    line-height: 1.5;
+    color: var(--color-text-sub);
+  }
+  .introNarrow p {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .introNarrow a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--size-control);
+    font-size: var(--text-caption);
+  }
+  .bar {
+    display: block;
+    order: 4;
+  }
+  .list,
+  .listSlot {
+    order: 5;
+  }
+  .listSlot {
+    display: block;
+  }
+  .pager {
+    display: block;
+    order: 6;
+  }
+  .heading {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  /* 本数は分類の札の「すべて」に出ているので、題の段には出さない。一文は札の下に出す */
+  .total,
+  .intro,
+  .spacer,
+  /* AsideLinkのdisplayより強くする（読み込みの順に頼らない） */
+  a.seriesLink {
+    display: none;
+  }
+  /* 並び順は選んでいる値のみを見せる。「並び順」の文字は読み上げに残す */
+  .sort {
+    flex: none;
+  }
+  .sort select {
+    border-color: transparent;
+    background-color: transparent;
+  }
+  .sort > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .list {
+    border: none;
+    border-radius: 0;
+  }
+}
+
+/*
+ * イマーシブの録画一覧（docs/design/immersive-mode.md §3.7）。見出しと件数、分類のチップ、行の札が縦に並ぶ。
+ * 順は、見出しの段・分類・条件の札・一覧・ページ送り（スマホは上の通常の並びのまま）。行は地に溶け込む（重ねると明るくなる）ので、一覧の包みも地に溶け込ませる
+ */
+:global([data-mode='immersive']) .list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 1080px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+@media (min-width: 721px) {
+  :global([data-mode='immersive']) .layout {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+  }
+  :global([data-mode='immersive']) .main {
+    display: contents;
+  }
+  :global([data-mode='immersive']) .head {
+    order: 1;
+    margin-bottom: var(--space-3);
+  }
+  :global([data-mode='immersive']) .facets {
+    display: block;
+    order: 2;
+  }
+  :global([data-mode='immersive']) .bar {
+    display: block;
+    order: 3;
+  }
+  :global([data-mode='immersive']) .list,
+  :global([data-mode='immersive']) .listSlot {
+    order: 4;
+  }
+  :global([data-mode='immersive']) .listSlot {
+    display: block;
+  }
+  :global([data-mode='immersive']) .pager {
+    display: block;
+    order: 5;
+  }
+}

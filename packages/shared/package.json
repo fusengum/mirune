@@ -1,0 +1,56 @@
+{
+  "name": "@mirune/shared",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./db": "./src/db/index.ts",
+    "./domain": "./src/domain/index.ts",
+    "./download": "./src/download/index.ts",
+    "./download/export-name": "./src/download/export-name.ts",
+    "./env": "./src/env/index.ts",
+    "./mirakc": "./src/mirakc/index.ts",
+    "./mirakc-plan": "./src/mirakc/revision-plan.ts",
+    "./mirakc-config": "./src/mirakc/config.ts",
+    "./mirakc-remote": "./src/mirakc/remote-host.ts",
+    "./paths": "./src/paths/index.ts",
+    "./playback": "./src/playback/index.ts",
+    "./queue": "./src/queue/index.ts",
+    "./release": "./src/release/index.ts",
+    "./release/latest": "./src/release/latest.ts",
+    "./release/version": "./src/release/version.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
+    "build:migrate": "node scripts/build-migrate.mjs",
+    "mirakc:openapi": "bash scripts/fetch-mirakc-openapi.sh",
+    "mirakc:types": "pnpm dlx openapi-typescript@7.13.0 src/mirakc/openapi.json -o src/mirakc/openapi-types.d.ts && prettier --write src/mirakc/openapi-types.d.ts"
+  },
+  "dependencies": {
+    "@date-fns/tz": "1.5.0",
+    "arib-mmt-tlv-ts": "2.0.2",
+    "bullmq": "6.7.1",
+    "content-disposition": "3.1.0",
+    "date-fns": "4.4.0",
+    "drizzle-orm": "0.45.4",
+    "eventsource-parser": "4.1.3",
+    "ioredis": "6.0.0",
+    "openapi-fetch": "0.17.0",
+    "postgres": "4.1.0",
+    "range-parser": "2.0.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.1",
+    "@testcontainers/redis": "12.2.1",
+    "@types/node": "22.20.5",
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2",
+    "testcontainers": "12.2.1"
+  }
+}

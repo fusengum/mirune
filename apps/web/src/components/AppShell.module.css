@@ -1,0 +1,320 @@
+.shell {
+  /* PCは上のメニューが貼り付くので、表の見出しなどはその分だけ下に貼り付ける */
+  --sticky-top: var(--size-header);
+  /*
+   * 中身の幅の上限（docs/design/layout.md）。ページのCSSは幅を決めない。
+   * 既定は一覧・設定・再生などの画面の幅。検索は.read、番組表は.full
+   */
+  --content-max: var(--page-max-wide);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 上のメニュー（PC）。ページを送っても上に残り、表の見出しはこの下に貼り付く */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  /*
+   * 1段のまま折り返さない。端末の文字の大きさを上げると、項目の幅だけが広がって入りきらなくなり、右端のユーザーの丸が
+   * 2段目へ落ちる。入りきらないときは、メニューの項目（.nav）が縮んで横に送れる
+   */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-header);
+  /*
+   * 左右の余白はどのページも同じ。本文の幅に合わせないので、ページを移っても
+   * ロゴ・項目・ユーザーの丸の位置が動かない
+   */
+  --header-pad: var(--space-6);
+  padding: var(--space-2) var(--header-pad);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-brand);
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+/* 文字より一回り大きく */
+.brandIcon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+.brand:active {
+  transform: scale(var(--press-scale));
+}
+.brand:hover {
+  color: var(--color-text);
+}
+
+.nav {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* ロゴ・ユーザーの丸は縮めない（縮むのは項目だけ） */
+.header > :not(.nav):not(.spacer) {
+  flex: none;
+}
+
+.navLink {
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text-body);
+  font-size: var(--text-body);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.navLink:active {
+  transform: scale(var(--press-scale));
+}
+.navLink:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.navLink[aria-current='page'] {
+  /* 地は選んでいる項目の中のGlideが描き、画面の移動で滑る（motion.md §7） */
+  --glide-bg: var(--color-nav-active);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.spacer {
+  flex: 1 1 var(--space-6);
+}
+
+.content {
+  flex: 1 1 auto;
+  /* 幅が上限を超えたら、中身を上限の幅にして中央に置く */
+  padding: var(--space-5) max(var(--space-6), calc((100% - var(--content-max)) / 2));
+}
+.read {
+  --content-max: var(--page-max-read);
+}
+.full {
+  --content-max: 100%;
+}
+
+.tabBar {
+  display: none;
+}
+
+/* タブレットの幅は、項目の左右とすき間を詰めて、文字を大きくしていても入りやすくする */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .header {
+    gap: var(--space-3);
+  }
+  .navLink {
+    padding: 0 var(--space-2);
+  }
+  .spacer {
+    flex-basis: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .shell {
+    --sticky-top: 0px;
+  }
+  /* 上のメニューは、下のタブを出さない間（項目が1つ）だけ残す。貼り付けない */
+  .header {
+    position: static;
+    min-height: 0;
+    padding: var(--space-2) var(--space-4);
+    gap: var(--space-2);
+  }
+  /*
+   * スマホは下のタブがメニューになり、上のMiruneの帯は出さない。どの画面も、自前の題の段が画面のいちばん上にある。
+   * ユーザーは「その他」のシートの先頭で替える
+   */
+  .hasTabBar .header {
+    display: none;
+  }
+  .hasTabBar .tabBar {
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--size-tabbar);
+    display: flex;
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border-soft);
+    z-index: 10;
+  }
+  .tab {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 56px;
+    font-size: 10px;
+    color: var(--color-text-sub);
+    text-decoration: none;
+    transition:
+      color var(--motion-base) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
+  }
+  .tab:active {
+    transform: scale(var(--press-scale));
+  }
+  .tab svg {
+    width: 24px;
+    height: 24px;
+  }
+  .tab[aria-current='page'] {
+    color: var(--color-action-text);
+    font-weight: 700;
+  }
+  /* 選んだタブのアイコンが軽く弾む（地は足さない。docs/design/immersive-mode.md §2）。画面の移動で選び直したときに実行される */
+  .tab[aria-current='page'] svg {
+    animation: tab-pop var(--motion-pop) var(--ease-out) backwards;
+  }
+  @keyframes tab-pop {
+    from {
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.2);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  .content {
+    padding: 0;
+  }
+  .hasTabBar .content {
+    padding-bottom: var(--size-tabbar);
+  }
+  /*
+   * イマーシブの下のタブ（docs/design/immersive-mode.md §3.9）：選んだタブに淡い青の丸い地が付き、
+   * 画面の移動で次のタブへ滑る（Glide）。アイコンは弾ませず、色だけが変わる
+   */
+  :global([data-mode='immersive']) .tab {
+    min-height: 0;
+    margin: 6px 4px;
+    border-radius: 16px;
+  }
+  :global([data-mode='immersive']) .tab[aria-current='page'] {
+    --glide-bg: var(--color-nav-active);
+  }
+  :global([data-mode='immersive']) .tab[aria-current='page'] svg {
+    animation: none;
+  }
+}
+
+/*
+ * イマーシブの上のメニュー（docs/design/immersive-mode.md §13.2）。高さ64px、左右48px。
+ * ロゴ、項目（ホーム・番組表・録画一覧）、右に検索の虫めがねとユーザーの丸。項目は高さいっぱいで、選んでいる項目は白い太字に
+ * 下線（青い短い線）が付き、画面を移るときに滑る（Glide）。地はページの地と同じ暗い色（透かさない）で、
+ * ホームでは送る前だけ透明（ページの最上部の絵の上に重なる。送ると暗く変わる。HeaderToneが`data-scrolled`を書く）
+ */
+:global([data-mode='immersive']) .header {
+  --header-pad: 48px;
+  gap: 32px;
+  padding-block: 0;
+  border-bottom: 0;
+  /* 下へ送った本文が透けないよう、地は透かさない（ホームの最初の絵の上で透明になるのは下の[data-over-hero]だけ） */
+  background-color: var(--color-bg);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg) 75%, transparent),
+    transparent
+  );
+  transition: background-color var(--motion-glide) var(--ease-standard);
+}
+:global([data-mode='immersive']) .header[data-over-hero]:not([data-scrolled='true']) {
+  background-color: transparent;
+}
+/* ホームは、上のメニューの下に最初の絵が潜る。中身を下げて、メニューと重ならない位置から始める */
+@media (min-width: 721px) {
+  :global([data-mode='immersive']) .overHero .header {
+    margin-bottom: calc(-1 * var(--size-header));
+  }
+  :global([data-mode='immersive']) .overHero .content {
+    padding-top: calc(var(--space-5) + var(--size-header));
+  }
+}
+:global([data-mode='immersive']) .brand {
+  font-size: 20px;
+}
+:global([data-mode='immersive']) .nav {
+  align-self: stretch;
+}
+:global([data-mode='immersive']) .navLink {
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
+  padding: 0 14px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-body);
+}
+:global([data-mode='immersive']) .navLink:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+:global([data-mode='immersive']) .navLink[aria-current='page'] {
+  background: transparent;
+  color: var(--color-text);
+}
+.underline {
+  position: absolute;
+  /* 項目の高さではなく、文字のすぐ下に置く */
+  inset: calc(50% + 1.1em) 50% auto auto;
+  width: 44px;
+  height: 3px;
+  margin-right: -22px;
+  border-radius: 3px;
+  background: var(--color-action);
+}
+.searchButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text);
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.searchButton:hover {
+  background: rgb(255 255 255 / 8%);
+  color: var(--color-text);
+}
+.searchButton:active {
+  transform: scale(var(--press-scale));
+}
+.searchButton[aria-current='page'] {
+  background: var(--color-nav-active);
+  color: var(--color-text);
+}
+.searchButton svg {
+  width: 20px;
+  height: 20px;
+}

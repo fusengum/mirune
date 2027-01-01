@@ -1,0 +1,10 @@
+.empty {
+  padding: calc(var(--space-6) * 1.5) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-list);
+  color: var(--color-text-sub);
+  font-size: var(--text-body);
+  text-align: center;
+  line-height: 1.7;
+}

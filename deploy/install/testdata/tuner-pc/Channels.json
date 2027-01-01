@@ -1,0 +1,39 @@
+{
+  "Terrestrial": [
+    {
+      "physical_channel": "T27",
+      "network_id": 32736,
+      "transport_stream_id": 32736,
+      "services": [
+        { "service_id": 1024, "service_type": 1, "service_name": "テスト総合１" },
+        { "service_id": 1025, "service_type": 1, "service_name": "テスト総合２" }
+      ]
+    },
+    {
+      "physical_channel": "T13",
+      "network_id": 32737,
+      "services": [
+        { "service_id": 1032, "service_type": 1, "service_name": "記号: \"テスト\" #{}" }
+      ]
+    }
+  ],
+  "BS": [
+    {
+      "physical_channel": "BS15/TS0",
+      "network_id": 4,
+      "services": [{ "service_id": 101, "service_type": 1, "service_name": "ＢＳテスト" }]
+    }
+  ],
+  "CS": [
+    {
+      "physical_channel": "ND02",
+      "network_id": 6,
+      "services": [{ "service_id": 55, "service_type": 1, "service_name": "ＣＳテスト２" }]
+    },
+    {
+      "physical_channel": "ND10",
+      "network_id": 7,
+      "services": [{ "service_id": 254, "service_type": 1, "service_name": "ＣＳテスト10" }]
+    }
+  ]
+}

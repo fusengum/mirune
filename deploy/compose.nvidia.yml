@@ -1,0 +1,58 @@
+# NVIDIAのGPUをworkerに渡し、NVEncC入りのイメージ（nvidia）を使う。
+#   docker compose -f compose.yml -f compose.nvidia.yml up -d
+# インストーラーは .envのCOMPOSE_FILEにこのファイルを重ねる（compose.yml:compose.local.yml:compose.nvidia.yml）。
+# ホストにnvidia-container-toolkitが必要。encoderはこのイメージのtsreplaceとNVEncCで変換する。
+# image: の前置きMIRUNE_IMAGE_PREFIXはcompose.ymlと同じ（空なら前置きなし）。
+
+services:
+  worker:
+    build:
+      target: nvidia
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:nvidia
+    environment:
+      # 再生の変換（放送画質、低い解像度）もGPUのNVENCで行う
+      MIRUNE_STREAMER_ENCODER: ${MIRUNE_STREAMER_ENCODER:-nvenc}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # GPUが見えているか。daemon-reload（OSの自動更新などでも起きる）で、動作中のworkerのGPUのデバイスの許可が消えると、
+    # コンテナの中でnvidia-smiが動かなくなりunhealthyになる。立て直しはworker自身が行う（変換と再生が気づくか、定期の確認で
+    # 見つけて、プロセスを終え、restart: unless-stoppedに起こし直させる。docs/design/skeleton.md §2.2.1）。
+    # 許可が消えること自体を防ぐ /dev/nvidia* の明記は、インストーラーが compose.local.yml に書く
+    healthcheck:
+      test: ['CMD', 'nvidia-smi', '-L']
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+
+  # 文字起こし（profile asr）。profileが有効でなければ、この上書きは何もしない。CTranslate2のCUDAで動かす
+  asr:
+    build:
+      target: cuda
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-asr:cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # workerと同じ。GPUを見失ったときのやり直しはasr自身が行う（CUDAの失敗でプロセスを終え、restart: unless-stoppedが起こし直す）
+    healthcheck:
+      test: ['CMD', 'nvidia-smi', '-L']
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 60s
+
+  admin:
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:nvidia
+
+  # 初期化（deploy/reset/reset.sh）もworkerと同じイメージ
+  reset:
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:nvidia

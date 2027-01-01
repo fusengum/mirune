@@ -1,0 +1,9 @@
+==== ISDBScanner version 1.3.3 ====
+Available ISDB-T tuners:
+  [V4L-DVB] Earthsoft PT3 (Terrestrial) #1 (/dev/dvb/adapter1/frontend0) 
+========
+Available ISDB-S tuners:
+  [V4L-DVB] Earthsoft PT3 (Satellite) #1 (/dev/dvb/adapter0/frontend0) 
+========
+Available ISDB-T/ISDB-S multi tuners:
+========

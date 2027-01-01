@@ -1,0 +1,299 @@
+/*
+ * 狭い画面の「その他」（下から出る枠）。設定の確認（ConfirmDialog）と同じ形：つまみ、上の角丸14px、
+ * 下は端末の安全な余白まで。色は通常のライトテーマ（映像の上の暗い面ではない）。
+ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-scrim);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+  box-shadow: 0 -8px 32px rgb(20 30 50 / 25%);
+}
+
+.handle {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.close {
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--color-border-soft);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-row-line);
+}
+
+.rowTitle {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+/* 選択肢の札。選んでいるものは操作の青で塗る */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.choice {
+  min-height: var(--size-control);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+}
+.choiceHint {
+  display: block;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-text-sub);
+}
+.choice[aria-pressed='true'] .choiceHint {
+  color: var(--color-on-action);
+}
+.choice:hover {
+  background: var(--color-row-hover);
+}
+.choice[aria-pressed='true'] {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+
+/* 行の下の操作（「この解像度を既定にする」）と、説明の文（「既定の解像度です。」） */
+.footer {
+  align-self: flex-start;
+  min-height: var(--size-control);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-link);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.footer:hover {
+  text-decoration: underline;
+}
+
+.note {
+  margin: 0;
+  min-height: var(--size-control);
+  display: flex;
+  align-items: center;
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+}
+
+/* 「CMを自動でとばす」（チェック付きのボタン。押しても枠は閉じない） */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    transform var(--motion-fast);
+}
+.check svg {
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+}
+.check:hover {
+  background: var(--color-row-hover);
+}
+.check:active {
+  transform: scale(var(--press-scale));
+}
+
+/*
+ * イマーシブの再生画面（docs/design/immersive-mode.md §19）。
+ * PCは下の列の「DR・1080p」のボタンの上に開く枠（右の面が開いているときはその左）、スマホの縦は下から（上の既定）、
+ * 横（低い画面のタッチ端末）は右から出る面。選んでいる札は白、押せる行は枠なしで並べる。色は暗いトークン
+ */
+.immBackdrop {
+  background: transparent;
+}
+.immSheet {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.immSheet .row {
+  padding-top: 0;
+  border-top: none;
+}
+.immSheet .rowTitle {
+  font-weight: 500;
+}
+.immSheet .choice {
+  border-color: var(--color-border);
+  background: none;
+  color: var(--color-text);
+}
+.immSheet .choice:hover {
+  background: var(--color-row-hover);
+}
+.immSheet .choice[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.immSheet .choice[aria-pressed='true'] .choiceHint {
+  color: var(--color-bg);
+}
+.immSheet .footer {
+  min-height: 0;
+  color: var(--color-link);
+  text-decoration: underline;
+}
+.immSheet .note {
+  min-height: 0;
+}
+.immSheet .check {
+  width: 100%;
+  align-self: stretch;
+  border: none;
+  border-top: 1px solid var(--color-border-soft);
+  border-radius: 0;
+  background: none;
+  padding-top: var(--space-2);
+}
+.immSheet .check:hover {
+  background: var(--color-row-hover);
+}
+
+/* PC：下の列のボタンの上に開く枠 */
+@media (min-width: 901px), (orientation: landscape) and (min-height: 521px) {
+  .immSheet {
+    left: auto;
+    right: 28px;
+    bottom: 118px;
+    width: 360px;
+    max-height: calc(100dvh - 160px);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 70%);
+    animation: imm-sheet-rise var(--motion-slow) var(--ease-standard) both;
+  }
+  .immSheet .handle,
+  .immSheet .head {
+    display: none;
+  }
+  .immSheet.immPanelOpen {
+    right: calc(400px + 28px);
+  }
+}
+@keyframes imm-sheet-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* スマホの横：右から出る面 */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .immBackdrop {
+    background: var(--color-scrim);
+  }
+  .immSheet {
+    left: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 360px;
+    max-height: none;
+    padding: var(--space-4) var(--space-4) var(--space-4);
+    border-radius: 0;
+    box-shadow: -10px 0 40px rgb(0 0 0 / 60%);
+    animation: imm-sheet-side var(--motion-slow) var(--ease-standard) both;
+  }
+  .immSheet .handle {
+    display: none;
+  }
+  .immSheet .head {
+    display: flex;
+  }
+}
+@keyframes imm-sheet-side {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* スマホの縦：上の既定（下から出る枠）に、幕を敷く */
+@media (max-width: 900px) and (orientation: portrait) {
+  .immBackdrop {
+    background: var(--color-scrim);
+  }
+}

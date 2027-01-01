@@ -1,0 +1,156 @@
+/*
+ * この設定の結果の帯。「全録の状態」の要約の帯と同じ位置づけで、ほかのカードと同じ形（左だけの色の線は付けない）。
+ * 色・大きさはtokens.cssの変数のみ。
+ */
+
+/*
+ * 貼り付く帯の台。上のメニューのすぐ下に貼り付き、ページの地の色で塗る。帯との間のすき間（--space-2）と帯の角の丸みの外側を
+ * この台が覆うので、下へ送った本文が見えない。すき間の分だけ上に広げ、並びの位置は変えない
+ */
+.stick {
+  position: sticky;
+  top: var(--sticky-top);
+  z-index: 5;
+  margin-top: calc(-1 * var(--space-2));
+  padding-top: var(--space-2);
+  background: var(--color-bg);
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  box-shadow: 0 4px 12px rgb(26 29 35 / 10%);
+  /* 案内が増えても、画面の半分までにとどめる（超えた分は帯の中でスクロールする） */
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.label {
+  font-size: var(--text-badge);
+  font-weight: 700;
+  color: var(--color-text-sub);
+  letter-spacing: 0.04em;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.sub,
+.before {
+  margin: 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.notices:empty {
+  display: none;
+}
+
+/* 録画先と保存先の目盛り */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+}
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-caption);
+}
+.meterHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-sub);
+}
+.meterHead b {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meterBar {
+  height: calc(6px * var(--ui-scale));
+  border-radius: 3px;
+  background: var(--color-band);
+  overflow: hidden;
+}
+.meterBar i {
+  display: block;
+  height: 100%;
+  background: var(--color-action);
+}
+.meter[data-over] .meterBar i {
+  background: var(--color-danger);
+}
+.meter[data-over] .meterHead b {
+  color: var(--color-danger);
+}
+
+/* 貼り付かない帯（概要の「現在の設定」）。スマホでも全部を出す */
+.static {
+  max-height: none;
+  overflow: visible;
+  box-shadow: none;
+}
+
+/* スマホの貼り付く帯から外した案内（保存のボタンの上） */
+.phoneNotices {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  /* スマホの帯は画面の幅いっぱいで角がないので、すき間を空けずに貼り付ける */
+  .stick {
+    margin: 0 calc(-1 * var(--space-4));
+    padding-top: 0;
+  }
+  .band {
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  /* 貼り付くのは文と目盛りのみ */
+  .band:not(.static) > :not(.text):not(.meters) {
+    display: none;
+  }
+  .static {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-card);
+  }
+  .text {
+    font-size: var(--text-body);
+  }
+  .meters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .phoneNotices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}

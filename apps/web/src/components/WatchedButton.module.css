@@ -1,0 +1,9 @@
+.labels {
+  display: inline-grid;
+}
+.labels > span {
+  grid-area: 1 / 1;
+}
+.hidden {
+  visibility: hidden;
+}

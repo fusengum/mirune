@@ -1,0 +1,267 @@
+.nav {
+  flex: 1 1 220px;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 分類の方法：PCはラベルを上に、幅いっぱいのセレクト */
+.axis {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+}
+.axis select {
+  width: 100%;
+  min-height: var(--size-control-compact);
+  font-size: var(--text-small);
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-body);
+  color: var(--color-text-body);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.item:active {
+  transform: scale(var(--press-scale));
+}
+.item:hover {
+  background: var(--color-nav-hover);
+  color: var(--color-text);
+}
+.item[aria-current='true'] {
+  --glide-bg: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.nested {
+  margin-left: var(--space-4);
+  font-size: var(--text-small);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.empty,
+.hint {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  color: var(--color-text-sub);
+}
+
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--color-border-soft);
+}
+.rangeField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.rangeField input {
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+.rangeButton {
+  min-height: var(--size-control-compact);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.rangeButton:active {
+  transform: scale(var(--press-scale));
+}
+.rangeButton:hover {
+  background: var(--color-bg);
+}
+
+@media (max-width: 720px) {
+  .nav {
+    flex: none;
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: var(--space-2) var(--space-4) 10px;
+    overflow-x: auto;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-soft);
+    -webkit-overflow-scrolling: touch;
+  }
+  .axis {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 var(--space-2) 0 0;
+    order: -2;
+  }
+  .axis select {
+    width: auto;
+    min-height: 36px;
+  }
+  .item {
+    flex: none;
+    min-height: 36px;
+    gap: 6px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 18px;
+    background: var(--color-surface);
+    font-size: var(--text-caption);
+  }
+  .item:hover {
+    background: var(--color-bg);
+  }
+  /* 札の見た目は36pxのまま、押せる範囲を上下に広げて44pxにする */
+  .item {
+    position: relative;
+  }
+  .item::after {
+    content: '';
+    position: absolute;
+    inset: -4px -3px;
+  }
+  .item[aria-current='true'] {
+    --glide-bg: var(--color-band-strong);
+    /* 地が滑り終わるまで、文字の色も同じ時間で変える */
+    transition-duration: var(--motion-glide), var(--motion-glide), var(--motion-fast);
+    border-color: var(--color-band-strong);
+    color: var(--color-on-action);
+  }
+  .item[aria-current='true'] .count {
+    color: var(--color-on-action);
+  }
+  .nested {
+    margin-left: 0;
+    font-size: var(--text-caption);
+  }
+  .empty,
+  .hint {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* 日付の範囲は、31日分のチップを送らなくても届くよう、分類の方法のすぐ右に置く */
+  .range {
+    flex: none;
+    flex-direction: row;
+    align-items: flex-end;
+    margin: 0 var(--space-2) 0 0;
+    padding: 0;
+    border-top: none;
+    order: -1;
+  }
+  .rangeField input {
+    min-height: 36px;
+  }
+  .rangeButton {
+    flex: none;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+  }
+}
+
+/*
+ * イマーシブの分類（docs/design/immersive-mode.md §3.7）。分類の方法のセレクトと、横に並べたチップ
+ * （通常のスマホと同じ作り）。選んでいるチップの地は青で、画面の移動のときに次のチップへ滑る（facet-glide）。
+ * PCは一覧の上に1行で置き、横に送れる
+ */
+@media (min-width: 721px) {
+  :global([data-mode='immersive']) .nav {
+    flex: none;
+    max-width: none;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: var(--space-1) 0 var(--space-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  :global([data-mode='immersive']) .axis {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 var(--space-2) 0 0;
+  }
+  :global([data-mode='immersive']) .axis select {
+    width: auto;
+  }
+  :global([data-mode='immersive']) .item {
+    flex: none;
+    min-height: 40px;
+    gap: 6px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: var(--text-small);
+  }
+  :global([data-mode='immersive']) .nested {
+    margin-left: 0;
+  }
+  :global([data-mode='immersive']) .empty,
+  :global([data-mode='immersive']) .hint {
+    flex: none;
+    white-space: nowrap;
+  }
+  :global([data-mode='immersive']) .range {
+    flex: none;
+    flex-direction: row;
+    align-items: flex-end;
+    margin: 0 var(--space-2) 0 0;
+    padding: 0;
+    border-top: none;
+    order: -1;
+  }
+}
+:global([data-mode='immersive']) .item[aria-current='true'] {
+  --glide-bg: var(--color-action);
+  border-color: var(--color-action);
+  /* 地が滑り終わるまで、文字の色も同じ時間で変える */
+  transition-duration: var(--motion-glide), var(--motion-glide), var(--motion-fast);
+  color: var(--color-on-action);
+}
+:global([data-mode='immersive']) .item[aria-current='true'] .count {
+  color: var(--color-on-action);
+}

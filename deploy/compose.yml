@@ -1,0 +1,640 @@
+# 録画サーバー用。web・worker・DB・キューが動く。
+# インストールは ./install/install.sh（docs/runbook/install.md）。インストーラーが .env（COMPOSE_FILEを含む）と
+# compose.local.ymlを作るので、あとはdocker composeがそのまま読む。手で始めるなら
+# cp .env.example .env（POSTGRES_PASSWORDとMIRUNE_BACKUP_ROOTを入れる）→ docker compose up -d --build
+# mirakc A（全録）はmirakc-a。チューナーとカードリーダーは、インストーラーがマシンごとに生成する
+# compose.local.ymlで渡す（手で書いた環境別のcomposeは置かない）。
+# mirakc B（予約・視聴）はmirakc-b。profile managed-bのときだけ起こす（deployment.manage_mirakc_bがtrueの構成）：
+#   .envにCOMPOSE_PROFILES=managed-bとMIRAKC_B_URL=http://mirakc-b:40773 を入れる。
+# 置き場所（全録の録画、変換済み、バックアップ）のバインドは、どのサービスでも create_host_path: false にそろえる。
+# 録画用のディスクが外れていて置き場所がないとき、Dockerがルートのディスクに空のディレクトリを作り、そこへ全録を
+# 書き続けないように（1つでも作る書き方が残ると、そのために作られたディレクトリで、ほかのサービスも起動してしまう）。
+# 置き場所がなければ、そのサービスは起動しない。ディスクが戻ったら、ホストの見張り（deploy/storage/watch.sh）が起こす。
+# 例外は録画の書き出し用の置き場所（/srv/mirune/export）で、元の場所を作る（create_host_path: true）。既定はルートの
+# ディスクの上の普通のディレクトリで、NASはその下のフォルダーにマウントする。書く前に書き出し先ごとの目印を確かめるので、
+# 外れたNASの代わりに書くことはない。作らない書き方にすると、置き場所のない既存の環境でworkerが起動しない（docs/design/export.md §2.1）。
+# 置き場所の直下の目印（.mirune-storage）は、MIRUNE_STORAGE_MARKERSの種類だけ確かめる（docs/design/installer.md §17）。
+# バインドのマウントの伝わり方（propagation）：既定のrprivateは、コンテナを作ったあとにホストで置き場所の下へ足した
+# ディスク（RING_ROOT/disk2など）を中へ伝えない。インストーラーは、ホストのマウントがshared／slaveのとき
+# MIRUNE_BIND_PROPAGATION=rslave を.envに書く（そうでないホストでrslaveにするとコンテナが作れない）。
+# 反映は、コンテナを作り直す次の更新から（docs/design/installer.md §17.6）。
+# image: の前置きMIRUNE_IMAGE_PREFIXは、イメージをレジストリから取る配り方のための受け口。空なら前置きなしで、
+# その場でbuildする（docs/design/installer.md §1.2）。
+# 更新は ./update/update.sh で行う（docs/runbook/install.md）。mirakc-a（全録）はprofile recordingに
+# 入れてあり、docker compose up -d / build / downだけでは触らない（作り直されると録画が途切れるため）。
+# mirakc-aを名前で指す操作（up -d mirakc-a、logs mirakc-a、stop mirakc-aなど）はprofileが自動で有効になる。
+# 再生（変換版）：workerのstreamerが断片をhls/ に書き、webが配る。hls/ はworkerを動かすユーザー
+# （MIRUNE_UID）が書けるディレクトリにしておく（docs/runbook/install.md）。
+
+name: mirune
+
+# コンテナのログ（json-file）は回転する。回転がないと、動かし続けるうちにディスクを埋める
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-common: &common
+  restart: unless-stopped
+  environment: &common-env
+    TZ: Asia/Tokyo
+  logging: *logging
+
+services:
+  postgres:
+    <<: *common
+    image: postgres:16
+    # DBが落ちるとMiruneは全録の状態を読めなくなるので、全録の次に落とされにくくする（docs/design/recording-stability.md §5）
+    oom_score_adj: -200
+    # 落ちたときにどの接続（web・worker・管理コマンドなど）だったかが分かるよう、行の頭に接続の名前（%a）を付け、
+    # 切断を残す（切断の行に接続の名前と長さが出る）。接続の行は、下の動作確認の分だけで1日に数万行になるため残さない。
+    # 設定ファイルは置かない。番組表の取り込みと全録の状態の更新でWALが増えやすいので、次を既定から変える
+    # （docs/design/db-write-load.md）：
+    # - shared_buffers・max_wal_size：既定（128MB・1GB）だとチェックポイントが頻繁に走る。メモリの少ないマシンでは
+    #   .envのMIRUNE_PG_SHARED_BUFFERS・MIRUNE_PG_MAX_WAL_SIZEで下げる
+    # - checkpoint_timeout：チェックポイントのあとの最初の書き込みは、ページ全体をWALに書く。間隔を延ばして減らす
+    # - wal_compression：そのページ全体の書き込みを圧縮する
+    # - pg_stat_statements：どのSQLがどれだけWAL・ブロックを書いているか見る（拡張はマイグレーションで作る）
+    # - log_temp_files・log_autovacuum_min_duration：一時ファイルを使った重いSQLと、遅いautovacuumを残す
+    command:
+      - postgres
+      - -c
+      - 'log_line_prefix=%m [%p] %a %u@%d '
+      - -c
+      - log_disconnections=on
+      - -c
+      - 'shared_buffers=${MIRUNE_PG_SHARED_BUFFERS:-512MB}'
+      - -c
+      - 'max_wal_size=${MIRUNE_PG_MAX_WAL_SIZE:-4GB}'
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - wal_compression=lz4
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=top
+      - -c
+      - log_temp_files=100MB
+      - -c
+      - log_autovacuum_min_duration=1s
+    environment:
+      <<: *common-env
+      POSTGRES_USER: mirune
+      POSTGRES_DB: mirune
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?deploy/.envにPOSTGRES_PASSWORDを入れる}
+    volumes:
+      - ${MIRUNE_DB_DIR:-${MIRUNE_DATA_DIR:-/var/lib/mirune}}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U mirune -d mirune']
+      # 動作確認も1回ごとに接続の記録が残るため、起動の直後のみ2秒おき、そのあとは30秒おきにする
+      interval: 30s
+      # 3秒だと、HDDのI/Oが詰まった間の一時的な遅れで失敗することがあるため、待ちを延ばす
+      # （docs/design/recording-stability.md §3）。起動の回復（WALの再生）にも余裕を見て、start_periodも延ばす
+      timeout: 15s
+      retries: 6
+      start_period: 120s
+      start_interval: 2s
+
+  redis:
+    <<: *common
+    image: redis:7
+    # appendonlyでジョブを再起動で失わない
+    command: ['redis-server', '--appendonly', 'yes']
+    volumes:
+      - ${MIRUNE_DB_DIR:-${MIRUNE_DATA_DIR:-/var/lib/mirune}}/redis:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # マイグレーションと初期値の投入を1回だけ行う
+  db-migrate:
+    logging: *logging
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-web:${MIRUNE_VERSION:-dev}
+    pull_policy: never
+    restart: 'no'
+    command: ['node', 'migrate/migrate.mjs']
+    environment:
+      <<: *common-env
+      DATABASE_URL: &database-url postgres://mirune:${POSTGRES_PASSWORD}@postgres:5432/mirune
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # 全録。設定は管理CLI（admin）かcoordinatorがnext/ に置き、reloadファイルで反映する。
+  # 録画サーバー自身のチューナーを使う構成では、compose.local.ymlでデバイスを足す。
+  # profile recording：引数なしのdocker compose up -dやbuild、downでは対象にならず、巻き込まれて
+  # 作り直されたり止められたりしない。web・workerはdepends_onでmirakc-aを待たない（URLで読むだけ）。
+  # .envのCOMPOSE_PROFILESにrecordingを入れないこと（この守りがなくなる）。
+  mirakc-a:
+    <<: *common
+    profiles: [recording]
+    build:
+      context: ..
+      dockerfile: deploy/mirakc/Dockerfile
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_MIRAKC_BUILD_HASH:-}
+    platform: linux/amd64
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-mirakc:${MIRUNE_VERSION:-dev}
+    # 全録を落とされにくくする（docs/design/recording-stability.md §5）。メモリが足りなくなったとき、変換やCM解析
+    # より先にこのコンテナが殺されないよう、oom_score_adjを負にする（-500。-1000は殺されない設定で、暴走しても
+    # 止まらないので使わない）。CPUが取り合いになったときの取り分も、既定の1024の倍にする
+    oom_score_adj: -500
+    cpu_shares: 2048
+    environment:
+      <<: *common-env
+      # 置き場所の目印（docs/design/installer.md §17.2）。空なら確かめない
+      MIRUNE_STORAGE_MARKERS: ${MIRUNE_STORAGE_MARKERS:-}
+      MIRUNE_INSTALL_ID: ${MIRUNE_INSTALL_ID:-}
+    # ホストには出さない。worker・webはコンテナのネットワークでつなぎ、更新とインストーラーの確認はコンテナの中から問い合わせる。
+    # 40772は1プロセスの形、40780〜はチューナー別のmirakcの形（docs/design/timeshift-hot-change.md §4.3）。
+    # 出すと、同じマシンのMirakurun（既定40772）と取り合い、範囲ではポートの数だけ中継のプロセスが立つ
+    volumes:
+      # config.yml、ring-plan、EPGのキャッシュ。記録を立て直した結果のファイルもここに置く
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-a:/var/lib/mirakc
+      # リングファイル。保存先（storages）はこのルートの下に登録する
+      - type: bind
+        source: ${MIRUNE_RING_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/ring}
+        target: /srv/mirune/ring
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # pcscdのソケット。予約録画（Bの復号）でこのコンテナのpcscdをBと共有するための口（docs/design/skeleton.md §2.1.1、
+      # docs/design/reservation.md §13.1）
+      - pcscd-run:/run/pcscd
+    # チューナー別のmirakcの形ならチューナー別のmirakcごとのポートを、1プロセスの形なら40772を確かめる（deploy/mirakc/healthcheck.sh）
+    healthcheck:
+      test: ['CMD', 'mirune-healthcheck', '40772']
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+  # 予約・視聴（B）。全録のリングは持たず、予約・視聴用（role = reserve）のチューナーだけを使う。
+  # 仕事は、全録していない局を順に受信して番組情報を集めること（coordinatorが取り込む）と、通常の予約録画
+  # （docs/design/reservation.md。予約で録るDRは変換済みの保存先の下の reserve/ に書く）。
+  # 復号は、mirakc-aのコンテナのpcscdのソケット（pcscd-run）を借りて行う（docs/design/skeleton.md §2.1.1）。ここではpcscdを
+  # 起こさない（PCSCD=0）。設定はmirune admin mirakc generate --target bで作る。チューナーのデバイスはcompose.local.ymlで渡す。
+  mirakc-b:
+    <<: *common
+    profiles: [managed-b]
+    build:
+      context: ..
+      dockerfile: deploy/mirakc/Dockerfile
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_MIRAKC_BUILD_HASH:-}
+    platform: linux/amd64
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-mirakc:${MIRUNE_VERSION:-dev}
+    # 予約録画も落とされにくくする（mirakc-aと同じ理由。docs/design/recording-stability.md §5）
+    oom_score_adj: -300
+    cpu_shares: 1536
+    environment:
+      <<: *common-env
+      PCSCD: '0'
+      MIRUNE_STORAGE_MARKERS: ${MIRUNE_STORAGE_MARKERS:-}
+      MIRUNE_INSTALL_ID: ${MIRUNE_INSTALL_ID:-}
+    # 127.0.0.1だけで待ち受ける。コンテナ内は0.0.0.0（設定の生成が決める）。EDCBをつなぐ場合の待ち受けはdocs/design/skeleton.md §2.1
+    ports:
+      - '127.0.0.1:40773:40773'
+    volumes:
+      # config.yml、EPGのキャッシュ（番組情報はここに溜まる）。Aとは別のディレクトリ
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-b:/var/lib/mirakc
+      # 予約で録るDRの置き場（recording.basedir）。変換済みの保存先の親を、workerと同じパスで読み書きできるように
+      - type: bind
+        source: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+        target: /srv/mirune/archive
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # mirakc-aのpcscdのソケット（復号に使う）
+      - pcscd-run:/run/pcscd
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:40773/api/version']
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+  # 管理CLI。常駐しない。docker compose run --rm admin admin host list
+  admin:
+    logging: *logging
+    profiles: [tools]
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:${MIRUNE_WORKER_FLAVOR:-cpu}
+    pull_policy: never
+    restart: 'no'
+    user: '${MIRUNE_UID:-1000}:${MIRUNE_GID:-1000}'
+    entrypoint: ['node', 'mirune.mjs']
+    environment:
+      <<: *common-env
+      DATABASE_URL: *database-url
+      MIRUNE_MIRAKC_A_DIR: /var/lib/mirune/mirakc-a
+      MIRUNE_MIRAKC_B_DIR: /var/lib/mirune/mirakc-b
+      # logos collectが、局ロゴを集める依頼をworkerのキューに積む
+      REDIS_URL: redis://redis:6379
+      # backup now / list / restoreが使う、バックアップの置き場（workerと同じ場所）
+      MIRUNE_BACKUP_DIR: /srv/mirune/backup
+      MIRUNE_EXPORT_DIR: /srv/mirune/export
+      # access statusが、インストーラーで手入力を許したかを表示するために読む
+      MIRUNE_ALLOW_CUSTOM_TUNER_COMMAND: ${MIRUNE_ALLOW_CUSTOM_TUNER_COMMAND:-}
+      # バックアップの置き場の目印がなければ（ディスクが外れている）、backup now / restoreは断る
+      MIRUNE_STORAGE_MARKERS: ${MIRUNE_STORAGE_MARKERS:-}
+      MIRUNE_INSTALL_ID: ${MIRUNE_INSTALL_ID:-}
+      # transcripts run --dry-run（音声の文字起こしの確かめ）が使う。PCMはworkerと同じ作業領域に置く
+      MIRUNE_ASR_URL: ${MIRUNE_ASR_URL:-}
+      MIRUNE_WORK_DIR: /var/lib/mirune/work
+    volumes:
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-a:/var/lib/mirune/mirakc-a
+      - ${MIRUNE_WORK_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/work}:/var/lib/mirune/work
+      # 予約・視聴（B）の設定を置く（next/ とreload）
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-b:/var/lib/mirune/mirakc-b
+      # retention-planが置き場の空きを測る（読み取りだけ）。なければcoordinatorが最後に測った値を使う
+      - type: bind
+        source: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+        target: /srv/mirune/archive
+        read_only: true
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # バックアップの置き場（backup nowで書き、restoreで読む）。workerと同じ場所
+      - type: bind
+        source: ${MIRUNE_BACKUP_ROOT:?deploy/.envにMIRUNE_BACKUP_ROOTを入れる（DBとは別のディスク）}
+        target: /srv/mirune/backup
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 録画の書き出し先の置き場所（export targetのコマンドが目印を書く。workerと同じ場所）
+      - type: bind
+        source: ${MIRUNE_EXPORT_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/export}
+        target: /srv/mirune/export
+        bind:
+          create_host_path: true
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # 全録の環境の初期化（deploy/reset/reset.sh が呼ぶ。docs/design/reset.md X6）。常駐しない。
+  # 録画のリングと番組情報のキャッシュはmirakc（root）が作ったファイルなので、消すにはrootで動かす必要がある。
+  # rootにするのはこのサービスの1回の実行だけで、マウントはMiruneの置き場のみ。消すのは名前の形がMiruneのものに
+  # 合うファイルだけ（シンボリックリンクと置き場の外は拒否。シェルのrmは使わない）。
+  # web・worker・mirakc-aが動いている間は、各段が自分で拒む。depends_onを持たない（止まった環境で動かす）。
+  reset:
+    logging: *logging
+    profiles: [tools]
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:${MIRUNE_WORKER_FLAVOR:-cpu}
+    pull_policy: never
+    restart: 'no'
+    user: '0:0'
+    entrypoint: ['node', 'mirune.mjs']
+    environment:
+      <<: *common-env
+      DATABASE_URL: *database-url
+      REDIS_URL: redis://redis:6379
+      MIRUNE_MIRAKC_A_DIR: /var/lib/mirune/mirakc-a
+      MIRUNE_MIRAKC_B_DIR: /var/lib/mirune/mirakc-b
+      MIRUNE_BACKUP_DIR: /srv/mirune/backup
+      MIRUNE_EXPORT_DIR: /srv/mirune/export
+      # workerと同じ置き場（コンテナの中のパス）
+      MIRUNE_RING_ROOT: /srv/mirune/ring
+      MIRUNE_ARCHIVE_ROOT: /srv/mirune/archive
+      MIRUNE_WORK_DIR: /var/lib/mirune/work
+      MIRUNE_HLS_DIR: /var/lib/mirune/hls
+      MIRUNE_LOG_DIR: /var/lib/mirune/logs
+      # 動いていないことを確かめる先（応えたら、消す段は中止する）
+      MIRAKC_A_URL: http://mirakc-a:40772
+      MIRUNE_WEB_URL: http://web:3000
+    volumes:
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-a:/var/lib/mirune/mirakc-a
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-b:/var/lib/mirune/mirakc-b
+      - type: bind
+        source: ${MIRUNE_RING_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/ring}
+        target: /srv/mirune/ring
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      - type: bind
+        source: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+        target: /srv/mirune/archive
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      - ${MIRUNE_WORK_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/work}:/var/lib/mirune/work
+      - ${MIRUNE_HLS_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/hls}:/var/lib/mirune/hls
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/logs:/var/lib/mirune/logs
+      - type: bind
+        source: ${MIRUNE_BACKUP_ROOT:?deploy/.envにMIRUNE_BACKUP_ROOTを入れる（DBとは別のディスク）}
+        target: /srv/mirune/backup
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 録画の書き出し先の置き場所（workerと同じ場所）
+      - type: bind
+        source: ${MIRUNE_EXPORT_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/export}
+        target: /srv/mirune/export
+        bind:
+          create_host_path: true
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+
+  web:
+    <<: *common
+    build:
+      context: ..
+      dockerfile: deploy/web/Dockerfile
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_WEB_BUILD_HASH:-}
+        # 画面に出すバージョン。更新のコマンドとインストーラーが渡す（docs/design/release-update.md §3.2）
+        MIRUNE_VERSION: ${MIRUNE_APP_VERSION:-dev}
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-web:${MIRUNE_VERSION:-dev}
+    # 増え続けても全録とDBを巻き込まない（docs/design/recording-stability.md §10）。0は上限なし
+    mem_limit: ${MIRUNE_WEB_MEMORY:-0}
+    environment:
+      <<: *common-env
+      DATABASE_URL: *database-url
+      REDIS_URL: &redis-url redis://redis:6379
+      # サムネイルは変換版の置き場の下のものだけ配る。再生の断片はworker（streamer）が書く
+      MIRUNE_ARCHIVE_ROOT: /srv/mirune/archive
+      # 録画先と変換済みの保存先の、このマシンの上での場所（下のvolumesと同じ値）。初期設定の画面に出すためだけに渡す。
+      # ファイルの読み書きには使わない（置き場はコンテナの中のパスで見る）
+      MIRUNE_RING_HOST_PATH: ${MIRUNE_RING_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/ring}
+      MIRUNE_ARCHIVE_HOST_PATH: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+      # 録画のバックアップの置き場所の、このマシンの上での場所（workerのvolumesと同じ値）。設定の画面の案内に出すためだけに渡す。
+      # webはバックアップ先に触れない（フォルダーの確認と目印はcoordinatorが行う）
+      MIRUNE_EXPORT_HOST_PATH: ${MIRUNE_EXPORT_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/export}
+      # インストーラーが検出した、このマシンのチューナーの機種の見当とカードリーダーの有無（初期設定の最初の値と
+      # 準備の確認に使う。docs/design/installer.md §18）。空なら使わない
+      MIRUNE_DETECTED_CARD_READER: ${MIRUNE_DETECTED_CARD_READER:-}
+      # 受信の設定（受信コマンド）の手入力を許すか。インストーラーが許したときだけyes（docs/design/tuner-command.md）
+      MIRUNE_ALLOW_CUSTOM_TUNER_COMMAND: ${MIRUNE_ALLOW_CUSTOM_TUNER_COMMAND:-}
+      MIRUNE_HLS_DIR: /var/lib/mirune/hls
+      MIRUNE_STREAMER_URL: http://worker:9100
+      # 設定画面の「直近のバックアップ」が読む（読み取りだけ）。取るのはworker
+      MIRUNE_BACKUP_DIR: /srv/mirune/backup
+    # 普通のWebサーバーとして待ち受ける（docs/design/plain-server.md §2）。既定はLAN（すべてのIPv4のアドレス）の8730。
+    # このマシンとtailscale serveからのみ開くなら、.envでMIRUNE_HTTP_ADDRESS=127.0.0.1。
+    # ログインはない。利用者のヘッダーは読まない
+    ports:
+      - '${MIRUNE_HTTP_ADDRESS:-0.0.0.0}:${MIRUNE_HTTP_PORT:-8730}:3000'
+    volumes:
+      # サムネイルを読む（読み取りだけ）
+      - type: bind
+        source: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+        target: /srv/mirune/archive
+        read_only: true
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 再生の断片（streamerが書き、webは読むだけ）
+      - ${MIRUNE_HLS_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/hls}:/var/lib/mirune/hls:ro
+      # Windows版のインストーラーが書く、Windows側のファイルの指紋（読むだけ。docs/design/release-update.md §11）。
+      # Linuxのマシンでは空。ディレクトリは.gitkeepでリポジトリと成果物に入れる（ないとDockerがrootの持ち物で作る）
+      - ./windows-state:/mirune-windows:ro
+      # バックアップの置き場（一覧を読むだけ）
+      - type: bind
+        source: ${MIRUNE_BACKUP_ROOT:?deploy/.envにMIRUNE_BACKUP_ROOTを入れる（DBとは別のディスク）}
+        target: /srv/mirune/backup
+        read_only: true
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  worker:
+    <<: *common
+    build:
+      context: ..
+      dockerfile: deploy/worker/Dockerfile
+      target: ${MIRUNE_WORKER_FLAVOR:-cpu}
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_WORKER_BUILD_HASH:-}
+        # 画面に出すバージョン。更新のコマンドとインストーラーが渡す（docs/design/release-update.md §3.2）
+        MIRUNE_VERSION: ${MIRUNE_APP_VERSION:-dev}
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-worker:${MIRUNE_WORKER_FLAVOR:-cpu}
+    user: '${MIRUNE_UID:-1000}:${MIRUNE_GID:-1000}'
+    # PID 1にtiniを置く。docker execや変換で起こした子プロセスが、終わってもdefunct（ゾンビ）のまま
+    # 残ることがあるため
+    init: true
+    # 変換・CM解析・再生の変換は、メモリが足りなくなったとき全録より先に落とされてよい（docs/design/recording-stability.md §5）。
+    # CPUの取り分は既定のまま
+    oom_score_adj: 300
+    # 全録とDBのメモリを残す（docs/design/recording-stability.md §10）。インストーラーと更新が、マシンに合わせて .env に入れる。
+    # 0は上限なし。Nodeのヒープの上限は、この上限からNodeが自分で決める
+    mem_limit: ${MIRUNE_WORKER_MEMORY:-0}
+    environment:
+      <<: *common-env
+      # 新しいバージョンを確かめる先（docs/design/release-update.md §5.2）。workerのみに渡す
+      # （*common-envに入れると、全録mirakc-aの定義が変わる）。未指定（none）なら確認しない
+      MIRUNE_RELEASE_PROVIDER: ${MIRUNE_RELEASE_PROVIDER:-none}
+      MIRUNE_RELEASE_REPO: ${MIRUNE_RELEASE_REPO:-}
+      MIRUNE_RELEASE_BASE_URL: ${MIRUNE_RELEASE_BASE_URL:-}
+      MIRUNE_RELEASE_TOKEN: ${MIRUNE_RELEASE_TOKEN:-}
+      DATABASE_URL: *database-url
+      REDIS_URL: *redis-url
+      # coordinatorが読む全録のmirakc（composeの内側から）。変換ジョブのペイロードにも入る
+      MIRAKC_A_URL: http://mirakc-a:40772
+      # 予約・視聴（B）。全録していない局の番組情報を読む。空ならBを使わない（Aの分だけ取り込む）。
+      # Bを起こす構成（profile managed-b）では .envに http://mirakc-b:40773 を入れる
+      MIRAKC_B_URL: ${MIRAKC_B_URL:-}
+      # coordinatorが、設定の反映中か、記録の立て直しがあったかを読む（health）。設定画面からの反映は、
+      # ここのnext/ に設定を置いてreloadの合図を出す（AとB）
+      MIRUNE_MIRAKC_A_DIR: /var/lib/mirune/mirakc-a
+      MIRUNE_MIRAKC_B_DIR: /var/lib/mirune/mirakc-b
+      MIRUNE_ROLES: ${MIRUNE_ROLES:-coordinator,encoder,streamer}
+      # ワーカーの名前（workers表の行の鍵）。コンテナを作り直しても変わらない固定の値にする。未指定だとコンテナの
+      # ホスト名（コンテナID）になり、作り直すたびに別のワーカーとして増えていく
+      MIRUNE_WORKER_NAME: ${MIRUNE_WORKER_NAME:-recording-server}
+      # encoder（未指定ならworkerの既定。空にすると既定に戻る）
+      MIRUNE_ENCODE_CONCURRENCY: ${MIRUNE_ENCODE_CONCURRENCY:-}
+      MIRUNE_CONVERT_MODE: ${MIRUNE_CONVERT_MODE:-}
+      MIRUNE_CONVERT_DIRECT: ${MIRUNE_CONVERT_DIRECT:-}
+      # libuvのスレッド数。直接読みのFIFOを開く待ちが1本ずつ塞ぐので、同時変換（最大8）より十分大きくする（docs/design/convert-direct.md §3.3）
+      UV_THREADPOOL_SIZE: ${UV_THREADPOOL_SIZE:-32}
+      MIRUNE_NVENC_DECODER: ${MIRUNE_NVENC_DECODER:-}
+      MIRUNE_FULL_DECODE_CHECK: ${MIRUNE_FULL_DECODE_CHECK:-}
+      # streamer（再生）。口はcomposeの内側（webからworker:9100）だけで、ホストには公開しない
+      MIRUNE_HLS_DIR: /var/lib/mirune/hls
+      MIRUNE_STREAMER_HOST: 0.0.0.0
+      MIRUNE_STREAMER_PORT: 9100
+      MIRUNE_STREAMER_MAX_SESSIONS: ${MIRUNE_STREAMER_MAX_SESSIONS:-}
+      # 放送画質の再生で、全録のリング（ts-fileとdata-file）を直接読む置き場。読めなければmirakcのAPIで読む
+      MIRUNE_RING_ROOT: /srv/mirune/ring
+      # 録画先と変換済みの保存先の、このマシンの上での場所（下のvolumesと同じ値）。表示用で、読み書きには使わない
+      MIRUNE_RING_HOST_PATH: ${MIRUNE_RING_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/ring}
+      MIRUNE_ARCHIVE_HOST_PATH: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+      # DR（放送画質）のダウンロードの同時数。全録の書き込みとHDDを取り合うので既定は1
+      MIRUNE_DOWNLOAD_MAX_CONCURRENT: ${MIRUNE_DOWNLOAD_MAX_CONCURRENT:-}
+      # 設定と番組情報（DB）の毎日のバックアップの置き場（coordinatorが書く。時刻と世代は設定のbackup.*）
+      MIRUNE_BACKUP_DIR: /srv/mirune/backup
+      MIRUNE_EXPORT_DIR: /srv/mirune/export
+      # 再生の変換のエンコーダー：auto（GPUが見えればNVENC、なければCPU）、nvenc、software
+      MIRUNE_STREAMER_ENCODER: ${MIRUNE_STREAMER_ENCODER:-}
+      # 0にすると、HEVCを再生できる端末にもH.264で送る（エンコーダーでHEVCが動かないときの切り戻し）
+      MIRUNE_STREAMER_HEVC: ${MIRUNE_STREAMER_HEVC:-}
+      MIRUNE_STREAMER_IDLE_SECONDS: ${MIRUNE_STREAMER_IDLE_SECONDS:-}
+      # 置き場所の目印。目印がなければ、置き場所に書かない（docs/design/installer.md §17.3）。空なら確かめない
+      MIRUNE_STORAGE_MARKERS: ${MIRUNE_STORAGE_MARKERS:-}
+      MIRUNE_INSTALL_ID: ${MIRUNE_INSTALL_ID:-}
+      # 音声の文字起こし（asr）の口。空なら文字起こしを受けない。asrがいなくてもworkerは起動する（depends_onなし）
+      MIRUNE_ASR_URL: ${MIRUNE_ASR_URL:-}
+    expose:
+      - '9100'
+    volumes:
+      # mirakc Aの状態ディレクトリ。読んだあとの立て直しの結果ファイルを片づけるので、書き込みを許す。
+      # 設定画面からの反映でnext/ とreloadを書く（Bも同じ）
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-a:/var/lib/mirune/mirakc-a
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/mirakc-b:/var/lib/mirune/mirakc-b
+      # 変換版の置き場のルート。storages（archive）のパスはこの下に登録する
+      - type: bind
+        source: ${MIRUNE_ARCHIVE_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/archive}
+        target: /srv/mirune/archive
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 切り出し・変換の作業領域（1番組あたり元の約2.5倍。高速なローカルディスク）。再生のffmpeg（NVENC）の
+      # CUDAのJITキャッシュ（cuda-cache）もここに置く。非rootのコンテナは既定の置き場に書けず、毎回コンパイルして
+      # 再生の開始が数秒遅れるため
+      - ${MIRUNE_WORK_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/work}:/var/lib/mirune/work
+      # ジョブのログ（logs/jobs/<jobId>.log）
+      - ${MIRUNE_DATA_DIR:-/var/lib/mirune}/logs:/var/lib/mirune/logs
+      # 再生の断片（セッションごとのディレクトリ。1本の再生で変換版と同じ大きさまで増える）。
+      # メモリに置くなら /dev/shm の下をMIRUNE_HLS_ROOTに指す
+      - ${MIRUNE_HLS_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/hls}:/var/lib/mirune/hls
+      # リング。放送画質の再生、録画中の番組の始めから再生、残した番組の放送画質のコピーで、同じマシンにあれば
+      # 直接読む（遅れが5秒ほどになる）。全録から外した局のリング（orphan/ に移したもの）は、放送画質の期間が過ぎたら
+      # 削除する（コード側で、orphan/ の下の時刻の印のついたリングのファイルのみに限る）ので、書き込みを許す。
+      # 切り出し（変換）はmirakcのAPI経由のまま
+      - type: bind
+        source: ${MIRUNE_RING_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/ring}
+        target: /srv/mirune/ring
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 設定と番組情報（DB）のバックアップの置き場。DB（MIRUNE_DB_DIR）とは別のディスクを渡す。workerを動かすユーザー
+      # （MIRUNE_UID）が書けるディレクトリにしておく。必須：未指定のまま起動して、DBと同じディスクにバックアップが
+      # 溜まるのを防ぐ（docs/runbook/install.md）
+      - type: bind
+        source: ${MIRUNE_BACKUP_ROOT:?deploy/.envにMIRUNE_BACKUP_ROOTを入れる（DBとは別のディスク）}
+        target: /srv/mirune/backup
+        bind:
+          create_host_path: false
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+      # 録画の書き出し先の置き場所。NASなどは、この下のフォルダーにマウントする（docs/design/export.md §2.1）
+      - type: bind
+        source: ${MIRUNE_EXPORT_ROOT:-${MIRUNE_DATA_DIR:-/var/lib/mirune}/export}
+        target: /srv/mirune/export
+        bind:
+          create_host_path: true
+          propagation: ${MIRUNE_BIND_PROPAGATION:-rprivate}
+    depends_on:
+      db-migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # 音声の文字起こし（docs/design/transcript-search.md §7.1）。入れた環境だけ起こす：.envのCOMPOSE_PROFILESにasrを足す
+  # （recordingは足さない）。workerが音声を5分ずつHTTPで渡す（口はcomposeの内側のasr:9200だけ）ので、録画の置き場は見せない。
+  # モデルは、初めて起動したときに自分で取得する（帯域はMIRUNE_ASR_FETCH_RATE。進みは/healthz）。置き場はSSD（DBと同じ側）。
+  # メモリの上限は作るときに付ける（動いているコンテナにdocker updateをかけるとGPUを見失う）。
+  # イメージはMIRUNE_ASR_FLAVOR（cpu／cuda）。NVIDIAの環境ではcompose.nvidia.ymlがcudaとGPUを足す。
+  asr:
+    <<: *common
+    profiles: [asr]
+    build:
+      context: asr
+      target: ${MIRUNE_ASR_FLAVOR:-cpu}
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_ASR_BUILD_HASH:-}
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-asr:${MIRUNE_ASR_FLAVOR:-cpu}
+    user: '${MIRUNE_UID:-1000}:${MIRUNE_GID:-1000}'
+    init: true
+    # 変換や全録の受信を妨げない（優先度を最も低く）
+    entrypoint: ['nice', '-n', '19', 'python', '/opt/mirune-asr/server.py']
+    cpu_shares: 64
+    oom_score_adj: 500
+    cpus: ${MIRUNE_ASR_CPUS:-2}
+    mem_limit: ${MIRUNE_ASR_MEMORY:-4g}
+    environment:
+      <<: *common-env
+      ASR_MODEL_DIR: /var/lib/mirune/asr-models
+      ASR_CPU_THREADS: ${MIRUNE_ASR_CPU_THREADS:-}
+      ASR_COMPUTE_TYPE: ${MIRUNE_ASR_COMPUTE_TYPE:-}
+      MIRUNE_ASR_FETCH_RATE: ${MIRUNE_ASR_FETCH_RATE:-4M}
+    expose:
+      - '9200'
+    volumes:
+      - ${MIRUNE_DB_DIR:-${MIRUNE_DATA_DIR:-/var/lib/mirune}}/asr-models:/var/lib/mirune/asr-models
+    # /healthzはモデルを取得している間もdownloading（200）で応える。プロセスが生きているかだけを見る
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9200/healthz', timeout=5)",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # 録画用のディスクの見張り（deploy/storage/watch.sh。docs/design/installer.md §17.4）。60秒ごとに、ディスクの目印の確認、
+  # 戻ったあとの古いマウントのコンテナの起こし直し、起動に失敗したコンテナの起こし直し、Discordへの通知を行う。
+  # Dockerを操作するため、docker.sockを渡す（rootと同じ権限になるので、このコンテナには待ち受けのポートも置き場所のバインドも持たせない）。
+  # ホストの / は読み取りで渡す（/host）。置き場所の目印を、ホストのパスのまま確かめるため。後からマウントされたディスクも見えるよう
+  # rslaveにする（ホストのマウントがshared／slaveのときのみ作れる）。置き場所のバインドは持たないので、ディスクがなくても必ず起動する。
+  # deploy/は読み取りで渡す（.envと更新の最中の印を読む）。状態（見つからなくなった時刻など）は名前つきのボリュームに置く。
+  guard:
+    <<: *common
+    build:
+      context: ..
+      dockerfile: deploy/storage/Dockerfile
+      args:
+        MIRUNE_BUILD_HASH: ${MIRUNE_GUARD_BUILD_HASH:-}
+    image: ${MIRUNE_IMAGE_PREFIX:-}mirune-guard:${MIRUNE_VERSION:-dev}
+    init: true
+    mem_limit: 64m
+    oom_score_adj: 500
+    environment:
+      <<: *common-env
+      MIRUNE_DEPLOY_DIR: /deploy
+      MIRUNE_HOST_ROOT: /host
+      WATCH_STATE_DIR: /state
+      # ディスクの作業（docs/design/disk-wizard.md §3.2）の特権コンテナに使う、このコンテナと同じイメージ
+      MIRUNE_GUARD_IMAGE: ${MIRUNE_IMAGE_PREFIX:-}mirune-guard:${MIRUNE_VERSION:-dev}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - type: bind
+        source: /
+        target: /host
+        read_only: true
+        bind:
+          propagation: rslave
+          create_host_path: false
+      - type: bind
+        source: .
+        target: /deploy
+        read_only: true
+      - guard-state:/state
+
+volumes:
+  guard-state:
+  # mirakc-aのpcscdのソケット（上のmirakc-aのvolumesを参照）
+  pcscd-run:

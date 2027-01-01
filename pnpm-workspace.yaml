@@ -1,0 +1,26 @@
+packages:
+  - apps/*
+  - packages/*
+  - deploy/mirakc
+  - deploy/update
+  - deploy/install
+  - deploy/reset
+  - scripts
+minimumReleaseAgeExclude:
+  - postgres@4.1.0
+  - bullmq@6.7.1
+
+# どれも任意の高速化・検証用で、走らせなくても動く
+allowBuilds:
+  esbuild: false
+  cpu-features: false
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
+
+# web-bmlが依存するcssはGitHubのtarball（pnpmのblockExoticSubdepsが拒む）なので、同じ中身を deploy/vendor に置いて差し替える
+overrides:
+  css: file:deploy/vendor/css-3.0.2.tgz
+
+  # debugの任意のpeerのsupports-colorが、更新のたびに別の版に解決されて、bullmqのインスタンスがworkerとsharedで分かれる（試験でJob.prototypeの差し替えが効かなくなる）のを防ぐ
+  supports-color: 7.2.0

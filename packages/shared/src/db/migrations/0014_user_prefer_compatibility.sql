@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "prefer_compatibility" boolean DEFAULT false NOT NULL;

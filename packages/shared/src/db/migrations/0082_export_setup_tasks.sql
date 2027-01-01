@@ -1,0 +1,2 @@
+ALTER TABLE "setup_tasks" DROP CONSTRAINT "setup_tasks_kind_check";--> statement-breakpoint
+ALTER TABLE "setup_tasks" ADD CONSTRAINT "setup_tasks_kind_check" CHECK ("setup_tasks"."kind" in ('detect-tuners', 'scan-channels', 'probe-storage', 'read-channels', 'import-channels', 'check-card-reader', 'probe-export', 'add-export'));

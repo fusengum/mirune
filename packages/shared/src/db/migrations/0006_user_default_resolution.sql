@@ -1,0 +1,2 @@
+ALTER TABLE "users" ADD COLUMN "default_resolution" text DEFAULT '1080p' NOT NULL;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_default_resolution_check" CHECK ("users"."default_resolution" in ('1080p', '720p', '480p'));

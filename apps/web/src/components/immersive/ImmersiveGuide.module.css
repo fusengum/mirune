@@ -1,0 +1,124 @@
+/* イマーシブの番組表の下の帯と「現在の時刻へ移動」 */
+
+.band {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(76px * var(--ui-scale));
+  padding: 0 var(--space-6);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.bar {
+  flex: none;
+  width: 10px;
+  height: calc(44px * var(--ui-scale));
+  border-radius: 5px;
+  background: var(--color-band);
+  /* 色は選んだ番組のマスの色。切り替わるときは同じ時間で変える */
+  transition: background var(--motion-glide) var(--ease-standard);
+}
+.band:not([data-active]) .bar,
+.band:not([data-active]) .text {
+  display: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(18px * var(--ui-scale));
+  font-weight: 700;
+}
+
+.hint {
+  margin-left: auto;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.hintTouch {
+  display: none;
+}
+@media (hover: none) {
+  .hintPointer {
+    display: none;
+  }
+  .hintTouch {
+    display: inline;
+  }
+}
+
+@media (max-width: 720px) {
+  .band {
+    min-height: calc(64px * var(--ui-scale));
+    padding: 0 var(--space-4);
+  }
+  /* 選んだあとは、帯の幅を番組名に譲る */
+  .band[data-active] .hint {
+    display: none;
+  }
+  .band:not([data-active]) .hint {
+    margin-left: 0;
+  }
+}
+
+.now {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  margin-left: auto;
+  align-self: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-action);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-action-text);
+  font: inherit;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.now:active {
+  transform: scale(var(--press-scale));
+}
+
+.nowIcon {
+  display: none;
+}
+@media (max-width: 720px) {
+  /* 題・日付・「…」と同じ段に収めるため、スマホは時計の印のみ（名前は読み上げと長押しの説明に残す。押せる範囲は44px四方） */
+  .now {
+    flex: none;
+    justify-content: center;
+    width: var(--size-control);
+    margin-left: 0;
+    padding: 0;
+  }
+  .nowIcon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+  .nowLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

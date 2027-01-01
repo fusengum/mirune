@@ -1,0 +1,1 @@
+ALTER TABLE "program_media" ADD COLUMN IF NOT EXISTS "fallback_copy_at" timestamp with time zone;

@@ -1,0 +1,4 @@
+ALTER TABLE "program_media" DROP CONSTRAINT "program_media_convert_skip_reason_check";--> statement-breakpoint
+ALTER TABLE "program_media" ADD COLUMN "store_copy" text;--> statement-breakpoint
+ALTER TABLE "program_media" ADD CONSTRAINT "program_media_store_copy_check" CHECK ("program_media"."store_copy" is null or "program_media"."store_copy" in ('pending', 'copying', 'failed', 'missed'));--> statement-breakpoint
+ALTER TABLE "program_media" ADD CONSTRAINT "program_media_convert_skip_reason_check" CHECK ("program_media"."convert_skip_reason" is null or "program_media"."convert_skip_reason" in ('too_short', 'outside_hours', 'no_profile', 'no_archive', 'rule_skip', 'dr_store'));

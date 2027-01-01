@@ -1,0 +1,61 @@
+/*
+ * 戻るリンク（docs/design/layout.md）。PCは本文の上にリンクだけ、スマホは画面の幅いっぱいの白い帯（下に罫線）。
+ * PC：矢印の左の端を本文（AppShellの--content-maxの幅）の端にそろえ、下の本文との間を詰める
+ */
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) max(var(--space-6), calc((100% - var(--content-max, 100%)) / 2)) 0;
+  margin-bottom: calc(var(--space-2) - var(--space-5));
+}
+
+.back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.back:hover {
+  background: var(--color-nav-hover);
+  color: var(--color-text);
+}
+
+.note {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 721px) {
+  .back {
+    margin-left: calc(var(--space-3) * -1);
+  }
+  .note,
+  .phoneOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  /* スマホ：見出しの帯は高さ52px。局と日時は1行に収め、入りきらなければ省略する */
+  .band {
+    min-height: 52px;
+    margin-bottom: 0;
+    padding: 0 var(--space-4) 0 var(--space-2);
+    gap: var(--space-2);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+}

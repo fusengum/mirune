@@ -1,0 +1,1222 @@
+/*
+ * 設定画面と全録の状態で共通の部品（色・大きさはtokens.cssの変数のみ）。
+ * 初期設定ウィザードも同じ部品を手順ごとに置いて使う。
+ */
+
+.layout {
+  display: grid;
+  grid-template-columns: calc(236px * var(--ui-scale)) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.main,
+.side {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+.lead {
+  font-size: var(--text-small);
+  line-height: 1.7;
+  color: var(--color-text-body);
+}
+
+/* 左の目次（PC）。上のメニューの下に貼り付く。スマホでは横に並ぶ札 */
+.nav {
+  position: sticky;
+  top: calc(var(--sticky-top) + var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+}
+/* 設定の項目の線画（上のメニューと同じ描き方。大きさは置き場所で決める） */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.navLink .icon {
+  width: 20px;
+  height: 20px;
+}
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text-body);
+  font-size: var(--text-small);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.navLink:active {
+  transform: scale(var(--press-scale));
+}
+.navLink:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.navLink[aria-current='page'] {
+  --glide-bg: var(--color-nav-active);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.navGroup {
+  margin: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  color: var(--color-text-sub);
+  letter-spacing: 0.04em;
+}
+
+/* 目次の「詳しい設定」（たたむ） */
+.navDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navSummary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.navSummary::-webkit-details-marker {
+  display: none;
+}
+.navSummary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--motion-base) var(--ease-standard);
+}
+.navDetails[open] > .navSummary::before {
+  transform: rotate(45deg);
+}
+.navSummary:hover {
+  background: var(--color-bg);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+}
+/* たたんだ行の中に置く中身（枠なし） */
+.embedded {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.cardTitle {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+.cardNote {
+  font-size: var(--text-caption);
+  line-height: 1.7;
+  color: var(--color-text-sub);
+}
+
+/*
+ * 2列（広いPC）：左が主の内容、右が見積もりや台数のような添え物（.side）。
+ * 右の列は340〜400pxに収め、残りを左に渡す。狭い画面とスマホは1列。
+ * .columnsWideは左に幅の広い表を置く画面（全録の設定。表は7列で約940px）用で、
+ * 1760px未満では1列にし、右に置くはずだった2枚のカードを横に並べる（900pxより広いとき）。
+ */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(
+      calc(340px * var(--ui-scale)),
+      calc(400px * var(--ui-scale))
+    );
+  gap: var(--space-4);
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1759px) {
+  .columnsWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1759px) and (min-width: 901px) {
+  .columnsWide > .side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/*
+ * 表。PCでは包みをスクロールさせず、見出しの行をページの上（上のメニューの下）に貼り付ける。
+ * 1300px未満は表が横にはみ出すことがあるので、包みを横にスクロールさせ、貼り付けない
+ * （overflowのある包みの中では貼り付けが効かない）。1400px以下はマスの左右の余白を詰めて、はみ出しにくくする。
+ */
+.tableWrap {
+  overflow: visible;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+.table th {
+  position: sticky;
+  /* 結果の帯（ResultBanner）が貼り付いているときは、その下に貼り付く（帯の台の高さ--result-band-hは帯が置く。なければ上のメニューの下） */
+  top: calc(var(--sticky-top) + var(--result-band-h, 0px));
+  z-index: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  /* 貼り付いた見出しの線はborderだと動かないので、内側の影で引く */
+  box-shadow: inset 0 -1px 0 var(--color-border);
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+/* 長い見出しは2行にしてよい（折る位置は <wbr> で指定し、文字ごとには折らない） */
+.table th.wrap {
+  white-space: normal;
+  word-break: keep-all;
+}
+@media (max-width: 1400px) {
+  .table th,
+  .table td {
+    padding: var(--space-2);
+  }
+}
+@media (max-width: 1299px) {
+  .tableWrap {
+    overflow-x: auto;
+  }
+  .table th {
+    position: static;
+  }
+}
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-row-line);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.table .wrap {
+  white-space: normal;
+}
+.table tr:last-child td {
+  border-bottom: none;
+}
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.muted {
+  color: var(--color-text-sub);
+}
+.strong {
+  font-weight: 700;
+}
+.ok {
+  color: var(--color-keep);
+  font-weight: 700;
+}
+.warn {
+  color: var(--color-broadcast-text);
+  font-weight: 700;
+}
+.danger {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* 入力 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-small);
+}
+.fieldLabel {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+/* 縦に並べる項目で、選ぶ欄を中身の幅にする（説明は下に全幅で置く） */
+.fieldNarrow > .select,
+.fieldNarrow > .input {
+  align-self: flex-start;
+}
+/* ディスクの追加のウィザード（DiskWizard.tsx）：見出し・説明・一覧・ボタンを縦に並べる */
+.wizard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+}
+.select,
+.input {
+  min-height: var(--size-control-compact);
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+}
+.input {
+  min-width: 10em;
+}
+.select:disabled,
+.input:disabled {
+  color: var(--color-text-sub);
+  background: var(--color-bg);
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control-compact);
+  font-size: var(--text-small);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.check input {
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  accent-color: var(--color-action);
+}
+
+/*
+ * イマーシブのスイッチ（docs/design/immersive-mode.md §3.8）：オンとオフの切り替えのチェックは、
+ * つまみが滑るスイッチの見た目になる。部品（<input type="checkbox">）と読み上げは同じ
+ */
+:global([data-mode='immersive']) .check input[type='checkbox'] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: calc(46px * var(--ui-scale));
+  height: calc(26px * var(--ui-scale));
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-border);
+  cursor: pointer;
+  transition: background-color var(--motion-base) var(--ease-standard);
+}
+:global([data-mode='immersive']) .check input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: calc(3px * var(--ui-scale));
+  left: calc(3px * var(--ui-scale));
+  width: calc(20px * var(--ui-scale));
+  height: calc(20px * var(--ui-scale));
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(26 29 35 / 30%);
+  transition: transform var(--motion-glide) var(--ease-standard);
+}
+:global([data-mode='immersive']) .check input[type='checkbox']:checked {
+  background: var(--color-action);
+}
+:global([data-mode='immersive']) .check input[type='checkbox']:checked::before {
+  transform: translateX(calc(20px * var(--ui-scale)));
+}
+:global([data-mode='immersive']) .check input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/*
+ * イマーシブの設定の中身の入れ替わり：目次で下の項目へ移ると下から、上の項目へ移ると上から入り、
+ * 見出し・説明・カードが順に現れる（--motion-stagger。10個まで）。向きはSettingsMainがdata-fromに書く。
+ * ページに入ったときのみ動き、保存後の読み直しでは作り直されないので動かない
+ */
+:global([data-mode='immersive']) .main {
+  --slide-dir: 1;
+}
+:global([data-mode='immersive']) .main[data-from='above'] {
+  --slide-dir: -1;
+}
+:global([data-mode='immersive']) .main > * {
+  animation: settings-in var(--motion-rise) var(--ease-out) backwards;
+  animation-delay: calc(var(--rise-i, 0) * var(--motion-stagger));
+}
+:global([data-mode='immersive']) .main > :nth-child(2) {
+  --rise-i: 1;
+}
+:global([data-mode='immersive']) .main > :nth-child(3) {
+  --rise-i: 2;
+}
+:global([data-mode='immersive']) .main > :nth-child(4) {
+  --rise-i: 3;
+}
+:global([data-mode='immersive']) .main > :nth-child(5) {
+  --rise-i: 4;
+}
+:global([data-mode='immersive']) .main > :nth-child(6) {
+  --rise-i: 5;
+}
+:global([data-mode='immersive']) .main > :nth-child(7) {
+  --rise-i: 6;
+}
+:global([data-mode='immersive']) .main > :nth-child(8) {
+  --rise-i: 7;
+}
+:global([data-mode='immersive']) .main > :nth-child(9) {
+  --rise-i: 8;
+}
+:global([data-mode='immersive']) .main > :nth-child(n + 10) {
+  --rise-i: 9;
+}
+@keyframes settings-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--slide-dir) * 2 * var(--motion-rise-shift)));
+  }
+}
+
+/* 切り替えの行（シリーズの連続再生）：左に名前と説明、右に切り替え */
+.switchItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-soft);
+}
+.switchText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.switchLabel {
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.switchNote {
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-text-sub);
+}
+
+/* ボタン */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-control);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    border-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.button:active:not(:disabled) {
+  transform: scale(var(--press-scale));
+}
+.button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.button:disabled {
+  color: var(--color-text-sub);
+  cursor: not-allowed;
+}
+.primary {
+  border-color: var(--color-action);
+  background: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: 700;
+}
+.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  color: var(--color-on-action);
+}
+.primary:disabled {
+  border-color: var(--color-badge-border);
+  background: var(--color-badge-border);
+  color: var(--color-on-action);
+}
+.dangerButton {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.dangerButton:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* 案内・結果 */
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  line-height: 1.7;
+  background: var(--color-bg);
+  color: var(--color-text-body);
+}
+.notice[data-tone='ok'] {
+  background: var(--color-keep-bg);
+  color: var(--color-keep);
+}
+.notice[data-tone='warn'] {
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+}
+.notice[data-tone='danger'] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* 検出の結果（ラベルと値。値は長くなるので折り返す） */
+.detection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font-size: var(--text-small);
+}
+.fact {
+  display: contents;
+}
+.fact dt {
+  color: var(--color-text-sub);
+}
+.fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* 値が複数の文のとき、1文ずつ行にする */
+.factLine {
+  display: block;
+}
+
+/* 詳しい設定（開閉）。既定は閉じ、見出しを押すと中身が表示される */
+.details {
+  display: flex;
+  flex-direction: column;
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control-compact);
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+  cursor: pointer;
+  list-style: none;
+}
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summary::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 var(--space-1) 0 2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.details[open] > .summary::before {
+  transform: rotate(45deg);
+}
+.summary:hover {
+  color: var(--color-text);
+}
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+@media (max-width: 720px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fact dd {
+    margin-bottom: var(--space-2);
+  }
+}
+
+/*
+ * 値の並び（ラベルと値）。ラベルは縮めず、2つが横に収まらなければ値を次の行に送る
+ * （ラベルが1文字ずつ折り返さないように）。値は右寄せのまま
+ */
+.kv {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px var(--space-3);
+  font-size: var(--text-small);
+}
+.kv dt {
+  flex: 0 1 auto;
+  color: var(--color-text-body);
+}
+.kv dd {
+  flex: 1 1 auto;
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.divider {
+  height: 1px;
+  background: var(--color-row-line);
+}
+
+/* 大きな値（見積もり） */
+.bigValue {
+  font-size: calc(32px * var(--ui-scale));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.bigUnit {
+  font-size: var(--text-title);
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* 「契約を確認する」の段（局の札の下） */
+.accessCheck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.accessCheck .cardNote {
+  margin: 0;
+  flex: 1 1 20em;
+}
+
+/* 契約していないため見られない有料の局の印「￥」（paid-channels-remote-card.md §2.4。番組表と同じ形） */
+.unwatchable {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 4px;
+  border: 1px solid var(--color-broadcast-text);
+  border-radius: var(--radius-badge);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-badge);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: var(--radius-badge);
+  background: var(--color-nav-hover);
+  color: var(--color-text);
+  font-size: var(--text-badge);
+  white-space: nowrap;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.listItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-row-line);
+  font-size: var(--text-small);
+}
+.listItem:last-child {
+  border-bottom: none;
+}
+.listBody {
+  flex: 1 1 240px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  /* スマホでは目次を出さない。概要の「すべての設定」が目次の代わり（docs/design/settings-rethink.md §1） */
+  .nav {
+    display: none;
+  }
+  .heading {
+    font-size: 18px;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: var(--space-4);
+  }
+  .select,
+  .input,
+  .check {
+    min-height: var(--size-control);
+  }
+  /* 長い文はボタンや選択肢の中で折り返す（カードの枠を越えない） */
+  .button {
+    max-width: 100%;
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+    text-align: center;
+    white-space: normal;
+  }
+  .check {
+    white-space: normal;
+  }
+  .check input {
+    flex: none;
+  }
+  .fieldRow > .field {
+    flex: 1 1 100%;
+  }
+  .fieldRow .select,
+  .fieldRow .input {
+    width: 100%;
+  }
+  /* ラベルと値を上下に並べる（横では値が折り返して読みにくい） */
+  .kv {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .kv dd {
+    text-align: left;
+  }
+  .table {
+    font-size: var(--text-caption);
+  }
+  .table th,
+  .table td {
+    padding: var(--space-2);
+  }
+  /* スマホは表を横に送るので、見出しは1行のまま */
+  .table th.wrap {
+    white-space: nowrap;
+  }
+}
+
+/* サブチャンネルの行（既定は畳む） */
+.subToggleRow td {
+  padding-top: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-row-line);
+}
+.subToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--size-control-compact);
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-sub);
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+.subToggle:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.subToggle svg {
+  transition: transform 0.15s;
+}
+.subToggle svg[data-open='true'] {
+  transform: rotate(90deg);
+}
+/*
+ * 読むだけの表を、スマホの幅では横に送らず、1行を1枚のカードにする（.tableに足して使う）。
+ * 1つめのマスがカードの題、残りは「項目名　値」の行。項目名は各マスのdata-labelから出す（見出しの行は出さない）。
+ * 開閉の行（マスが1つでcolspanつき）はカードにしない
+ */
+@media (max-width: 720px) {
+  .stackTable,
+  .stackTable tbody {
+    display: block;
+  }
+  .stackTable thead {
+    display: none;
+  }
+  .stackTable tr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-row-line);
+  }
+  .stackTable tr:last-child {
+    border-bottom: none;
+  }
+  /* 値は右に寄せ、項目名は左に浮かせる（値の中に部品がいくつあっても、ひとまとまりで右に並ぶ） */
+  .stackTable td,
+  .stackTable .num {
+    display: block;
+    overflow: hidden;
+    padding: 0;
+    border-bottom: none;
+    text-align: right;
+    white-space: normal;
+  }
+  .stackTable td:first-child {
+    font-size: var(--text-body);
+    text-align: left;
+  }
+  .stackTable td[data-label]::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: var(--space-3);
+    color: var(--color-text-sub);
+    font-size: var(--text-caption);
+    font-weight: 400;
+  }
+  .stackTable tr:has(> td[colspan]) {
+    padding: 0;
+  }
+  .stackTable td[colspan] {
+    display: block;
+    text-align: left;
+  }
+}
+
+/* 操作の並びの中で、右の端へ離して置く（削除のように、隣のボタンと押し間違えたくないもの） */
+.actionsEnd {
+  margin-left: auto;
+}
+
+.subRow td {
+  background: var(--color-row-open);
+}
+.subRow td:first-child {
+  padding-left: var(--space-6);
+}
+
+/* 番組ごとのルール・変換の設定の編集：1件ずつの枠（スマホでは入力が折り返して縦に並ぶ） */
+.editItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-bg);
+}
+.editItem[data-disabled='true'] {
+  opacity: 0.7;
+}
+.editHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.editHead .strong {
+  margin-right: auto;
+}
+.genreGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(160px * var(--ui-scale)), 1fr));
+  gap: 0 var(--space-3);
+}
+.numInput {
+  width: 9em;
+  min-width: 0;
+}
+.wideField {
+  flex: 1 1 14em;
+}
+.editList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 全録する局の札：サブチャンネルは、主チャンネルの下に畳む */
+.subChips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+/* 畳みのボタンは文字の幅のまま（行いっぱいに広げない） */
+.subChips > .subToggle {
+  align-self: flex-start;
+}
+
+/* 3つの問いの中の、見出し付きの1項目 */
+.questionField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* 文の末尾に置く、押せる文字のボタン */
+.linkButton {
+  margin-left: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-action-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* 保存と、変更を取り消す、反映の文 */
+.saveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* カードリーダーの欄の「見られる有料の局」 */
+.paidSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+.paidTitle {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.paidDetails summary {
+  cursor: pointer;
+  color: var(--color-action-text);
+  font-size: var(--text-small);
+}
+.paidDetails[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+/*
+ * 入力のある表（マシンのチューナーの表）。スマホの幅では1行を1枚の縦並びにし、横に流さない。
+ * 項目名は各マスのdata-labelから出す（見出しの行は出さない）
+ */
+@media (max-width: 720px) {
+  .formTable,
+  .formTable tbody {
+    display: block;
+  }
+  .formTable thead {
+    display: none;
+  }
+  .formTable tr {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-row-line);
+  }
+  .formTable tr:last-child {
+    border-bottom: none;
+  }
+  .formTable td {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: 0;
+    border-bottom: none;
+    white-space: normal;
+  }
+  .formTable td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-text-sub);
+    font-size: var(--text-caption);
+  }
+  .formTable td .input,
+  .formTable td .select {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .formTable td code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ライセンスの全文（折り返す。長い文書はこの中で縦に流す） */
+.licenseText {
+  margin: 0;
+  padding: var(--space-3);
+  max-height: 480px;
+  overflow: auto;
+  background: var(--color-bg);
+  border-radius: var(--radius-card);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 設定の中身。管理者でないときは<fieldset disabled>で入力を無効にする（枠と余白は消し、子の並びは元のまま） */
+.readOnlyGroup {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.readOnlyGroup:disabled {
+  opacity: 0.85;
+}
+
+/* 標準ユーザーに見せる設定の外の画面（全録の状態など）は、目次なしの1列 */
+.layoutSolo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/*
+ * 設定「マシンとチューナー」（docs/design/settings-rethink.md §11.4）。マシンのカードの見出し、用途の表、
+ * ネットワーク越しのマシンの項目、画面の下の保存の帯
+ */
+.roleModeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.roleModeRow .cardNote {
+  margin-top: var(--space-1);
+}
+.hostHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+.hostName {
+  display: inline;
+}
+.hostPlace {
+  margin-left: var(--space-3);
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+}
+/* 行の見出し（チューナーの名前）は、列の見出しの貼り付きと線を使わず、ほかのセルと同じ行の線にする */
+.roleTable th[scope='row'] {
+  position: static;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-row-line);
+  box-shadow: none;
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.roleTable tr:last-child th[scope='row'] {
+  border-bottom: none;
+}
+.roleCell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.changedTag {
+  margin-left: var(--space-2);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-caption);
+  font-weight: 400;
+}
+.hostOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-row-line);
+}
+.hostOptions .field {
+  gap: var(--space-2);
+}
+.optionCheck {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+}
+.optionCheck input {
+  margin-top: 4px;
+}
+.optionCheck > span {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.hostActions {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-row-line);
+}
+.inlineField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-body);
+  font-size: var(--text-small);
+}
+.inlineField > span {
+  flex: none;
+  white-space: nowrap;
+}
+.inlineField > select {
+  min-width: 0;
+}
+/*
+ * 変更の保存の帯。下に貼り付く台はページの地の色で塗り、帯（.stickySaveBarCard）の角の丸みの外側に、送った本文が見えないようにする
+ */
+.stickySaveBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  background: var(--color-bg);
+}
+.stickySaveBarCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.stickySaveBarBody {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 2px;
+}
+@media (max-width: 720px) {
+  /* スマホは1台を1つの区切りにし、名前と受信できる放送の下に用途の札を並べる */
+  .roleTable,
+  .roleTable tbody {
+    display: block;
+  }
+  .roleTable thead {
+    display: none;
+  }
+  .roleTable tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    align-items: baseline;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-row-line);
+  }
+  .roleTable tr:last-child {
+    border-bottom: none;
+  }
+  .roleTable th[scope='row'],
+  .roleTable td {
+    padding: 0;
+    border-bottom: none;
+  }
+  .roleTable td[data-label='用途'] {
+    grid-column: 1 / -1;
+  }
+  .hostOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hostPlace {
+    display: block;
+    margin-left: 0;
+  }
+  /* スマホは下のタブの上に出す */
+  .stickySaveBar {
+    bottom: calc(var(--size-tabbar) + env(safe-area-inset-bottom));
+  }
+}

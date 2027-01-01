@@ -1,0 +1,350 @@
+/* 選んでいる番組の詳細。PCは画面の中央に浮かせたカード、スマホは画面の下の枠 */
+
+.detail {
+  position: relative;
+  /* スマホの枠（.detailSlot）の高さの上限まで縮み、中身だけがスクロールする */
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  min-height: calc(68px * var(--ui-scale));
+}
+
+.handle {
+  display: none;
+}
+
+/* PC：番組を選んだら、画面の中央にカードを浮かせる */
+@media (min-width: 721px) {
+  .detail {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 51;
+    transform: translate(-50%, -50%);
+    width: min(calc(560px * var(--ui-scale)), calc(100vw - 48px));
+    max-height: 80dvh;
+    overflow: hidden;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border: none;
+    border-radius: calc(14px * var(--ui-scale));
+    box-shadow: 0 12px 40px rgb(20 30 50 / 25%);
+    animation: var(--motion-slow) var(--ease-out) both card-enter;
+  }
+  /* 番組情報は縦に長くなるので、中身だけスクロールさせ、再生と保存のボタンは下に残す */
+  .detail .main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: var(--space-2);
+  }
+  .detail .titleRow {
+    padding-right: var(--size-control);
+  }
+  /* 何も選んでいないときの案内は出さない */
+  .empty {
+    display: none;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--color-scrim);
+  animation: var(--motion-base) var(--ease-out) both backdrop-enter;
+}
+
+/* カードの出方（PC）：中央で少し大きくなりながら浮かび上がる。後ろの暗い面はフェード */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+/*
+ * View Transitionsのあるブラウザでは、カードは番組表のマスから広がる（Morph。motion.md §7）ので、この出方は付けない
+ * （重ねると、広がりながら薄く出て二重に動く）。ないブラウザは上の出方のまま
+ */
+@supports (view-transition-name: none) {
+  @media (min-width: 721px) {
+    .detail {
+      animation: none;
+    }
+  }
+}
+@media (max-width: 720px) {
+  .backdrop {
+    display: none;
+  }
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+.close:hover,
+.close:focus-visible {
+  background: var(--color-border-soft);
+  color: var(--color-text);
+}
+
+.main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-brand);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.meta {
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+
+.description {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+/* 放送画質を残せなかった・コピーに失敗した案内は、ほかの補足より濃く出す */
+.note[data-problem='true'] {
+  color: var(--color-text-body);
+}
+
+/* ダウンロード：選択肢の枠が開くので、折り返さない下の行（.actions）ではなく、スクロールする中身（.main）の末尾に置く */
+.download {
+  padding-top: var(--space-2);
+}
+
+/* 予約する前のチューナー不足の注意（「予約する」の上の1段。docs/design/guide.md §10.2） */
+.reserveWarn {
+  flex: 1 1 100%;
+  max-width: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+
+@media (max-width: 720px) {
+  .backdrop {
+    display: none;
+  }
+}
+
+.close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-sub);
+  cursor: pointer;
+}
+.close:hover,
+.close:focus-visible {
+  background: var(--color-border-soft);
+  color: var(--color-text);
+}
+
+.main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-brand);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.meta {
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+
+.description {
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--color-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.hint {
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+
+.pending {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.pendingButton {
+  min-height: var(--size-control);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pendingButton:hover {
+  background: var(--color-bg);
+}
+
+.pendingNote {
+  max-width: 16em;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--color-text-body);
+}
+
+@media (max-width: 720px) {
+  /* 画面の下に出す枠 */
+  .detail {
+    position: relative;
+    flex-direction: column;
+    /* 高さが枠の上限で止まっても、次の列に折り返さない（中身は .mainがスクロールする） */
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-3);
+    border-bottom: none;
+    border-radius: calc(14px * var(--ui-scale)) calc(14px * var(--ui-scale)) 0 0;
+    box-shadow: 0 -6px 20px rgb(20 30 50 / 12%);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .empty {
+    display: none;
+  }
+  .handle {
+    display: block;
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-border);
+  }
+  /* 画面の下の枠も、番組情報が長いときは中身だけスクロールする（再生と保存のボタンは枠の下に残す） */
+  .main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .titleRow {
+    padding-right: var(--size-control);
+  }
+  .close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title {
+    font-size: var(--text-title);
+  }
+  .meta {
+    font-size: var(--text-caption);
+    color: var(--color-text-sub);
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .actions > :first-child {
+    flex: 1 1 0;
+  }
+  .actions > * a,
+  .actions > a {
+    width: 100%;
+  }
+}

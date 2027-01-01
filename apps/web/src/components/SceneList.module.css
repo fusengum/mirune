@@ -1,0 +1,58 @@
+/* 字幕で当たった場面 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.scene {
+  /* 再生画面の高さを限った一覧（SceneSearchCard）の中でも、行を縮めない */
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: var(--space-2) 10px;
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  line-height: 1.6;
+  text-decoration: none;
+}
+.scene:hover {
+  background: var(--color-row-open);
+  outline: 1px solid var(--color-border-soft);
+}
+
+.time {
+  flex: none;
+  min-width: 44px;
+  font-weight: 700;
+  color: var(--color-link);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.text mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--color-caption-mark);
+  color: var(--color-caption-text);
+}
+
+.more summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: var(--text-caption);
+  color: var(--color-link);
+}
+.more[open] summary {
+  margin-bottom: var(--space-1);
+}

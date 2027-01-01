@@ -1,0 +1,4 @@
+# 行末：シェルのスクリプトはLF（Windowsで取り出しても壊れないように）。WindowsのバッチとPowerShellはCRLF
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

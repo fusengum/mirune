@@ -1,0 +1,174 @@
+/*
+ * 設定の概要。状態の印、確認が必要な項目、近道の行、スマホの「すべての設定」。
+ * 色・大きさはtokens.cssの変数のみ。
+ */
+
+/* 「現在の設定」：見出しの右に「全録のしくみ」 */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+/* 項目名と値の2列。狭い画面では項目名の列を詰める */
+.current {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  margin: 0;
+}
+.currentRow {
+  display: contents;
+}
+.currentRow dt {
+  color: var(--color-text-sub);
+}
+.currentRow dd {
+  margin: 0;
+}
+.currentRow dd > b {
+  font-size: var(--text-body);
+}
+.note {
+  font-size: var(--text-small);
+  color: var(--color-text-body);
+}
+.meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.meter b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meterLabel {
+  flex-basis: 100%;
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+.meterBar {
+  flex: 0 1 16em;
+  height: calc(8px * var(--ui-scale));
+  border-radius: 4px;
+  background: var(--color-band);
+  overflow: hidden;
+}
+.meterBar i {
+  display: block;
+  height: 100%;
+  background: var(--color-action);
+}
+.meter[data-over] .meterBar i {
+  background: var(--color-danger);
+}
+.meter[data-over] b {
+  color: var(--color-danger);
+}
+
+/* 確認が必要な項目 */
+.attention {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+/* 形はAsideLink。並びの中で左に寄せることだけを決める */
+.attentionLink {
+  align-self: flex-start;
+}
+
+/* 近道の行（録画一覧の行と同じ、押せる行） */
+.rows {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(56px * var(--ui-scale));
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--color-row-line);
+  color: var(--color-text);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+.row:last-child {
+  border-bottom: none;
+}
+.row:hover {
+  background: var(--color-row-hover);
+}
+.row::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-right: 2px solid var(--color-text-sub);
+  border-top: 2px solid var(--color-text-sub);
+  transform: rotate(45deg);
+}
+.rowBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.rowTitle {
+  font-weight: 700;
+}
+.rowSub {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+/* スマホの項目の一覧。目次の代わり。PCでは出さない */
+.allSettings {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.groupTitle {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--color-text-sub);
+}
+.detailGroup > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.detailGroup > summary::-webkit-details-marker {
+  display: none;
+}
+/* 閉じているときは、見出しの行がカードの最後の行になる */
+.detailGroup:not([open]) > summary {
+  border-bottom: none;
+}
+/* 項目の線画。24px */
+.rowIcon {
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-body);
+}
+
+@media (max-width: 720px) {
+  .allSettings {
+    display: flex;
+  }
+  /* 近道は、スマホでは項目の一覧に置き換える */
+  section.shortcuts {
+    display: none;
+  }
+  .current {
+    grid-template-columns: 7em minmax(0, 1fr);
+  }
+}

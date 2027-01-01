@@ -1,0 +1,45 @@
+chapter_exe（tobitti0、266ff66f1052）への直し。Dockerfileのcm-toolsの段で`patch -p1`で当てる。
+放送の録画のAACに、PCEの食い違った壊れたパケットが混じると、Ubuntu 24.04のFFmpeg 6.1の
+AACデコーダーは「Too large remapped id is not implemented」でAVERROR_PATCHWELCOMEを返す。
+元のchapter_exeは、FFmpeg 7.1が同じパケットに返すEPERMだけを読み飛ばす扱いにしていて、
+6.1では「FFmpeg audio packet submission failed」で録画全体を諦める（終了コード255）。
+PATCHWELCOMEも読み飛ばす扱いにし、フレームの受け取りでも同じ判定を使う。
+
+ライセンスと改変の表示：chapter_exeはGPL-3.0（上流のLICENSE）で、このファイルはその改変である。
+改変の部分も上流と同じGPL-3.0に従う。ソース（上流のcommitのアーカイブと、このファイル）は、
+イメージの/usr/local/share/mirune/third-party/src/に入れてある（THIRD_PARTY.md）。
+
+--- a/src/ffmpeg_audio_reader.h
++++ b/src/ffmpeg_audio_reader.h
+@@ -115,8 +115,12 @@
+         // AVERROR_INVALIDDATA, for a malformed PCE whose sample-rate index
+         // conflicts with the transport stream metadata.  The packet is
+         // unusable, but subsequent packets can still be decoded normally.
++        // FFmpeg 6.1 (Ubuntu 24.04) reports the same malformed PCE as
++        // AVERROR_PATCHWELCOME ("Too large remapped id is not implemented").
++        // Skip the packet instead of abandoning the whole recording.
+         return error_code == AVERROR_INVALIDDATA ||
+-               error_code == AVERROR(EPERM);
++               error_code == AVERROR(EPERM) ||
++               error_code == AVERROR_PATCHWELCOME;
+     }
+
+     int64_t stream_start_in_microseconds(int stream_index) const {
+@@ -325,7 +329,7 @@
+             if (ret == AVERROR_EOF) {
+                 return false;
+             }
+-            if (ret == AVERROR_INVALIDDATA) {
++            if (is_recoverable_packet_submission_error(ret)) {
+                 report_recoverable_decode_error(ret);
+                 continue;
+             }
+@@ -511,7 +515,7 @@
+                 flush_resampler();
+                 return false;
+             }
+-            if (ret == AVERROR_INVALIDDATA) {
++            if (is_recoverable_packet_submission_error(ret)) {
+                 report_recoverable_decode_error(ret);
+                 continue;
+             }

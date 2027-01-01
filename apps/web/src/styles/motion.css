@@ -1,0 +1,189 @@
+/*
+ * 動き（docs/design/motion.md）。時間と緩急はtokens.cssのトークン（--motion-*、--ease-*、--press-scale）。
+ * ここに置くのは、部品のCSSに書けないもの：画面の切り替わり（View Transitionsの疑似要素）。
+ * 部品ごとの押したときの反応・面の変化・枠の出入りは、それぞれのモジュールCSSに書く。
+ */
+
+/*
+ * 画面の切り替わり（PageTransition）。中身だけを、位置を動かさずに短く重ねて入れ替える。
+ * 上のメニュー、スマホの下のタブ、設定の目次は、それぞれ名前を付けて切り出し、動かさない（すぐ入れ替える）。
+ * 名前はここ（全体のCSS）で付ける。部品のCSS Modulesに書くと名前に印が付き、下の疑似要素の指定と合わなくなる。
+ * 中身の大きさが変わるときの伸び縮み（group）と、それ以外の部分（root）の既定の重ね合わせも止める
+ */
+[data-view-transition='app-header'] {
+  view-transition-name: app-header;
+}
+[data-view-transition='app-tab-bar'] {
+  view-transition-name: app-tab-bar;
+}
+[data-view-transition='settings-nav'] {
+  view-transition-name: settings-nav;
+}
+::view-transition-group(*.page),
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(*.page) {
+  animation: var(--motion-fast) var(--ease-standard) both page-fade-out;
+}
+::view-transition-new(*.page) {
+  animation: var(--motion-base) var(--ease-standard) both page-fade-in;
+}
+::view-transition-group(app-header),
+::view-transition-old(app-header),
+::view-transition-new(app-header),
+::view-transition-group(app-tab-bar),
+::view-transition-old(app-tab-bar),
+::view-transition-new(app-tab-bar),
+::view-transition-group(settings-nav),
+::view-transition-old(settings-nav),
+::view-transition-new(settings-nav) {
+  animation: none;
+}
+/*
+ * 動かさないと古い絵と新しい絵が切り替わりの間ずっと不透明のまま重なり、地が透明なメニュー（イマーシブのホーム）では
+ * 下から前の画面の暗い地が透け、終わった瞬間に消えてガクッと変わる。古い絵は出さず、新しいほうだけを見せる
+ */
+::view-transition-old(app-header),
+::view-transition-old(app-tab-bar),
+::view-transition-old(settings-nav) {
+  display: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * 滑る選択の地とつながる遷移（docs/design/immersive-mode.md §1・§2、motion.md §7）。
+ * 名前の付いた要素は`components/Glide.tsx`の`Glide`・`Morph`（ReactのViewTransitionが、画面の移動のときだけ名前を付ける）。
+ * 時間はトークン（動きを減らす設定では0になり、移動せずに切り替わる）。
+ * 画像は枠いっぱいに伸ばす（選んでいる地は単色なので、幅が違っても高さがはみ出さない）
+ */
+::view-transition-group(*.glide) {
+  animation-duration: var(--motion-glide);
+  animation-timing-function: var(--ease-standard);
+}
+::view-transition-old(*.glide),
+::view-transition-new(*.glide) {
+  height: 100%;
+  animation-duration: var(--motion-glide);
+}
+::view-transition-group(*.morph) {
+  animation-duration: var(--motion-morph);
+  animation-timing-function: var(--ease-standard);
+  overflow: clip;
+}
+::view-transition-old(*.morph),
+::view-transition-new(*.morph) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: var(--motion-morph);
+}
+
+/*
+ * 順に現れる（ホームのバナー・タイル・行、録画一覧の行）。要素に`rise`を付け、番号を`--rise-i`で渡す（`lib/rise.ts`）。
+ * 10番目までは番号に応じて間隔を空け、それ以降は同時に現れる。実行されるのは要素が作られたとき（ページに入ったときと、
+ * 分類を変えたとき）のみ。自動の更新は要素を作り直さないので動かない（motion.md §5）。終わったあとに`transform`を残さない
+ */
+.rise {
+  animation: var(--motion-rise) var(--ease-out) backwards rise-in;
+  animation-delay: calc(min(var(--rise-i, 0), 10) * var(--motion-stagger));
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise-shift));
+  }
+}
+
+/*
+ * 知らせ（イマーシブ。docs/design/immersive-mode.md §3.8）。
+ * 操作の結果の文（`data-toast`を付けた、成功の`data-tone="ok"`のもの。設定の保存、予約）は、イマーシブでは
+ * 画面の右下（スマホは下のタブの上）に、下から現れて数秒後に消えるトースト通知になる。チェックが弾んで描かれる。
+ * 失敗の文はトースト通知にせず、その場に残す。自動の更新では出ない（操作の結果のみが持つ）。
+ * 場所を固定にするので、置き場所のインラインの`position`（貼り付き）より優先させる
+ */
+:root[data-mode='immersive'] [data-toast][data-tone='ok'] {
+  position: fixed !important;
+  inset: auto var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom)) auto !important;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: min(32em, calc(100vw - 2 * var(--space-4)));
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--color-band-strong);
+  color: var(--color-on-action);
+  font-size: var(--text-small);
+  line-height: 1.6;
+  box-shadow: 0 14px 30px rgb(26 29 35 / 24%);
+  animation:
+    toast-in var(--motion-rise) var(--ease-standard) both,
+    toast-out var(--motion-base) var(--ease-standard) 3400ms forwards;
+}
+:root[data-mode='immersive'] [data-toast][data-tone='ok']::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 11px;
+  margin: 0 4px 3px 2px;
+  border: solid currentcolor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+  animation: toast-check var(--motion-pop) var(--ease-out) backwards;
+}
+@media (max-width: 720px) {
+  :root[data-mode='immersive'] [data-toast][data-tone='ok'] {
+    inset: auto var(--space-4)
+      calc(var(--size-tabbar) + var(--space-3) + env(safe-area-inset-bottom)) var(--space-4) !important;
+    width: auto;
+    max-width: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(2 * var(--motion-rise-shift)));
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes toast-check {
+  from {
+    transform: rotate(45deg) scale(0.4);
+  }
+  60% {
+    transform: rotate(45deg) scale(1.25);
+  }
+}
+
+/* 選んでいる項目の地（Glide）。親の角丸と色（--glide-bg）に合わせ、文字の後ろに置く */
+.glide {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--glide-bg, transparent);
+  pointer-events: none;
+}
+:where(:has(> .glide)) {
+  position: relative;
+  isolation: isolate;
+}

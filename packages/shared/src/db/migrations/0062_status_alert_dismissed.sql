@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "dismissed_status_alerts" jsonb DEFAULT '[]'::jsonb NOT NULL;

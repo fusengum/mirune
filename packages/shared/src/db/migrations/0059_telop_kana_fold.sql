@@ -1,0 +1,1 @@
+CREATE INDEX "caption_lines_telop_fold_trgm_idx" ON "caption_lines" USING gin ((translate("norm", 'ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶ', 'あいうえおつやゆよわかけアイウエオツヤユヨワカケ')) gin_trgm_ops) WHERE "caption_lines"."source" = 'telop';

@@ -1,0 +1,7 @@
+/* 「残す」と同じ枠（KeepButton.module.css）のまま、文字を一段薄くして目立たせない副ボタンにする */
+.button.button {
+  color: var(--color-text-sub);
+}
+.button.button:hover:not(:disabled) {
+  color: var(--color-danger);
+}

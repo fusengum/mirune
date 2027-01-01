@@ -1,0 +1,91 @@
+/* 地デジ・BS・CSの切り替え。番組表の種類のチップ（app/guide/page.module.css）と同じ値の形 */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+  padding: 6px var(--space-3);
+  border-radius: calc(16px * var(--ui-scale));
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-body);
+  font: inherit;
+  font-size: var(--text-caption);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--color-text);
+}
+.chip:active {
+  transform: scale(var(--press-scale));
+}
+.chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.chip[aria-current='true'],
+.chip[aria-selected='true'] {
+  background: var(--color-band-strong);
+  border-color: var(--color-band-strong);
+  color: var(--color-on-action);
+}
+
+.note {
+  font-size: var(--text-badge);
+  opacity: 0.8;
+}
+
+/* 異常のある種類。赤（録画が止まっている局）と注意（ドロップかエラー）。色に加えて記号も付ける */
+.chip[data-mark='danger'] {
+  border-color: var(--color-danger);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-weight: 700;
+}
+.chip[data-mark='danger'][aria-current='true'],
+.chip[data-mark='danger'][aria-selected='true'] {
+  background: var(--color-danger-fill);
+  color: var(--color-on-action);
+}
+.chip[data-mark='warn'] {
+  border-color: var(--color-broadcast-text);
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+  font-weight: 700;
+}
+.chip[data-mark='warn'][aria-current='true'],
+.chip[data-mark='warn'][aria-selected='true'] {
+  background: var(--color-broadcast-text);
+  color: var(--color-broadcast-bg);
+}
+
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-badge);
+  line-height: 1;
+}
+.chip[data-mark='danger'] .glyph {
+  min-width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--color-danger-fill);
+  color: var(--color-on-action);
+}
+.chip[data-mark='danger'][aria-current='true'] .glyph,
+.chip[data-mark='danger'][aria-selected='true'] .glyph {
+  background: var(--color-on-action);
+  color: var(--color-danger-fill);
+}

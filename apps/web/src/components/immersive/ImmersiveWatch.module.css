@@ -1,0 +1,199 @@
+/*
+ * イマーシブの再生画面の外枠（docs/design/immersive-mode.md §19）。
+ * PC：映像が画面いっぱい、右の面（幅400px）を開くと映像を左に縮める。
+ * スマホの縦：映像を上に固定し、その下に番組名・操作・タブ（面は常に出す）。横（全画面）は面を置かない。
+ * 「縦」は幅900px以下の縦向き、「横」は低い画面の横向きのタッチ端末。Player.module.cssの同じ名前の区分と揃える
+ */
+
+.frame {
+  display: flex;
+  height: 100dvh;
+  background: #000;
+  color: var(--color-text);
+}
+
+.main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- 右の面（PC） ---- */
+
+.panel {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  width: 400px;
+  min-height: 0;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border-soft);
+}
+.panelOpen .panel {
+  display: flex;
+  animation: panel-in var(--motion-slow) var(--ease-standard) both;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.tabBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) 0 var(--space-5);
+  background: var(--color-surface);
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.tab {
+  min-height: var(--size-control);
+  padding: 0 var(--space-2);
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-action-text);
+  color: var(--color-text);
+  font-weight: 700;
+}
+.tab:focus-visible,
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--color-row-hover);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* PCの面：「番組情報」のタブでのみ、番組名と操作の行を出す */
+.headOff {
+  display: none;
+}
+.headBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+/*
+ * 面の中のカード（同じシリーズ・場面を検索する）。面そのものが札なので、カードの枠と余白は外す。
+ * タブの名前と同じ見出しは、カードの中に残す
+ */
+.tabPanel > section {
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+.tabPanel[hidden] {
+  display: none;
+}
+
+/* ---- スマホの縦：映像を上に固定し、下に番組名・操作・タブ ---- */
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .frame {
+    flex-direction: column;
+    /* ノッチの上は黒のまま */
+    padding-top: env(safe-area-inset-top);
+    box-sizing: border-box;
+  }
+  .main {
+    flex: none;
+    /* 映像の枠（Player.module.cssの.stage）が16:9。操作の札は映像の下にはみ出して重なる */
+    position: relative;
+    z-index: 2;
+  }
+  .panel {
+    display: flex;
+    flex: 1 1 0;
+    width: auto;
+    border-left: none;
+    background: var(--color-bg);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: none;
+  }
+  .scroll {
+    display: contents;
+  }
+  .headBlock,
+  .headOff {
+    display: flex;
+    order: 0;
+    padding: var(--space-4) var(--space-4) 0;
+    margin-bottom: 0;
+  }
+  .tabBar {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: var(--space-4) var(--space-4) 0;
+    padding: 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+  .close {
+    display: none;
+  }
+  .tabPanel {
+    order: 2;
+    padding: var(--space-3) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+  .tabPanel[hidden] {
+    display: none;
+  }
+}
+
+/* ---- スマホの横（全画面）：面は置かない ---- */
+
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  .panelOpen .panel,
+  .panel {
+    display: none;
+  }
+}

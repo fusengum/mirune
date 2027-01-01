@@ -1,0 +1,188 @@
+/*
+ * ホーム。上から、大きなメニュー、入口の区画。
+ * 色・大きさはtokens.cssの変数のみ。
+ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* 全録する局がないときの案内 */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-broadcast-bg);
+  color: var(--color-broadcast-text);
+  font-size: var(--text-small);
+  line-height: 1.7;
+}
+.noticeLink {
+  font-weight: 700;
+  color: inherit;
+}
+
+/* 大きなメニュー（丸い印と名前の、横長の札） */
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: calc(96px * var(--ui-scale));
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+.menuItem:active {
+  transform: scale(var(--press-scale));
+}
+.menuItem:hover {
+  background: var(--color-row-hover);
+  color: var(--color-text);
+}
+
+.menuIcon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(56px * var(--ui-scale));
+  height: calc(56px * var(--ui-scale));
+  border-radius: 50%;
+  background: var(--home-icon-settings-bg);
+  color: var(--home-icon-settings);
+}
+.menuIcon svg {
+  width: calc(28px * var(--ui-scale));
+  height: calc(28px * var(--ui-scale));
+}
+.menuItem[data-menu='guide'] .menuIcon {
+  background: var(--home-icon-guide-bg);
+  color: var(--home-icon-guide);
+}
+.menuItem[data-menu='programs'] .menuIcon {
+  background: var(--home-icon-list-bg);
+  color: var(--home-icon-list);
+}
+.menuItem[data-menu='search'] .menuIcon {
+  background: var(--home-icon-search-bg);
+  color: var(--home-icon-search);
+}
+.menuItem[data-menu='recommend'] .menuIcon {
+  background: var(--color-nav-active);
+  color: var(--color-link);
+}
+
+.menuText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menuTitle {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+.menuNote {
+  font-size: var(--text-caption);
+  color: var(--color-text-sub);
+}
+
+/* 入口の区画 */
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+}
+.entryTitle {
+  font-size: var(--text-heading-sub);
+  font-weight: 700;
+}
+.entryLinks {
+  margin-left: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* よく視聴するシリーズの行（おすすめの画面と同じ行。行ごとに枠があるので、まとめの枠は付けない） */
+.seriesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 720px) {
+  .page {
+    gap: var(--space-4);
+    padding-top: var(--space-3);
+  }
+  .notice {
+    margin: 0 var(--space-4);
+  }
+  .menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+  }
+  /* 5つめが1枚だけ残るときは、幅いっぱいに置く */
+  .menuItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .menuItem {
+    min-height: 0;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+  .menuIcon {
+    width: 44px;
+    height: 44px;
+  }
+  .menuIcon svg {
+    width: 22px;
+    height: 22px;
+  }
+  .menuTitle {
+    font-size: var(--text-body);
+  }
+  .menuNote {
+    font-size: 11px;
+  }
+  .entry {
+    gap: 0;
+  }
+  .entryHead {
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-row-line);
+  }
+  .entryTitle {
+    font-size: 17px;
+  }
+}

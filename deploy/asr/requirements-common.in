@@ -1,0 +1,8 @@
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+# PyAV 19ではfaster-whisperが音声を開けない。15.1.0に固定する
+av==15.1.0
+pykakasi==2.3.0
+# テロップのOCR（docs/design/transcript-search.md §8.1）。モデルは取得して渡す（ocr.lock）ので、RapidOCRには取得させない
+rapidocr==3.10.0
+opencv-python-headless==5.1.0.95

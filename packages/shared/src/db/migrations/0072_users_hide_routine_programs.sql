@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "hide_routine_programs" boolean DEFAULT true NOT NULL;
