@@ -18,7 +18,6 @@ stages:
   - image
   - perf
   - release
-  - pages
 
 default:
   image: node:22-bookworm
@@ -416,23 +415,3 @@ release:
         - name: SHA256SUMS
           url: ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/${RELEASE_VERSION}/SHA256SUMS
           link_type: package
-
-# 紹介ページ（site/）をGitLab Pagesに公開する（GitLabのインスタンスでPagesを有効にしてあるとき）。
-# mainでsite/が変わったときのみ。GitHubでは.github/workflows/pages.ymlが同じことをする
-pages:
-  stage: pages
-  interruptible: false
-  image: alpine:3.21
-  needs: []
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      changes:
-        - site/**/*
-        - .gitlab-ci.yml
-  script:
-    - mkdir -p public
-    - cp -R site/. public/
-    - rm -f public/README.md
-  artifacts:
-    paths:
-      - public

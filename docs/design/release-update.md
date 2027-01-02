@@ -135,7 +135,6 @@
 
 - タグ`v*`のpushで動作する。`tools/release-assets.sh`で成果物を作成し、`gh release create`でリリースを作成して成果物を添付する。権限は`contents: write`のみ（既定の`GITHUB_TOKEN`。外のトークンを置かない）。
 - `release-check`と同じ確認を、最初の手順で行う。
-- `.github/workflows/pages.yml`と同じ位置づけ（GitLabの定義と同じことを、GitHubの側でも行う）。
 
 ## 5. 新しいバージョンの確認
 
