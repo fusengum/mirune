@@ -202,7 +202,7 @@ IntelもAMDもVA-APIにする。`StreamEncoder`の`'vaapi'`が、画面の「QSV
 | IntelかAMDのGPUのWindowsのPC（任意） | WSL2のd3d12のVA-API（§4.4） |
 
 - どのマシンでも、放送の録画（地デジのTS。受信の乱れのあるものを含む）を持ち込んで確認する。合成の映像では、乱れの後の時刻の逆転や`avhw`の読み取りの失敗が発生しない。
-- GPUのある機種での確認には、`deploy/gpu-check/`（`run.sh`、`inside.sh`、`Dockerfile`）と手順書`docs/runbook/gpu-check.md`を使用する。Dockerのみで動作し、機種に合わせて`intel`または`amd`のイメージをbuildして、`vainfo`、`--check-hw`、`--check-features`、tsreplaceの一括と2段階の変換、ffmpegのVA-API（H.264とHEVC、各レート制御、インターレース解除）を合成の映像で実行し、1つのtar.gzに集約する。ホスト名・ユーザー名・IPアドレス・MACアドレスは伏せる。道具のバージョンとSHA-256はworkerのイメージと同じで、食い違いは`deploy/install/gpu-check.test.ts`が検出する。`--image`で、Miruneのイメージも使用できる。
+- GPUのある機種での確認には、`deploy/gpu-check/`（`run.sh`、`inside.sh`、`Dockerfile`）と手順書（同じフォルダの`README.md`）を使用する。Dockerのみで動作し、機種に合わせて`intel`または`amd`のイメージをbuildして、`vainfo`、`--check-hw`、`--check-features`、tsreplaceの一括と2段階の変換、ffmpegのVA-API（H.264とHEVC、各レート制御、インターレース解除）を合成の映像で実行し、1つのtar.gzに集約する。ホスト名・ユーザー名・IPアドレス・MACアドレスは伏せる。道具のバージョンとSHA-256はworkerのイメージと同じで、食い違いは`deploy/install/gpu-check.test.ts`が検出する。`--image`で、Miruneのイメージも使用できる。
 - 引数の組み立て、イメージのビルド、検出と選び方、インストーラーの見分け、ソフトウェアの変換と切り替えは、実機のGPUがなくても試験できる。
 
 ## 9. 作る段

@@ -2,7 +2,7 @@
 # IntelまたはAMDのGPUのLinuxマシンで、変換と再生の試し（docs/design/encoders.md §9）を1本のコマンドで行い、
 # 結果を1つのファイル（gpu-check-result-<日時>.tar.gz）にまとめる。Miruneは要らず、Dockerだけで動く。
 #   ./run.sh [--vendor intel|amd] [--node /dev/dri/renderD128] [--image <既存のイメージ>] [--out <出力先のディレクトリ>]
-# 手順は docs/runbook/gpu-check.md。ホスト名、IPアドレス、ユーザー名、MACアドレスは、結果に含めない（最後に伏せる）。
+# 手順は deploy/gpu-check/README.md。ホスト名、IPアドレス、ユーザー名、MACアドレスは、結果に含めない（最後に伏せる）。
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)

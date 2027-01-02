@@ -15,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { linkRealTools, repoRoot, testShell } from './harness';
 
 /*
- * IntelとAMDの実機で確かめるための道具（deploy/gpu-check。docs/runbook/gpu-check.md）。
+ * IntelとAMDの実機で確かめるための道具（deploy/gpu-check。deploy/gpu-check/README.md）。
  * - 入れる道具のバージョンとSHA-256が、workerのイメージ（deploy/worker/Dockerfile）と食い違わない
  * - run.shとinside.shの構文、ヘルプ、引数の確認
  * - inside.shが、作り物の道具でも最後まで通り、結果の表が崩れない（実機のない環境での確認）
