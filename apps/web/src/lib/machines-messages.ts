@@ -354,7 +354,7 @@ export function importedText(result: ImportResult): string {
   return reserve === null ? head : `${head}${reserve}`;
 }
 
-/* カードリーダー（設定「マシンとチューナー」。docs/design/paid-channels-remote-card.md §3.5） */
+/* カードリーダー（設定「マシンとチューナー」。docs/design/paid-channels.md §3.5） */
 
 export const CARD_TITLE = 'カードリーダー';
 export const CARD_STATE_LABEL = '状態';

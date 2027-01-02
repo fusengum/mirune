@@ -6,7 +6,7 @@
  * 2. 見られるか：有料の局を数秒受けて、局の映像と音声に暗号が残るか。残れば、全録のmirakc Aのカードで
  *    契約のないECMになるかを確かめる（mirakc Aのentrypointのcheck-contract）。
  *
- * @see docs/design/paid-channels-remote-card.md §2.2
+ * @see docs/design/paid-channels.md §2.2
  * @module
  */
 import { TSReader } from '../playback/ts-reader';
@@ -162,7 +162,7 @@ export function judgeContract(
  * 今回の結果と前の値から、記録する値を決める。届いた時点で解けた（ok）が、前の値がcardなら、cardのままにする。
  * 前の値がcardでもokでもなければ、okにしない（無料の放送の時間帯と見分けられないため）。
  * cardの中継器は受信コマンドの中でカードを通すので、届いた時点で解けて見える
- * （docs/design/paid-channels-remote-card.md §3.6）。
+ * （docs/design/paid-channels.md §3.6）。
  * 分からなければ前の値のまま。ただし、カードかカードリーダーが変わったあと（cardChanged）は、前のカードの「見られない」（none）を
  * 引き継がず、分からない（null）にする。cardは引き継ぐ（受信コマンドでカードを通している中継器の設定を、確かめられなかっただけで
  * 外さないため。新しいカードで見られなければ、次に確かめたときにnoneになる）。

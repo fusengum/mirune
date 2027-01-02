@@ -1,6 +1,6 @@
 #!/bin/sh
 # 暗号のまま録られた録画を、カードで解き直す（entrypoint が読み込む。POSIX sh）。
-# docs/design/paid-channels-remote-card.md §6。
+# docs/design/paid-channels.md §6。
 #
 # 要求：状態ディレクトリの redecode（id=<英数字とハイフン>）。worker（変換のジョブ）は、状態ディレクトリに名前付きパイプ
 # redecode-<id>.in と redecode-<id>.out を作ってから要求を置く。entrypoint が受けて要求を消し（受けた合図）、復号器

@@ -665,7 +665,7 @@
   flex: 1 1 20em;
 }
 
-/* 契約していないため見られない有料の局の印「￥」（paid-channels-remote-card.md §2.4。番組表と同じ形） */
+/* 契約していないため見られない有料の局の印「￥」（paid-channels.md §2.4。番組表と同じ形） */
 .unwatchable {
   display: inline-block;
   min-width: 1.5em;

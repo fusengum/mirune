@@ -3,7 +3,7 @@
  *
  * カードリーダーの確認のタスク（check-card-reader）の様子から決める（docs/design/tuner-pc-decode.md §5.1）。
  *
- * @see docs/design/paid-channels-remote-card.md §3.5
+ * @see docs/design/paid-channels.md §3.5
  * @module
  */
 import type { SetupTaskView } from '@mirune/shared/domain';

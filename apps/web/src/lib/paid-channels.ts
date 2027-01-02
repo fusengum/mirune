@@ -5,7 +5,7 @@
  * 解けて届いた局（ok）は見分けられないので、どちらも「見られる」にする（予約・視聴の受信から確かめた局は、
  * カードで解けても ok になるため）。
  *
- * @see docs/design/paid-channels-remote-card.md §2.7
+ * @see docs/design/paid-channels.md §2.7
  * @module
  */
 

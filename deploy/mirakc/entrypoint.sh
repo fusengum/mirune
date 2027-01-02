@@ -161,7 +161,7 @@ process_alive() {
   return 0
 }
 
-# pcscd を止めて起動し直す。コンテナの中の pcscd は udev がなく、起動したあとに挿した（usbipd で渡した、挿し直した）
+# pcscd を止めて起動し直す。コンテナの中の pcscd は udev がなく、起動したあとに挿した（挿し直した）
 # カードリーダーを拾わない。起動し直せば、いま見えているリーダーを読み直す。
 # mirakc は止めない。動いている復号器は止める（stop_decoders）
 restart_pcscd() {
@@ -204,7 +204,7 @@ stop_decoders() {
 # （予約・視聴の番組情報のジョブが有料の局を調べられず、予約を録れなかった）。
 # pcscd をもう一度起動し直すと直った。番組が終わって変換するまで気づけないので、ここで2分ごとに確かめ、
 # 2回続けて初期化に失敗したら起動し直す（同じ原因で起こし直し続けないよう、30分に1回まで）。
-# カードを使っているとき（このコンテナに復号器がいる、LAN越しのカードを選んでいる）のみ確かめる
+# カードを使っているとき（このコンテナに復号器がいる）のみ確かめる
 CARD_PROBE_INTERVAL="${CARD_PROBE_INTERVAL:-120}"
 CARD_PROBE_TIMEOUT="${CARD_PROBE_TIMEOUT:-10}"
 CARD_PROBE_COOLDOWN="${CARD_PROBE_COOLDOWN:-1800}"
@@ -269,9 +269,9 @@ follow_shared_pcscd() {
 handle_pcscd_request() {
   # 初期設定の「カードリーダーの確認」の要求もここで受ける（card-reader.sh。mirakc が動いている間も、チューナー別のmirakcの形でも通る）
   handle_card_reader_request
-  # 有料の局をカードで確かめる要求（contract-check.sh。docs/design/paid-channels-remote-card.md §2.2）
+  # 有料の局をカードで確かめる要求（contract-check.sh。docs/design/paid-channels.md §2.2）
   [ "$PCSCD" != 1 ] || handle_contract_request
-  # 暗号のまま録られた録画の解き直しの要求（redecode.sh。docs/design/paid-channels-remote-card.md §6）
+  # 暗号のまま録られた録画の解き直しの要求（redecode.sh。docs/design/paid-channels.md §6）
   [ "$PCSCD" != 1 ] || handle_redecode_request
   # このマシンのチューナーの一覧とチャンネルのスキャンの要求（scan.sh。coordinatorは全録のmirakc Aにだけ置く）
   handle_isdb_scan_request

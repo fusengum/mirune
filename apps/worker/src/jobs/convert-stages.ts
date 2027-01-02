@@ -935,7 +935,7 @@ export async function prepareClassicSource(
   deps.signal?.throwIfAborted();
 
   // 3a 暗号のまま録られていたら、全録のカードで解き直してから検査し直す
-  // （docs/design/paid-channels-remote-card.md §6）。解き直しを頼めないマシン（追加の変換マシン）は、失敗にする
+  // （docs/design/paid-channels.md §6）。解き直しを頼めないマシン（追加の変換マシン）は、失敗にする
   if (undecoded(source) && deps.redecode !== undefined) {
     const redecode = deps.redecode;
     const redecoded = await stage('redecode', async () => {

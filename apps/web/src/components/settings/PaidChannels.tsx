@@ -1,7 +1,7 @@
 /**
  * カードリーダーの欄の「見られる有料の局」。
  *
- * @see docs/design/paid-channels-remote-card.md §2.7
+ * @see docs/design/paid-channels.md §2.7
  * @module
  */
 

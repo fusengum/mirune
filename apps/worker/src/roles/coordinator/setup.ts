@@ -495,7 +495,7 @@ async function scanChannels(
     found[c.type] += 1;
     withServices.add(`${c.type}${c.channel}`);
   }
-  // BS・CSの局があれば、全録の局を選ぶ前に有料の局を見られるかを確かめる（docs/design/paid-channels-remote-card.md §2.3）
+  // BS・CSの局があれば、全録の局を選ぶ前に有料の局を見られるかを確かめる（docs/design/paid-channels.md §2.3）
   if (found.BS + found.CS > 0) await enqueueChannelAccess(deps, 'import');
   return {
     kind: 'scan-channels',

@@ -113,7 +113,7 @@ export interface SettingsChannel {
   measuredGbPerHour: number | null;
   /** 実際に変換した番組から求めた画質ごとのGB/時（直近30日）。なければnullで既定値 */
   measuredConverted: ConvertedRates | null;
-  /** 契約していないため見られない有料の局（「￥」。docs/design/paid-channels-remote-card.md §2.4） */
+  /** 契約していないため見られない有料の局（「￥」。docs/design/paid-channels.md §2.4） */
   unwatchable?: boolean;
   /** 見られるかを最後に確かめた日時 */
   accessCheckedAt?: Date | null;

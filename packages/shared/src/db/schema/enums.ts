@@ -34,7 +34,7 @@ export const storageKinds = ['ring', 'archive'] as const;
 /** 放送の種類。GR（地デジ）、BS、CS */
 export const channelTypes = ['GR', 'BS', 'CS'] as const;
 /**
- * 有料の局を見られるか（docs/design/paid-channels-remote-card.md §2.2）。ok：届いた時点で暗号がない、
+ * 有料の局を見られるか（docs/design/paid-channels.md §2.2）。ok：届いた時点で暗号がない、
  * card：録画サーバーのカードを通せば見られる（マシン側で復号するマシンの、契約のない有料の局）、none：契約していないため見られない
  */
 export const channelAccesses = ['ok', 'card', 'none'] as const;

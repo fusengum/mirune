@@ -16,8 +16,8 @@
  * - 排他：Redisのロックで同時に1つだけ。局ロゴの収集とBのチューナーを取り合わないよう、そのロックも持つ
  * - 失敗：受けられなかった中継器は「確認できない」にして、次の回に確かめる。確かめ全体は上限の時間で終える
  *
- * @see docs/design/paid-channels-remote-card.md §2.2
- * @see docs/design/paid-channels-remote-card.md §2.3
+ * @see docs/design/paid-channels.md §2.2
+ * @see docs/design/paid-channels.md §2.3
  * @see docs/design/tuner-pc-decode.md §3.5
  * @module
  */

@@ -4,7 +4,7 @@
  * 「ECM」「free_CA_mode」「スクランブル」は画面に出さない。
  * 設定の「マシンとチューナー」のカードリーダーの欄の「視聴できる有料の局」の文言も含む。
  *
- * @see docs/design/paid-channels-remote-card.md §2.6
+ * @see docs/design/paid-channels.md §2.6
  * @see docs/design/ui-wording.md
  * @module
  */

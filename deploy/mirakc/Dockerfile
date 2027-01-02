@@ -9,7 +9,7 @@
 # jq は、entrypoint が記録（data-file）を検査するのに使う（壊れた記録で全局の録画が止まらないように）。
 # mirakc は 3.4.92-debian を index の digest で固定している。
 
-# 復号器が、同じカードを使うほかの処理を止めないようにする小さな包み（deploy/mirakc/b25-select.c。docs/design/paid-channels-remote-card.md §3.7）。
+# 復号器が、同じカードを使うほかの処理を止めないようにする小さな包み（deploy/mirakc/b25-select.c。docs/design/paid-channels.md §3.7）。
 # 実行の段（mirakcのイメージ。Debian 13）と同じDebian 13で作る
 FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS b25select
 RUN apt-get update \

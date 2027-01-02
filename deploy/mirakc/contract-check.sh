@@ -1,5 +1,5 @@
 #!/bin/sh
-# 有料の局をカードで確かめる（entrypoint が読み込む。POSIX sh）。docs/design/paid-channels-remote-card.md §2.2。
+# 有料の局をカードで確かめる（entrypoint が読み込む。POSIX sh）。docs/design/paid-channels.md §2.2。
 #
 # 要求：状態ディレクトリの check-contract（id=<英数字とハイフン>）。coordinator は、受けた数秒分の放送を
 # 状態ディレクトリの contract-<id>.ts に置いてから要求を置く。entrypoint が受けて消し、復号器

@@ -447,7 +447,7 @@ export const logosPayloadSchema = z.object({
 /** logosキューのペイロード */
 export type LogosPayload = z.infer<typeof logosPayloadSchema>;
 
-/** channel-accessキュー（有料の局を見られるかの確かめ。docs/design/paid-channels-remote-card.md §2.3）のペイロード。きっかけ：局の取り込み、毎週、設定の手動 */
+/** channel-accessキュー（有料の局を見られるかの確かめ。docs/design/paid-channels.md §2.3）のペイロード。きっかけ：局の取り込み、毎週、設定の手動 */
 export const channelAccessPayloadSchema = z.object({
   /** card：カードかカードリーダーが変わった（カードリーダーの確認で分かった） */
   reason: z.enum(['import', 'weekly', 'manual', 'card']),

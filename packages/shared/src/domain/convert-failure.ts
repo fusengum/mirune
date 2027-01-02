@@ -66,7 +66,7 @@ export const COPY_FILE_GONE = '残した番組の写しのファイルがない�
 
 /**
  * 暗号のまま録られた保存先のDRを解き直して置き換えたとき、暗号のままの元を同じ場所に残す名前の後ろ
- * （`<DRのファイル名>.scrambled.bak`。docs/design/paid-channels-remote-card.md §6.4）。DRを削除するときに一緒に削除する
+ * （`<DRのファイル名>.scrambled.bak`。docs/design/paid-channels.md §6.4）。DRを削除するときに一緒に削除する
  */
 export const SCRAMBLED_BACKUP_SUFFIX = '.scrambled.bak';
 

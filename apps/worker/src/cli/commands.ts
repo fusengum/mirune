@@ -131,7 +131,7 @@ export interface Context {
   print: (line: string) => void;
   /** 局ロゴを集める依頼をworkerのキューに積む（電波ごと）。キューにつなげない環境では未指定 */
   enqueueLogos?: (transportGroups: string[]) => Promise<void>;
-  /** 有料の局の確かめをworkerに頼む（docs/design/paid-channels-remote-card.md §2.3） */
+  /** 有料の局の確かめをworkerに頼む（docs/design/paid-channels.md §2.3） */
   enqueueChannelAccess?: (priority: number | null) => Promise<void>;
   /** 設定の反映の依頼（mirakc-config）を積む（delayMs後に反映）。置き換えた版の依頼は取り下げる。キューにつなげない環境では未指定 */
   enqueueMirakcConfig?: (

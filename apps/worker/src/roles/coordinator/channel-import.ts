@@ -257,7 +257,7 @@ export async function importChannels(
     };
   });
 
-  // BS・CSの局が増えたら、有料の局を見られるかを確かめる（docs/design/paid-channels-remote-card.md §2.3）
+  // BS・CSの局が増えたら、有料の局を見られるかを確かめる（docs/design/paid-channels.md §2.3）
   if (out.added.BS + out.added.CS > 0) await enqueueChannelAccess(deps, 'import');
 
   if (out.revision === null) {

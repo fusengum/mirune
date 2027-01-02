@@ -1,6 +1,6 @@
 /*
  * 復号器（arib-b25-stream-test）が、同じカードを使うほかの処理（全録の復号器、有料の局の確かめ、暗号のまま録られた録画の
- * 解き直し）を止めないようにする小さな包み（LD_PRELOADで読み込む）。docs/design/paid-channels-remote-card.md §3.7。
+ * 解き直し）を止めないようにする小さな包み（LD_PRELOADで読み込む）。docs/design/paid-channels.md §3.7。
  *
  * libaribb25は、つなぐのに失敗すると SCardDisconnect(…, SCARD_RESET_CARD) でカードをリセットする。リセットされると、
  * 同じカードを使っているほかの復号器は、そのあとの送信がすべて SCARD_W_RESET_CARD になり、つなぎ直さないので

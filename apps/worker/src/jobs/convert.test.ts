@@ -371,7 +371,7 @@ describe('runConvert', () => {
     });
   });
 
-  describe('暗号のまま録られた録画の解き直し（docs/design/paid-channels-remote-card.md §6）', () => {
+  describe('暗号のまま録られた録画の解き直し（docs/design/paid-channels.md §6）', () => {
     const scrambled = () =>
       buildTs({ videoPackets: 800, audioPackets: 200, dataPackets: 100, scrambledVideo: true });
     const clean = () => buildTs({ videoPackets: 800, audioPackets: 200, dataPackets: 100 });

@@ -22,7 +22,7 @@ export const queueNames = {
   retention: 'retention',
   health: 'health',
   logos: 'logos',
-  /** 有料の局を見られるかの確かめ（docs/design/paid-channels-remote-card.md §2.3）。coordinatorが1本ずつ */
+  /** 有料の局を見られるかの確かめ（docs/design/paid-channels.md §2.3）。coordinatorが1本ずつ */
   channelAccess: 'channel-access',
   backup: 'backup',
   /** 新しいバージョンの確認（docs/design/release-update.md §5.3）。coordinatorが1本ずつ */

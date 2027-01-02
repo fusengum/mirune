@@ -622,7 +622,7 @@ export function createCoordinator(options: CoordinatorOptions): Coordinator {
     // 新しいバージョンの確認：取得元を設定しているときのみ（既定は1日に1回）
     await releaseSchedule.start();
 
-    // 有料の局を見られるかの確かめ：毎週月曜、メンテナンス時刻の30分後（docs/design/paid-channels-remote-card.md §2.3）
+    // 有料の局を見られるかの確かめ：毎週月曜、メンテナンス時刻の30分後（docs/design/paid-channels.md §2.3）
     await queues.channelAccess.upsertJobScheduler(
       'channel-access-weekly',
       { pattern: weeklyAccessCron(maintenanceTime), tz: 'Asia/Tokyo' },

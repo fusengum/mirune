@@ -1,7 +1,7 @@
 /**
  * 「契約を確認する」のボタンと結果。設定の「マシンとチューナー」で使用する。
  *
- * @see docs/design/paid-channels-remote-card.md §2.3
+ * @see docs/design/paid-channels.md §2.3
  * @module
  */
 'use client';

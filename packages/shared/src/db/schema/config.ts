@@ -379,7 +379,7 @@ export const channels = pgTable(
     cmDetection: boolean('cm_detection').notNull().default(true),
     /** 実測。nullなら7.5GB/時で換算する */
     measuredGbPerHour: numeric('measured_gb_per_hour', { precision: 6, scale: 2 }),
-    /** 有料の局（SDTのfree_CA_mode）。nullはまだ読んでいない（docs/design/paid-channels-remote-card.md §2.2） */
+    /** 有料の局（SDTのfree_CA_mode）。nullはまだ読んでいない（docs/design/paid-channels.md §2.2） */
     paid: boolean('paid'),
     /** 有料の局を見られるか。nullはまだ確かめていない（無料の局もnull）。noneの局に「￥」を出す */
     access: text('access', { enum: channelAccesses }),

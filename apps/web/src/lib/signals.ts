@@ -444,7 +444,7 @@ export const cmDetectRunningOf = (pending: {
 /**
  * 有料の局を視聴できるかの確かめを頼む（設定の「契約を確認する」）
  *
- * @see docs/design/paid-channels-remote-card.md §2.3
+ * @see docs/design/paid-channels.md §2.3
  */
 export async function signalChannelAccess(): Promise<void> {
   const { queues } = signals();

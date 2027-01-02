@@ -8,7 +8,7 @@
  * 呼び出す外部コマンド：mkfifo、sh（`cat`でパイプへ書く・読む）。
  * 解けたかどうかは、ここでは決めない（呼び出し側が、出てきたファイルの大きさと暗号の残りを検査する）。
  *
- * @see docs/design/paid-channels-remote-card.md §6
+ * @see docs/design/paid-channels.md §6
  * @module
  */
 import { randomUUID } from 'node:crypto';

@@ -1,7 +1,7 @@
 /**
  * カードリーダーのカード。場所、状態、「もう一度確認」を扱う。設定の「マシンとチューナー」で使用する。
  *
- * @see docs/design/paid-channels-remote-card.md §3.5
+ * @see docs/design/paid-channels.md §3.5
  * @see docs/design/tuner-pc-decode.md §5.1
  * @module
  */

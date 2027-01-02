@@ -106,7 +106,7 @@ export interface GuideChannel {
    * 画像のURLに付けて、ロゴが差し替わったらブラウザに読み直させる
    */
   logoVersion: number | null;
-  /** 契約していないため見られない有料の局（「￥」のマーカー。docs/design/paid-channels-remote-card.md §2.4） */
+  /** 契約していないため見られない有料の局（「￥」のマーカー。docs/design/paid-channels.md §2.4） */
   unwatchable?: boolean;
 }
 
