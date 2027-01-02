@@ -83,26 +83,6 @@ Describe 'ConvertTo-LinuxUserName' {
   }
 }
 
-Describe 'ConvertFrom-UsbipdState' {
-  It 'カードリーダーと、共有・接続の状態を読む' {
-    $json = @'
-{ "Devices": [
-  { "BusId": "1-3", "ClientIPAddress": null, "Description": "USB Input Device", "InstanceId": "USB\\VID_045E&PID_07B2\\5&1", "PersistedGuid": null },
-  { "BusId": "1-4", "ClientIPAddress": "192.0.2.10", "Description": "Microsoft Usbccid Smartcard Reader (WUDF), Realtek USB 2.0 Card Reader", "InstanceId": "USB\\VID_0BDA&PID_0169\\2007", "PersistedGuid": "732bdcff-0000-0000-0000-000000000000" },
-  { "BusId": null, "ClientIPAddress": null, "Description": "Disconnected", "InstanceId": "USB\\VID_1111&PID_2222\\x", "PersistedGuid": "x" }
-] }
-'@
-    $d = @(ConvertFrom-UsbipdState $json)
-    $d.Count | Should -Be 2
-    $d[0].IsCardReader | Should -BeFalse
-    $d[1].IsCardReader | Should -BeTrue
-    $d[1].VidPid | Should -Be '0bda:0169'
-    $d[1].Shared | Should -BeTrue
-    $d[1].Attached | Should -BeTrue
-  }
-  It '空なら何もない' { @(ConvertFrom-UsbipdState '').Count | Should -Be 0 }
-}
-
 Describe 'ConvertFrom-TailscaleServeJson' {
   It '設定がなければ空' {
     $p = ConvertFrom-TailscaleServeJson '{}'
@@ -301,7 +281,7 @@ Describe 'install.shに渡す答え' {
     ($a -join ' ') | Should -Match 'RING_ROOT=/srv/mirune-hdd/mirune/ring'
     ($a -join ' ') | Should -Match 'BACKUP_ROOT=/srv/mirune-hdd/mirune/backup'
     ($a -join ' ') | Should -Match 'CARD_READER=no'
-    ($a -join ' ') | Should -Not -Match 'CARD_READER=yes|CARD_REMOTE|CARD_USBIP'
+    ($a -join ' ') | Should -Not -Match 'CARD_READER=yes'
     ($a -join ' ') | Should -Match 'LOCAL_TUNERS=no'
     ($a -join ' ') | Should -Match 'GPU=nvidia'
     ($a -join ' ') | Should -Match 'ASR=no'
@@ -316,29 +296,6 @@ Describe 'install.shに渡す答え' {
     $h | Should -Match 'install\.sh --tuner-pc'
     $h | Should -Match '手順2'
     $h | Should -Match 'カードリーダー'
-  }
-}
-
-Describe '以前の版でWSLに渡したカードリーダーを戻す（Disconnect-MiruneCardReader）' {
-  BeforeEach {
-    $global:MiruneUsbipdCalls = @()
-    Mock Get-UsbipdPath { 'usbipd-stub' }
-    Mock Get-MiruneUsbDevices { @([pscustomobject]@{ BusId = '2-1'; InstanceId = 'USB\VID_0BDA&PID_0169\X'; Attached = $true }) }
-    function global:usbipd-stub { $global:MiruneUsbipdCalls += , ($args -join ' ') }
-  }
-  AfterEach { Remove-Item function:global:usbipd-stub -ErrorAction SilentlyContinue }
-  It 'Miruneがbindしたものは、detachしてunbindする。口が変わっていればInstanceIdで探し直す' {
-    Disconnect-MiruneCardReader ([pscustomobject]@{ BusId = '1-4'; InstanceId = 'USB\VID_0BDA&PID_0169\X'; BoundByMirune = $true })
-    $global:MiruneUsbipdCalls | Should -Be @('detach --busid 2-1', 'unbind --busid 2-1')
-  }
-  It 'Miruneがbindしていなければ、detachのみ' {
-    Disconnect-MiruneCardReader ([pscustomobject]@{ BusId = '1-4'; InstanceId = 'other'; BoundByMirune = $false })
-    $global:MiruneUsbipdCalls | Should -Be @('detach --busid 1-4')
-  }
-  It '記録がなければ何もしない' {
-    Disconnect-MiruneCardReader $null
-    Disconnect-MiruneCardReader ([pscustomobject]@{ Other = 1 })
-    @($global:MiruneUsbipdCalls).Count | Should -Be 0
   }
 }
 

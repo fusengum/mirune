@@ -768,14 +768,6 @@ fi
 if [ -f "$DEPLOY_DIR/.env" ] && ! grep -q '^MIRUNE_STORAGE_MARKERS=' "$DEPLOY_DIR/.env"; then
   say '情報：録画用のディスクの目印がまだ配置されていません。ディスクが外れたときに、ルートのディスクへ録画しないようにするには、./install/install.sh --regenerate-compose を実行してから、もう一度この更新を実行してください（docs/runbook/install.md の7.1）。'
 fi
-# LAN越しのカードリーダーは廃止した（docs/design/tuner-pc-decode.md §5.3）。待機のサービスの削除には管理者の権限が要るので、
-# ここでは削除せず、インストーラーの実行を案内する（目印の案内と同じ扱い）。LAN越しを使用していた環境は、カードを移すまで復号できない
-if [ -f "${UPDATE_FS_ROOT-}$CARD_USBIP_UNIT" ]; then
-  say '情報：LAN越しのカードリーダーは廃止しました。./install/install.sh --regenerate-compose で、待機のサービス（mirune-card-usbip.service）を削除してください。'
-fi
-if [ -f "$(data_dir "$DEPLOY_DIR/.env")/mirakc-a/card-remote.conf" ]; then
-  warn 'LAN越しのカードリーダーを使用する設定です。LAN越しのカードリーダーは廃止したため、この更新のあとは復号できません。カードリーダーをチューナーPCかこのマシンに接続してください（docs/runbook/install.md）。'
-fi
 IMAGES_BEFORE=$(project_image_ids)
 step_done
 

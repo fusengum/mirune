@@ -95,8 +95,7 @@ usage() {
   ASR（音声の文字起こしを追加する。yes / no。新しいインストールの既定はNVIDIAのGPUがあればyes、なければno。
     インストール済みの環境の既定は、現在の状態。--reconfigureで、あとから追加・取り外しができます）
   ASR_REMOVE_MODELS（ASR=noで取り外すとき、取得済みのモデル（約1.6 GB）も削除する。yes / no。既定はno＝残す）
-  CARD_READER（B-CASのカードリーダーの場所。yes＝このマシンに接続している / no＝使用しない。
-    LAN越しのカードリーダー（remote）は廃止しました。カードリーダーは、チューナーPCかこのマシンに接続します）
+  CARD_READER（B-CASのカードリーダーの場所。yes＝このマシンに接続している / no＝使用しない）
   LAN_ACCESS（LANから開く。yes / no）HTTP_PORT（画面のポート。既定8730）TAILSCALE_SERVE GPU_SMOKE_TEST
   INSTALL_DOCKER（不足しているときにDockerとComposeを導入し、dockerグループに追加する。yes / no）
   INSTALL_NVIDIA_TOOLKIT（不足しているときにNVIDIA Container Toolkitを導入する。yes / no）
@@ -311,7 +310,6 @@ footprint() {
   fi
   say 'システム側のファイル（インストーラーが作成したもの。アンインストールで必ず削除するもの、選択して削除するもの、残るものがあります。手順書の9）：'
   for f in /etc/systemd/system/mirune-storage-watch.service /etc/systemd/system/mirune-storage-watch.timer \
-    /etc/systemd/system/mirune-card-usbip.service /etc/modules-load.d/mirune-usbip.conf \
     /etc/systemd/system/docker.service.d/mirune-storage.conf /etc/apt/sources.list.d/docker.list \
     /etc/apt/keyrings/docker.asc /etc/apt/sources.list.d/nvidia-container-toolkit.list \
     /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg /etc/docker/daemon.json; do
@@ -738,10 +736,6 @@ check_prerequisites() {
     else
       info 'カードリーダーは接続されていません。チューナーのあるマシンで復号する構成のみ使用できます。'
     fi
-  fi
-  _cdata=$(env_get "$ENV_FILE" MIRUNE_DATA_DIR || true)
-  if card_usbip_leftover "${_cdata:-/var/lib/mirune}"; then
-    warn 'LAN越しのカードリーダーは廃止しました。待機のサービス（mirune-card-usbip.service）と接続の設定は、インストールのときに削除します。カードリーダーは、チューナーPCかこのマシンに接続してください。'
   fi
 
   # ディスク（録画用のディスクの候補は、新しく入れるときだけ。docs/design/installer.md §16）
@@ -1431,24 +1425,6 @@ A_SCAN_CHANNELS=no
 if [ "$A_LOCAL_TUNERS" = yes ] && [ "$INSTALLED" -eq 0 ] && { [ "$DET_DVB" = yes ] || [ -n "$DET_NODES" ]; }; then
   ask SCAN_CHANNELS '受信できる局をいま検出しますか？（約6分。アンテナ線をチューナーに接続してから行ってください。あとでブラウザの初期設定でも検出できます。yes / no）' yes yesno
 fi
-# LAN越しのカードリーダー（remote）は廃止した（docs/design/tuner-pc-decode.md §5）。前の答えや指定がremoteなら、noとして扱う。
-# 設定の画面でLAN越しに切り替えていた環境（card-remote.confがある）も、同じく知らせる（設定は、このあとの移行で削除する）
-if [ "$(kv_get "$PRESETS" CARD_READER)" = remote ]; then
-  PRESETS="$PRESETS
-CARD_READER=no"
-  CARD_RETIRED=1
-elif [ -z "$(kv_get "$PRESETS" CARD_READER)" ] && [ "$(kv_get "$SAVED" CARD_READER)" = remote ]; then
-  SAVED="$SAVED
-CARD_READER=no"
-  CARD_RETIRED=1
-elif [ -f "$A_DATA_DIR/mirakc-a/card-remote.conf" ]; then
-  CARD_RETIRED=1
-else
-  CARD_RETIRED=0
-fi
-if [ "$CARD_RETIRED" -eq 1 ]; then
-  warn 'LAN越しのカードリーダーは廃止しました。カードリーダーをチューナーPCかこのマシンに接続してください。'
-fi
 ask CARD_READER 'B-CASのカードリーダーはどこにありますか？（yes＝このマシンに接続している / no＝使用しない）' "$DET_CARD" cardplace
 # 予約・視聴の仕組み（mirakc-b）を使うかは、初期設定の画面で決める（ここでは聞かない）。コンテナはいつも用意し、
 # 初期設定が済むまでは待つだけで害がない。インストール済みの環境は、いまのまま（前に用意しないと答えた環境は、そのまま外れている）
@@ -1841,12 +1817,6 @@ write_state() {
   fi
 }
 
-# 廃止したLAN越しのカードリーダーの部品（待機のサービス、vhci-hcdの読み込みの設定、接続の設定）を削除する（移行。
-# docs/design/tuner-pc-decode.md §5.3）。残っていなければ何もしない。--dry-runでは表示のみ
-retire_card_usbip() {
-  remove_card_usbip "$A_DATA_DIR" "$DRY_RUN"
-}
-
 # 音声の文字起こしの追加・取り外しを、答えに合わせて行う（--reconfigureのみ。--dry-runでは表示のみ）。
 # 追加：モデルの置き場を、動作ユーザーの持ち主で作る（Dockerにrootで作らせない）。イメージのビルドと起動は ./update/update.sh
 # 取り外し：asrのコンテナを止めて外し、モデルの置き場は、聞いた答え（ASR_REMOVE_MODELS）のときだけ削除する（既定は残す）
@@ -1932,8 +1902,6 @@ if [ "$REGENERATE" -eq 1 ]; then
       LOCAL_CHANGED=1
     fi
   fi
-  # 廃止したLAN越しのカードリーダーの待機のサービスと設定を削除する（docs/design/tuner-pc-decode.md §5.3。更新のコマンドがこの実行を案内する）
-  retire_card_usbip
   if [ "$LOCAL_CHANGED" -eq 1 ] && [ "$DRY_RUN" -eq 0 ]; then
     say '全録（mirakc-a）の定義が変更される場合は、反映のために ./update/update.sh を実行してください。全録の再作成（録画が数十秒から約85秒中断します）の確認が表示されます。'
   fi
@@ -1978,7 +1946,6 @@ if [ "$INSTALLED" -eq 1 ]; then
   fi
   if [ "$ENV_CHANGED" -eq 0 ] && [ "$LOCAL_CHANGED" -eq 0 ]; then
     if [ "$DRY_RUN" -eq 0 ]; then write_state keep complete; fi
-    retire_card_usbip
     if [ "$RECONFIGURE" -eq 1 ]; then apply_asr; fi
     say ''
     say '設定ファイルは、現在の設定のままで変更されません。インストール済みです。更新は ./update/update.sh で行います。'
@@ -2033,7 +2000,6 @@ if [ "$INSTALLED" -eq 1 ]; then
     fi
   fi
   if [ "$DRY_RUN" -eq 1 ]; then
-    retire_card_usbip
     if [ "$RECONFIGURE" -eq 1 ]; then apply_asr; fi
     say ''
     say '--dry-runのため、何も変更しません。'
@@ -2043,7 +2009,6 @@ if [ "$INSTALLED" -eq 1 ]; then
   if [ "$RECONFIGURE" -eq 1 ] && [ "$roots_changed" -eq 1 ] && [ "$IS_WSL" -eq 0 ]; then
     storage_guard "$NEW_ENV" existing
   fi
-  retire_card_usbip
   if [ "$RECONFIGURE" -eq 1 ]; then apply_asr; fi
   write_state keep complete
   # 書き換える前の .envを1世代だけ残す（戻せるように。所有者のみ読み書き）
@@ -2125,7 +2090,6 @@ if [ "$DRY_RUN" -eq 1 ]; then
     say "  sudo tailscale serve --bg --https=443 http://127.0.0.1:$WEB_PORT"
   fi
   storage_guard "$NEW_ENV"
-  retire_card_usbip
   finish
 fi
 
@@ -2235,7 +2199,6 @@ done
 # --- 5b. 置き場所の目印と、Miruneの外の見張り（docs/design/installer.md §17） ----------------------------
 storage_guard "$NEW_ENV"
 ensure_resource_limits "$NEW_ENV"
-retire_card_usbip
 
 # --- 6. 設定ファイルの生成 ------------------------------------------------------
 

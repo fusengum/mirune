@@ -6,8 +6,7 @@
 # 中の処理は、Windows側の操作（WSL、ディスク、Tailscale、タスク）と、Linuxの環境の中の下ごしらえ
 # （distro/prepare.sh をLinuxの環境に渡して動かす）に分かれる。最後はLinuxの環境の中の deploy/install/install.sh に渡す。
 # 設計は docs/design/windows.md §4、手順書は docs/runbook/install-windows.md。
-# 復号はチューナーPCで行う（docs/design/tuner-pc-decode.md §6）。このPCにはチューナーもカードリーダーも接続せず、
-# usbipd-winも導入しない。usbipdの関数は、以前の版でカードリーダーをWSLに渡した環境を、Windowsに戻すためにのみ残す。
+# 復号はチューナーPCで行う（docs/design/tuner-pc-decode.md §6）。このPCにはチューナーもカードリーダーも接続しない。
 
 Set-StrictMode -Version 2.0
 
@@ -995,66 +994,6 @@ function Invoke-MiruneAddDisk {
   }
 }
 
-# --- カードリーダー（usbipd-win。以前の版で渡したものを戻すためのみ） ----------------
-
-function Get-UsbipdPath {
-  $c = Get-Command usbipd.exe -ErrorAction SilentlyContinue
-  if ($c) { return $c.Source }
-  $p = Join-Path $env:ProgramFiles 'usbipd-win\usbipd.exe'
-  if (Test-Path -LiteralPath $p) { return $p }
-  return $null
-}
-
-# usbipd stateのJSONを読む（試験しやすいように分ける）
-function ConvertFrom-UsbipdState([string]$Json) {
-  $list = @()
-  if (-not $Json -or $Json.Trim() -eq '') { return $list }
-  $j = $Json | ConvertFrom-Json
-  foreach ($d in @($j.Devices)) {
-    if (-not $d.BusId) { continue }
-    $vidpid = $null
-    if ([string]$d.InstanceId -match 'VID_([0-9A-Fa-f]{4})&PID_([0-9A-Fa-f]{4})') { $vidpid = ('{0}:{1}' -f $Matches[1], $Matches[2]).ToLowerInvariant() }
-    $desc = [string]$d.Description
-    $list += [pscustomobject]@{
-      BusId        = [string]$d.BusId
-      VidPid       = $vidpid
-      InstanceId   = [string]$d.InstanceId
-      Description  = $desc
-      Shared       = [bool]$d.PersistedGuid
-      Attached     = [bool]$d.ClientIPAddress
-      IsCardReader = ($desc -match '(?i)smart ?card|スマート ?カード|ccid|usbccid|card reader')
-    }
-  }
-  return $list
-}
-
-function Get-MiruneUsbDevices {
-  $exe = Get-UsbipdPath
-  if (-not $exe) { return @() }
-  $ErrorActionPreference = 'Continue'
-  $json = & $exe state 2>$null | Out-String
-  return ConvertFrom-UsbipdState $json
-}
-
-# 以前の版でWSLに渡したカードリーダー（state.jsonのCardReader）を、Windowsに戻す（detach。Miruneがbindしたものはunbind）。
-# 復号はチューナーPCで行うため、再インストールのときに戻して、記録を消す。起動のタスクは、記録がなければ何もしない
-function Disconnect-MiruneCardReader($Reader) {
-  if (-not $Reader -or $null -eq $Reader.PSObject.Properties['BusId'] -or -not $Reader.BusId) { return }
-  $exe = Get-UsbipdPath
-  if (-not $exe) { return }
-  $ErrorActionPreference = 'Continue'
-  $bus = [string]$Reader.BusId
-  # 差し込む口が変わっていれば、機器のID（InstanceId）から探し直す
-  $iid = $null
-  if ($null -ne $Reader.PSObject.Properties['InstanceId']) { $iid = [string]$Reader.InstanceId }
-  if ($iid) {
-    $d = @(Get-MiruneUsbDevices | Where-Object { $_.InstanceId -eq $iid })
-    if ($d.Count -eq 1) { $bus = $d[0].BusId }
-  }
-  & $exe detach --busid $bus 2>&1 | Out-Null
-  if ($null -ne $Reader.PSObject.Properties['BoundByMirune'] -and $Reader.BoundByMirune) { & $exe unbind --busid $bus 2>&1 | Out-Null }
-}
-
 # --- リポジトリ、起動のタスク、インストーラー ----------------------------------------
 
 function Copy-MiruneRepo {
@@ -1331,17 +1270,6 @@ function Invoke-MiruneInstall {
       Stop-Mirune '録画用のディスクが選ばれていません。'
     }
 
-    # 以前の版でカードリーダーをWSLに渡していたら、Windowsに戻して記録を消す（復号はチューナーPCで行う）
-    $prevCr = Get-MiruneStateValue $state 'CardReader'
-    if ($prevCr) {
-      $step = 'カードリーダー'
-      Write-MiruneLog 'カードリーダー' 'Step'
-      Disconnect-MiruneCardReader $prevCr
-      Set-MiruneStateValue $state 'CardReader' $null
-      Save-MiruneState $state
-      Write-MiruneLog 'WSLに渡していたカードリーダーを、Windowsに戻しました。復号はチューナーPCで行います（カードリーダーはチューナーPCに接続してください）。' 'Ok'
-    }
-
     $step = 'リポジトリ'
     Write-MiruneLog 'MiruneのファイルをLinuxの環境の中に用意します' 'Step'
     Copy-MiruneRepo -Distro $distro -User $user
@@ -1459,14 +1387,8 @@ function Get-MiruneInstallStatus {
   } else {
     $items += New-CheckItem 'disk' '録画用のディスク' 'todo' 'まだ用意されていません。' 'インストールの途中で、今あるドライブに作る（中身は消えません）か、空いているディスクを丸ごと使う（中身はすべて消えます）かを選びます。'
   }
-  $state = Get-MiruneState $Distro
-  # 復号はチューナーPCで行う。以前の版でWSLに渡したカードリーダーの記録が残っていれば、再インストールで戻すと知らせる
-  $cr = Get-MiruneStateValue $state 'CardReader'
-  if ($cr) {
-    $items += New-CheckItem 'card' 'カードリーダー' 'warn' '以前の版で、カードリーダーをWSLに渡しています。この版では使用しません（復号はチューナーPCで行います）。' 'もう一度インストールすると、カードリーダーをWindowsに戻します。カードはチューナーPCに接続してください。'
-  } else {
-    $items += New-CheckItem 'card' 'カードリーダー' 'info' 'このPCには不要です。復号はチューナーPCで行います（カードリーダーはチューナーPCに接続します）。'
-  }
+  # 復号はチューナーPCで行う
+  $items += New-CheckItem 'card' 'カードリーダー' 'info' 'このPCには不要です。復号はチューナーPCで行います（カードリーダーはチューナーPCに接続します）。'
   if ($st['repo']) { $items += New-CheckItem 'repo' 'Miruneのファイル（Linuxの環境の中）' 'ok' $st['repo'] }
   else { $items += New-CheckItem 'repo' 'Miruneのファイル（Linuxの環境の中）' 'todo' 'まだありません。' }
   $task = Get-ScheduledTask -TaskName $names.TaskName -ErrorAction SilentlyContinue
@@ -1526,10 +1448,6 @@ function Get-MiruneUninstallItems {
   if ($ts.ServeProxies -contains "http://127.0.0.1:$port") {
     $items += New-UninstallItem 'tailscale' 'HTTPSで開く設定（tailscale serve）' "httpsの443 → 127.0.0.1:${port}を外します" $true $false
   }
-  $cr = Get-MiruneStateValue $state 'CardReader'
-  if ($cr -and $cr.BusId) {
-    $items += New-UninstallItem 'card' 'カードリーダーのWSLへの受け渡し' ("USB {0}をWindowsに戻します" -f $cr.BusId) $true $false
-  }
   $disk = Get-MiruneStateValue $state 'Disk'
   $allDisks = @(Get-MiruneAllDisks $state)
   $extraText = ''
@@ -1559,9 +1477,6 @@ function Get-MiruneUninstallItems {
     if ($vhds.Count -gt 0) {
       $items += New-UninstallItem 'vhd-file' '録画用のディスクのファイル' ('作ったファイル（{0}）を削除します。中の録画もすべて消えます。ドライブのほかのファイルはそのままです' -f (($vhds | ForEach-Object { $_.Path }) -join '、')) $false $true
     }
-  }
-  if (Get-UsbipdPath) {
-    $items += New-UninstallItem 'usbipd' 'usbipd-win' 'USBの機器をWSLに渡すソフトをアンインストールします（ほかの用途で使っていれば、そちらも使用できなくなります）' $false $false
   }
   $others = @(Get-WslDistros | Where-Object { $_ -ne $Distro })
   $wslDetail = 'WindowsのWSLをアンインストールします'
@@ -1605,17 +1520,6 @@ function Invoke-MiruneUninstall {
   }
 
   if (Test-MiruneDistro $Distro) { $null = Invoke-Wsl -Arguments @('--terminate', $Distro) }
-
-  if ($do['card']) {
-    Write-MiruneLog 'カードリーダー' 'Step'
-    $cr = Get-MiruneStateValue $state 'CardReader'
-    $exe = Get-UsbipdPath
-    if ($exe) {
-      & $exe detach --busid $cr.BusId 2>&1 | Out-Null
-      if ($cr.BoundByMirune) { & $exe unbind --busid $cr.BusId 2>&1 | Out-Null }
-      Write-MiruneLog 'カードリーダーをWindowsに戻しました。' 'Ok'
-    }
-  }
 
   $allDisks = @(Get-MiruneAllDisks $state)
   if ($do['disk-mount'] -and $disk) {
@@ -1675,12 +1579,6 @@ function Invoke-MiruneUninstall {
       Remove-Item -LiteralPath $d.Path -Force -ErrorAction SilentlyContinue
       if (Test-Path -LiteralPath $d.Path) { Note-Problem "録画用のディスクのファイル（$($d.Path)）を削除できませんでした。" } else { Write-MiruneLog "録画用のディスクのファイル（$($d.Path)）を削除しました。" 'Ok' }
     }
-  }
-  if ($do['usbipd']) {
-    Write-MiruneLog 'usbipd-win' 'Step'
-    $w = Get-Command winget.exe -ErrorAction SilentlyContinue
-    if ($w) { & $w.Source uninstall --exact --id dorssel.usbipd-win --silent 2>&1 | ForEach-Object { Write-MiruneLog ("$_".Trim()) 'Detail' } }
-    if (Get-UsbipdPath) { Note-Problem 'usbipd-winをアンインストールできませんでした。「設定 → アプリ」からアンインストールしてください。' } else { Write-MiruneLog 'アンインストールしました。' 'Ok' }
   }
   if ($do['wsl']) {
     Write-MiruneLog 'WSL' 'Step'

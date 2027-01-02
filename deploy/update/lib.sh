@@ -322,16 +322,6 @@ profiles_include() {
   return 1
 }
 
-# データの置き場（ホスト側）。$1=.env。compose.ymlの既定と同じ決め方（環境変数、.env、/var/lib/mirune の順）
-data_dir() {
-  _data=${MIRUNE_DATA_DIR-}
-  if [ -z "$_data" ] && [ -f "$1" ]; then _data=$(sed -n 's/^MIRUNE_DATA_DIR=//p' "$1" | tail -n 1 | tr -d "\"'"); fi
-  printf '%s\n' "${_data:-/var/lib/mirune}"
-}
-
-# 廃止したLAN越しのカードリーダーの待機のサービス（インストーラーが削除する。docs/design/tuner-pc-decode.md §5.3）
-CARD_USBIP_UNIT=/etc/systemd/system/mirune-card-usbip.service
-
 # 音声の文字起こし（asr）のモデルの置き場（ホスト側）。$1=.env。compose.ymlの既定と同じ決め方（DBの置き場、なければデータの置き場の下）
 asr_models_dir() {
   _db=${MIRUNE_DB_DIR-}

@@ -29,8 +29,6 @@ ANSWER_KEYS='RUN_USER DATA_DIR DB_DIR RING_ROOT ARCHIVE_ROOT BACKUP_ROOT ALLOW_B
 SETUP_KEYS='INSTALL_DOCKER INSTALL_NVIDIA_TOOLKIT INSTALL_TUNER_DRIVER FIX_DIR_OWNER MOUNT_DISKS FORMAT_DISKS STORAGE_WATCH CUSTOM_TUNER_COMMAND ASR_REMOVE_MODELS SCAN_CHANNELS RELEASE_SOURCE'
 # 使わなくなった質問の鍵。前のバージョンで書いた答えのファイルや --set に残っていても、止めずに読み捨てる
 RETIRED_KEYS='MANAGE_B'
-# LAN越しのカードリーダーの廃止（docs/design/tuner-pc-decode.md §5）で外れた鍵。前の回答のファイルにあれば、警告して無視する
-RETIRED_CARD_KEYS='CARD_REMOTE CARD_USBIP_INSTALL'
 
 # --- 表示と記録 -------------------------------------------------------------
 
@@ -611,75 +609,6 @@ install_storage_watch() {
   else
     warn '録画用のディスクの監視（mirune-storage-watch.timer）を有効にできませんでした。sudo systemctl enable --now mirune-storage-watch.timer を実行してください。'
   fi
-}
-
-# 廃止したLAN越しのカードリーダー（usbip）の部品（docs/design/tuner-pc-decode.md §5.3）。導入済みの環境から削除する
-CARD_USBIP_UNIT=/etc/systemd/system/mirune-card-usbip.service
-CARD_USBIP_MODULES=/etc/modules-load.d/mirune-usbip.conf
-# 全録の状態ディレクトリ（<データ>/mirakc-a）にあった、接続の設定と記録
-CARD_REMOTE_STATE_FILES='card-remote.conf card-remote.last card-remote.status card-remote.reader card-usbip.ready .card-usbip.pending'
-
-# 廃止したLAN越しのカードリーダーの部品が残っているか。$1=データのディレクトリ
-card_usbip_leftover() {
-  [ -f "$(fs_path "$CARD_USBIP_UNIT")" ] || [ -f "$(fs_path "$CARD_USBIP_MODULES")" ] && return 0
-  for _f in $CARD_REMOTE_STATE_FILES; do
-    [ ! -f "$1/mirakc-a/$_f" ] || return 0
-  done
-  return 1
-}
-
-# 廃止したLAN越しのカードリーダーの部品を削除する（docs/design/tuner-pc-decode.md §5.3）。
-# 待機のサービスを止めて削除し、vhci-hcdの読み込みの設定と、全録の状態ディレクトリの接続の設定・記録を削除する。
-# 接続中のリーダーは、先に usbip detach で切断する（切断しないと、相手のマシンでは再起動まで使用できない）。
-# 導入したusbipのパッケージは削除しない（ほかの用途で使用しているかもしれないため）。残っていなければ何もしない。
-# $1=データのディレクトリ $2=--dry-runなら1
-remove_card_usbip() {
-  _data=$1 _dry=$2
-  card_usbip_leftover "$_data" || return 0
-  if [ "$_dry" = 1 ]; then
-    say '  LAN越しのカードリーダーは廃止しました。待機のサービス（mirune-card-usbip.service）と接続の設定を削除します（--dry-runのため、削除していません）。'
-    return 0
-  fi
-  say '  LAN越しのカードリーダーは廃止しました。待機のサービス（mirune-card-usbip.service）と接続の設定を削除します。'
-  _unit=0
-  if [ -f "$(fs_path "$CARD_USBIP_UNIT")" ]; then
-    _unit=1
-    run_priv systemctl disable --now mirune-card-usbip.service </dev/null >/dev/null 2>&1 || true
-  fi
-  # 接続していた相手（前に接続した相手、なければ設定の相手）からの接続を切断する
-  _st=$_data/mirakc-a
-  _prev=$(head -n 1 "$_st/card-remote.last" 2>/dev/null | tr -cd 'A-Za-z0-9.-' || true)
-  [ -n "$_prev" ] || _prev=$(sed -n 's/^address=//p' "$_st/card-remote.conf" 2>/dev/null | head -n 1 | tr -cd 'A-Za-z0-9.-' || true)
-  _detached=0
-  if [ -n "$_prev" ] && command -v usbip >/dev/null 2>&1; then
-    # usbip port の相手は、管理者でないと読み取れない
-    _ports=$(run_priv usbip port 2>/dev/null </dev/null | awk -v h="$_prev" '
-      /^Port [0-9]+:/ { p = $2; sub(/:$/, "", p) }
-      /usbip:\/\// { a = $0; sub(/.*usbip:\/\//, "", a); sub(/[:\/].*/, "", a); if (p != "" && a == h) print p }' || true)
-    for _p in $_ports; do
-      if run_priv usbip detach -p "$_p" </dev/null >/dev/null 2>&1; then
-        _detached=1
-      else
-        warn "LAN越しのカードリーダー（ポート$_p）を切断できませんでした。録画サーバーを再起動すると切断されます。"
-      fi
-    done
-  fi
-  for _f in "$CARD_USBIP_UNIT" "$CARD_USBIP_MODULES"; do
-    if [ -f "$(fs_path "$_f")" ]; then
-      if run_priv rm -f "$(fs_path "$_f")"; then say "  $_f を削除しました。"; else warn "$_f を削除できませんでした。手動で削除してください。"; fi
-    fi
-  done
-  if [ "$_unit" = 1 ]; then
-    run_priv systemctl daemon-reload </dev/null || warn 'systemctl daemon-reloadに失敗しました。'
-  fi
-  for _f in $CARD_REMOTE_STATE_FILES; do
-    [ ! -f "$_st/$_f" ] || run_priv rm -f "$_st/$_f" || warn "$_st/$_f を削除できませんでした。"
-  done
-  # 切断したら、全録のコンテナのpcscdにリーダーを読み直させる
-  if [ "$_detached" = 1 ] && [ -d "$_st" ]; then
-    run_priv touch "$_st/restart-pcscd" 2>/dev/null || true
-  fi
-  say '  導入したusbipのツール（パッケージ）は削除していません。'
 }
 
 # --- デバイス ---------------------------------------------------------------
@@ -1719,12 +1648,6 @@ load_answers_file() {
 
 # $1=鍵 $2=値
 add_preset() {
-  case " $RETIRED_CARD_KEYS " in
-    *" $1 "*)
-      warn "$1 は、LAN越しのカードリーダーの廃止で質問から外れたため無視します。カードリーダーは、チューナーPCかこのマシンに接続してください。"
-      return 0
-      ;;
-  esac
   case " $RETIRED_KEYS " in
     *" $1 "*)
       warn "$1 は、質問から外れたため無視します。予約録画のソフトを使用するかは、初期設定の画面で決定します（コンテナはいつも準備します）。"

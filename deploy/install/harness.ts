@@ -422,21 +422,9 @@ if [ "$1" = install ]; then
       docker-ce) cp "$FAKE/docker.fake" "$bin/docker"; chmod 755 "$bin/docker" ;;
       docker-compose-plugin) echo 2.40.0 > "$FAKE/compose-version" ;;
       nvidia-container-toolkit) cp "$FAKE/nvidia-ctk.fake" "$bin/nvidia-ctk"; chmod 755 "$bin/nvidia-ctk" ;;
-      usbip | linux-tools-generic) cp "$FAKE/usbip.fake" "$bin/usbip"; chmod 755 "$bin/usbip" ;;
     esac
   done
 fi
-exit 0
-`;
-
-// usbip：apt-getでusbip（Debian）かlinux-tools-generic（Ubuntu）を入れると置く作り物。list -r は usbip-list.out を返す
-// （なければ失敗）。portは usbip-port.out を返す。versionは成功する。つなぐ・外すは、呼ばれた引数を残すだけ
-const FAKE_USBIP = `#!/bin/sh
-echo "usbip $*" >> "$FAKE/calls.log"
-case "$1" in
-  list) [ -f "$FAKE/usbip-list.out" ] && cat "$FAKE/usbip-list.out" || exit 1 ;;
-  port) [ ! -f "$FAKE/usbip-port.out" ] || cat "$FAKE/usbip-port.out" ;;
-esac
 exit 0
 `;
 
@@ -757,7 +745,6 @@ export function makeMachine(opts: Options = {}): Machine {
   put('calls.log', '');
   // apt-getでdocker-ce、nvidia-container-toolkitを入れたときに置く作り物
   put('docker.fake', FAKE_DOCKER);
-  put('usbip.fake', FAKE_USBIP);
   put('nvidia-ctk.fake', FAKE_NVIDIA_CTK);
   put('docker-version', '29.1.0\n');
   put('compose-version', '2.40.0\n');

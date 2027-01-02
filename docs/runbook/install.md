@@ -283,7 +283,7 @@ USBのチューナーは、抜き差しでデバイスが消失します。デ�
 
 復号は、チューナーのあるマシンで行います。このマシンのチューナーで録画するときは、B-CASカードを挿入したUSBのカードリーダーを、このマシンに接続します。チューナーPCのチューナーは、チューナーPCに接続したカードリーダーで復号します（`docs/design/tuner-pc-setup.md`）。Linuxでは、答えが`no`でも、全録のコンテナにUSBのデバイスを渡します（渡すのをやめると、全録の再作成が1回必要になるためです）。
 
-**LAN越しのカードリーダー（usbip）には対応していません**（通信に暗号と認証がないためです。設計 `docs/design/tuner-pc-decode.md` §5）。使用していた環境は、カードリーダーをチューナーPCかこのマシンに接続してから更新してください。カードを移すまで、復号できません。以前のバージョンが配置した待機のサービス（`mirune-card-usbip.service`）、`vhci-hcd`の読み込みの設定（`/etc/modules-load.d/mirune-usbip.conf`）、接続の設定（データの置き場所の`mirakc-a/card-remote.*`）は、`./install/install.sh --regenerate-compose`（`--reconfigure`と通常の再実行、アンインストールでも）で削除します。接続中のリーダーは切断してから削除します。導入したusbipのツール（パッケージ）は削除しません。前の答えの`CARD_READER=remote`は、`no`として扱います。
+**LAN越しのカードリーダー（usbip）には対応していません**（通信に暗号と認証がないためです。設計 `docs/design/tuner-pc-decode.md` §5）。カードリーダーは、チューナーPCかこのマシンに接続します。
 
 **このマシン自身のpcscd（カードを読むサービス）は停止します。** Miruneのコンテナの中で動作するpcscdと、カードリーダーの使用が競合するためです。
 
@@ -781,7 +781,6 @@ Miruneは、1日に1回、取得元のリリースを確認し、新しいバー
 | 変換が失敗する／変換待ちが進まない。コンテナの中で`docker compose exec worker nvidia-smi`が「Failed to initialize NVML: Unknown Error」になる。変換のログ（`logs/jobs/`）に「CUDA_ERROR_NO_DEVICE」が表示される。`docker compose ps`でworkerが`unhealthy` | `systemctl daemon-reload`（OSの自動更新やパッケージの導入でも発生します）で、動作中のコンテナからGPUのデバイスの許可が消失しました。ホストのGPUは正常です。通常は、workerが自動で検知して再起動し（変換は失敗と数えずに待ちに戻ります）、数分で復旧します。すぐに復旧させるなら`docker compose restart worker`を実行します。何度も発生するときは8.1を参照してください |
 | 「GPUを使えなくなり、変換が停止しています」という通知を受信した | 自動の復旧（1時間に3回まで）でも復旧しませんでした。ホストで`nvidia-smi`が動作するか確認します。動作しなければドライバの問題のため、ドライバの再読み込みかマシンの再起動が必要です。動作するのにコンテナで動作しないときは、`docker compose restart worker`を試します。それでも復旧しなければ8.1の1を確認します。変換待ちの番組は、GPUが復旧すると自動で再開します |
 | 「このマシンのpcscdが動作しています」 | 3.6に従って停止します |
-| 「LAN越しのカードリーダーは廃止しました」 | カードリーダーをチューナーPCかこのマシンに接続します。待機のサービスが残っていれば、`./install/install.sh --regenerate-compose`で削除します（3.6） |
 | カードリーダーが見つからない / B-CASカードが読めない | `lsusb`に表示されるか確認します。pcscdを停止していないと競合します（3.6）。USBの抜き差しのあとは、全録の仕組みを再起動します（`docker compose --profile '*' restart mirakc-a`。録画が数十秒中断します） |
 | 「バックアップの保存先が、データベースの置き場所と同じディスクです」 | `--set BACKUP_ROOT=別のディスクの下のパス`を付けます。別のディスクがなければ、ディスクを追加してください（3.3）。試しに導入するのみなら`--set ALLOW_BACKUP_SAME_DISK=yes`で許可できます（ディスクが壊れるとバックアップも失われます） |
 | 「画面（http://127.0.0.1:8730）が応答しません」 | `docker compose logs web`を確認します。データベースの起動に時間がかかっているときは、少し待ってから`docker compose ps`を確認します |
@@ -837,7 +836,7 @@ cd ~/mirune
 
 - **必ず削除するもの**：Miruneのコンテナ・ボリューム・イメージ、データベース、設定と作業データ（データの置き場所）、変換の作業領域、再生の一時ファイル、設定ファイル（`deploy/.env`、`compose.local.yml`、`.install-state`、`.update-state`）、このマシンの`tailscale serve`の設定（Miruneの画面に向けたもの。`127.0.0.1`の`MIRUNE_HTTP_PORT`のほか、前のバージョンの`MIRUNE_WEB_PORT`のものも）。
 - **1つずつ確認してから削除するもの**（`y`と答えたもののみ削除します。何も入力しなければ残します）：全録の録画、変換済みと残した番組、バックアップ、Dockerのビルドの一時データ（ほかのプロジェクトの分も削除されます）、GPUの確認に取得したイメージ（`ubuntu:24.04`）、Docker EngineとCompose（ほかのコンテナとイメージもすべて削除されます）、NVIDIA Container Toolkit、インストーラーが`/etc/fstab`に追加した録画用のディスクの行（マウントを外して行を削除し、空になったマウント先も削除します。ディスクの中身は削除しません。中身を削除するかは「全録の録画」などで決定します）、このリポジトリ。
-- 録画用のディスクの監視（systemdの`mirune-storage-watch`）と、置き場所の目印（`.mirune-storage`）は、必ず削除します（監視は最初に停止します）。以前のバージョンが配置した、LAN越しのカードリーダーの待機のサービス（`mirune-card-usbip`）と`vhci-hcd`の読み込みの設定が残っていれば、それも削除します（接続中のリーダーは切断します。導入したusbipのツールは残ります）。
+- 録画用のディスクの監視（systemdの`mirune-storage-watch`）と、置き場所の目印（`.mirune-storage`）は、必ず削除します（監視は最初に停止します）。
 - Miruneのコンテナが使用する`postgres`と`redis`のイメージも削除します（Mirune以外のコンテナが使用しているイメージは削除しません）。インストーラーが作成した置き場所の親のディレクトリは、空であれば削除します（`deploy/.install-state/created-dirs`に記録しています）。
 - ログインし直す前（dockerグループに追加した直後）でも、アンインストーラーと`install.sh --footprint`は、dockerグループの権限を付けて実行し直します。Dockerが導入されているのに接続できないときは、コンテナを残したままデータのみを削除しないよう、何も変更せずに停止します（`--dry-run`は、一覧を表示します）。Dockerを起動してから、もう一度実行してください。
 - 最後に、このマシンの名前をそのまま入力すると開始します。**取り消せません**。
@@ -873,7 +872,7 @@ cd ~/mirune
 | `GPU` | `nvidia` / `intel` / `amd` / `none` | 検出の結果 |
 | `LOCAL_TUNERS` | このマシンのチューナーを使用する（`yes` / `no`） | 検出できれば`yes` |
 | `SCAN_CHANNELS` | 新しくインストールするとき、チューナーが見つかったら、受信できる局をいま検出する（`yes` / `no`。3.5）。インストールしたあとの実行では質問せず、答えは保存されません | `yes` |
-| `CARD_READER` | カードリーダーの場所（`yes`＝このマシン / `no`＝使用しない）。廃止した`remote`は、警告して`no`として扱う。廃止した`CARD_REMOTE`と`CARD_USBIP_INSTALL`は、答えのファイルにあれば警告して無視する | 検出できれば`yes` |
+| `CARD_READER` | カードリーダーの場所（`yes`＝このマシン / `no`＝使用しない） | 検出できれば`yes` |
 | `WORKER_NAME` | 録画サーバーの内部の名前 | `recording-server` |
 | `LAN_ACCESS` | LANのほかの端末から開けるようにする（`yes` / `no`。`no`は`127.0.0.1`のみ） | `yes` |
 | `HTTP_PORT` | 画面のポート（`.env`の`MIRUNE_HTTP_PORT`） | `8730`（使用されていれば、8731〜8740の空きを提案） |
@@ -913,7 +912,7 @@ GPU=nvidia
 | `--yes` | 質問せず、既定値（と`--set`・答えのファイル）で進める |
 | `--answers ファイル` / `--set KEY=VALUE` | 質問の答えを指定する |
 | `--reconfigure` | インストール済みの環境で、質問をやり直す（置き場所のデータは移動しない） |
-| `--regenerate-compose` | このマシンのデバイスの設定（`compose.local.yml`）を再作成する。以前のバージョンが配置したLAN越しのカードリーダーの待機のサービスと設定を削除する。起動はしない |
+| `--regenerate-compose` | このマシンのデバイスの設定（`compose.local.yml`）を再作成する。起動はしない |
 | `--skip-build` | ビルドをスキップする（イメージがすでにあるとき） |
 | `--text` | 質問をウィザードの画面ではなく、文字で1つずつ表示する |
 | `--footprint` | 作成したものの一覧を表示する（`cd ~/mirune/deploy && ./install/install.sh --footprint`） |
@@ -933,7 +932,6 @@ GPU=nvidia
 | `tailscale serve`の設定（選択したときのみ） | Tailscale |
 | 録画用のディスクの`/etc/fstab`の行（インストーラーがディスクを準備したときのみ。印の注釈つき）と、そのコピー | `/etc/fstab`、`/etc/fstab.mirune.bak` |
 | 録画用のディスクの監視（systemdのサービスとタイマー）と、Dockerがディスクのマウントを待つ追加の設定（監視を配置するときのみ） | `/etc/systemd/system/mirune-storage-watch.service`、`mirune-storage-watch.timer`、`/etc/systemd/system/docker.service.d/mirune-storage.conf` |
-| （以前のバージョンのみ）LAN越しのカードリーダーの待機のサービスと、起動のときの`vhci-hcd`の読み込み。いまのバージョンは配置せず、再実行と`--regenerate-compose`で削除します | `/etc/systemd/system/mirune-card-usbip.service`、`/etc/modules-load.d/mirune-usbip.conf` |
 | 置き場所の目印（別のディスクの置き場所のみ。追加した保存先の目印は、Miruneが配置します） | 各置き場所の直下の`.mirune-storage` |
 | Docker Engineの配布元の登録、Dockerの設定（インストーラーがDockerを導入したときのみ） | `/etc/apt/keyrings/docker.asc`、`/etc/apt/sources.list.d/docker.list`、`/etc/docker/daemon.json` |
 | NVIDIA Container Toolkitの配布元の登録とDockerへの登録（インストーラーが導入したときのみ） | `/etc/apt/sources.list.d/nvidia-container-toolkit.list`、`/etc/docker/daemon.json` |

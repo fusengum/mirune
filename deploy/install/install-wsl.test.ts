@@ -187,15 +187,6 @@ describe('Windows（WSL2）', () => {
     m = makeWslMachine({ lsusb: false });
     const r = m.run(['--check']);
     expect(r.out).toContain('カードリーダーはチューナーPCに接続してください');
-    expect(r.out).not.toContain('LAN越し');
-  });
-
-  it('前の答えの CARD_READER=remote は、no として進める（WSL2でも停止しない）', () => {
-    m = makeWslMachine({ lsusb: false });
-    const r = m.run(['--yes', ...standardSets(m), '--set', 'CARD_READER=remote']);
-    expect([0, 2]).toContain(r.status);
-    expect(r.out).toContain('LAN越しのカードリーダーは廃止しました');
-    expect(r.out).not.toContain('まだ利用できません');
   });
 });
 

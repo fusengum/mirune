@@ -563,7 +563,7 @@ Windowsの録画サーバーには、チューナーもカードリーダーも�
 3. **`.wslconfig`**：`[wsl2] vmIdleTimeout=-1`、`[general] instanceIdleTimeout=-1`を追加する（ほかの項目は残し、元の値は記録に残す）。反映の`wsl --shutdown`は、ほかのdistroとDocker Desktopも停止するので、画面で同意を得たときのみ行う。同意がなければ次の再起動で反映され、それまでは起動のタスクによる維持で十分である。`memory`は変更しない（既定のWindowsの半分。16 GB未満なら前提の確認で通知する）。
 4. **Docker EngineとToolkit**（`prepare.sh docker`、`toolkit`）：Docker公式のapt、`daemon.json`に`live-restore`、dockerグループ。NVIDIAのドライバがWindowsにあればToolkitと`nvidia-ctk runtime configure`。Linux用のドライバは導入しない。
 5. **録画用のディスク**：作成方法は2つで、画面と文字のみの進め方の両方でこの順に表示する（§13.6）。1つ目（既定）は既存のドライブの上にdiskpartでVHDXを作成して`wsl --mount --vhd <パス> --bare`、2つ目は物理ディスクを`Set-Disk -IsOffline` → `wsl --mount \\.\PHYSICALDRIVE<n> --bare`。Linuxの環境の中で、渡す前後のディスクの一覧の差（物理ディスクはシリアルも照合）で判別し、大きさを1% まで照合してから、GPT＋ext4（ラベル`<名前>-hdd`、16文字まで）にする。`/etc/fstab`に`LABEL=… /srv/<ラベル> ext4 defaults,nofail 0 2`を記述し、`wsl --terminate`で再起動する（起動時のfstabは、セッションとsystemdの両方のmount namespaceに入る。`wsl --mount --name`は使用しない：マウントがセッション側のmount namespaceにしか入らず、Dockerを動かすsystemdの側から見えないため）。ディスクの番号は起動ごとに変わることがあるので、記録にはUniqueIdとシリアルを保存する。すでに準備されたディスク（fstabのラベルがマウントされている）は、そのまま使用し、記録がなければ検出したディスクを記録する。
-6. **カードリーダー**：何もしない。`state.json`に`CardReader`（WSLに渡したカードリーダーの記録）があれば、`usbipd detach`し、Miruneが`bind`したものは`unbind`して、記録を消す（Windowsに戻す）。usbipd-winはアンインストールしない（アンインストーラーの選択項目に残す）。
+6. **カードリーダー**：何もしない（復号はチューナーPCで行う）。
 7. **リポジトリ**：Windowsに取得したリポジトリを、Linuxの環境の`~/mirune`にコピーする。`.git`があれば`git clone`（originはWindowsのリポジトリ。更新はWindows側で取り込んでから、Linuxの環境の中で`git fetch --tags && git checkout <タグ>`）、なければtarでコピーしてshの行末をLFにする。
 8. **起動のタスク**（§13.3）を登録して実行する。
 9. **`install.sh`への引き渡し**：`--yes --set RING_ROOT=/srv/<ラベル>/mirune/ring --set ARCHIVE_ROOT=… --set BACKUP_ROOT=… --set CARD_READER=no --set GPU=nvidia|none --set LOCAL_TUNERS=no`で質問なしに実行する。`install.sh`の`run_priv`（sudo）のため、実行の間のみ`/etc/sudoers.d/mirune-install`でパスワードなしのsudoを許可し、終了したら削除する。
@@ -587,10 +587,10 @@ Windowsの録画サーバーには、チューナーもカードリーダーも�
 
 | | Windows（`uninstall.ps1`） | Linux（`uninstall.sh`） |
 | --- | --- | --- |
-| 必ず削除する | 起動のタスク、維持する処理、`tailscale serve`のMiruneの行き先、カードリーダーの受け渡し（記録が残っているときのみ。detach、Miruneがbindしたならunbind）、録画用のディスクのWSLへの接続（`wsl --unmount`）、Linuxの環境（`wsl --unregister`。中のDocker Engine・Toolkit・コンテナ・データベース・設定もすべて）、`.wslconfig`に追加した項目（元の値に復元する）、`%ProgramData%\Mirune` | コンテナ・名前つきボリューム・ネットワーク・イメージ（project `mirune`）、データの置き場（設定と作業データ、データベース、作業領域、再生の一時ファイル）、`.env`・`compose.local.yml`・`.install-state`・`.update-state`、`tailscale serve`のMiruneの行き先 |
-| 選択する | 録画したデータ（録画用のディスクの`mirune/`の下）、録画用のディスクのファイル（既存のドライブに作成したとき）か、録画用のディスクをWindowsに戻す（ディスクを丸ごと使用したとき。中身を削除してNTFSで初期化）、usbipd-win（winget）、WSLそのもの（`wsl --uninstall`。ほかのdistroも使用できなくなることを提示する） | 全録の録画、変換済み・残した番組、バックアップ、Dockerのビルドの一時データ、GPUの確認のイメージ、Docker EngineとCompose（ほかのコンテナとイメージの数を提示する）、NVIDIA Container Toolkit、リポジトリ |
+| 必ず削除する | 起動のタスク、維持する処理、`tailscale serve`のMiruneの行き先、録画用のディスクのWSLへの接続（`wsl --unmount`）、Linuxの環境（`wsl --unregister`。中のDocker Engine・Toolkit・コンテナ・データベース・設定もすべて）、`.wslconfig`に追加した項目（元の値に復元する）、`%ProgramData%\Mirune` | コンテナ・名前つきボリューム・ネットワーク・イメージ（project `mirune`）、データの置き場（設定と作業データ、データベース、作業領域、再生の一時ファイル）、`.env`・`compose.local.yml`・`.install-state`・`.update-state`、`tailscale serve`のMiruneの行き先 |
+| 選択する | 録画したデータ（録画用のディスクの`mirune/`の下）、録画用のディスクのファイル（既存のドライブに作成したとき）か、録画用のディスクをWindowsに戻す（ディスクを丸ごと使用したとき。中身を削除してNTFSで初期化）、WSLそのもの（`wsl --uninstall`。ほかのdistroも使用できなくなることを提示する） | 全録の録画、変換済み・残した番組、バックアップ、Dockerのビルドの一時データ、GPUの確認のイメージ、Docker EngineとCompose（ほかのコンテナとイメージの数を提示する）、NVIDIA Container Toolkit、リポジトリ |
 
-- 「Miruneが作ったもの」は記録（`state.json`）で判別する。記録のない環境（手動で準備した環境）では、記録にないもの（ディスクの接続、カードリーダー、`.wslconfig`）には触れない。
+- 「Miruneが作ったもの」は記録（`state.json`）で判別する。記録のない環境（手動で準備した環境）では、記録にないもの（ディスクの接続、`.wslconfig`）には触れない。
 - Linuxの環境の中のDocker EngineとToolkitは、Linuxの環境と同時に削除されるので、Windowsでは項目を分けない。
 - Linux版は、残すと回答した置き場がデータの置き場の中にあっても削除しない（その上のディレクトリは中身のみ削除する）。マウント先は中身のみを削除する。`/`、`/var`、`/srv`などシステムのディレクトリは削除しない。
 - 初期化（`reset.sh`）とは別物：初期化は設定ウィザードから再度行うために録画と記録を削除し、コンテナ・イメージ・`.env`は残す。アンインストールは環境を削除する。

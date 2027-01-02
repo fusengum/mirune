@@ -24,10 +24,6 @@ param(
   [int]$DiskNumber = -1,
   [string]$VhdPath = '',
   [int]$VhdSizeGB = 0,
-  # 以前の版の引数（カードリーダーをWSLに渡す）。今は使用しない。指定されたら、その旨を表示して続ける
-  [string]$CardReader = '',
-  [switch]$NoCardReader,
-  [switch]$InstallUsbipd,
   [switch]$ApplyWslConfig,
   # Tailscaleのhttpsでもアクセスできるようにする（tailscale serve）。選んだときのみ設定する。未ログインなら、ログインのアドレスを出して完了を待つ
   [switch]$TailscaleServe,
@@ -45,9 +41,6 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($CardReader -or $NoCardReader -or $InstallUsbipd) {
-  Write-Host '-CardReader・-NoCardReader・-InstallUsbipdは、この版では使用しません（カードリーダーはチューナーPCに接続し、チューナーPCで復号します）。指定は無視して続けます。' -ForegroundColor Yellow
-}
 $InstallerArgs = @()
 if ($InstallerCheckOnly) { $InstallerArgs = @('--check') }
 . (Join-Path $PSScriptRoot 'lib.ps1')

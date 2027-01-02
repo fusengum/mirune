@@ -928,12 +928,11 @@ function Show-MiruneInstallWizard {
   $ui = @{
     Page = 0; Distro = $Distro; Prereq = $null; WslPlan = $null; Running = @(); ApplyWsl = $false
     Disks = $null; Volumes = $null; Found = $null; DiskMode = 'vhd'; DiskNumber = -1; VhdLetter = ''; VhdPath = ''; VhdSize = 0; DiskConfirmed = $false
-    PrevCard = $false; Job = $null; Result = $null; Timer = $null; StepCount = 0; ForceClose = $false
+    Job = $null; Result = $null; Timer = $null; StepCount = 0; ForceClose = $false
     DockerNoBridge = [bool]$DockerNoBridge; RootfsPath = $RootfsPath; InstallerArgs = $InstallerArgs; Sample = $Sample
     Ts = $null; TailscaleServe = $null; TsLogin = $null; TsTimer = $null; TsOpened = $false
   }
   # 以前の版でWSLに渡したカードリーダーの記録（インストールのときにWindowsに戻す）
-  if (-not $Sample) { $ui.PrevCard = [bool](Get-MiruneStateValue (Get-MiruneState $Distro) 'CardReader') }
   $w.UI = $ui
   $script:Wiz = $w
   $pages = @{}
@@ -1211,9 +1210,6 @@ function Show-MiruneInstallWizard {
     [void]$s.Children.Add((New-Text 'チューナーPCの登録' 'BodyStrong' 'Text' '0,0,0,4'))
     [void]$s.Children.Add((New-Text 'インストールのあと、ブラウザの初期設定の手順2で、チューナーPCのURLを登録します。チューナーPCはあとから用意してもかまいません。' 'Body'))
     Add-Child $c (New-Card $s '20,16') '0,0,0,16' | Out-Null
-    if ($ui.PrevCard) {
-      Add-Child $c (New-InfoBar 'Warning' '以前の版で、このPCのカードリーダーをWSLに渡しています。この版では使用しないため、インストールのときにWindowsに戻します。カードはチューナーPCに接続してください。') '0,0,0,0' | Out-Null
-    }
   }
   $pages[5] = {
     $w = $script:Wiz; $ui = $w.UI
@@ -1235,7 +1231,6 @@ function Show-MiruneInstallWizard {
       }
     }
     $rows += , @('チューナーPC', 'インストールのあと、初期設定の手順2でURLを登録します（チューナーとカードリーダーは、このPCには接続しません）')
-    if ($ui.PrevCard) { $rows += , @('カードリーダー', '以前の版でWSLに渡したものを、Windowsに戻します') }
     $rows += , @('起動の設定', 'ログオンしたときに、録画用のディスクを渡し、Miruneを起こします')
     $rows += , @('ブラウザで開く', 'このPCのブラウザで http://localhost:8730/ を開きます（ポートが使われているときは、空いているポートにします）')
     if ($ui.TailscaleServe) {
@@ -1638,7 +1633,6 @@ function Save-MiruneWizardScreens {
       Save-WizardPage $w (Join-Path $OutDir ('install-7-failed-{0}.png' -f $tag)) $scale
 
       $w = Show-MiruneUninstallWizard -Distro $Distro -ScreenshotMode -Sample $usample -Theme $mode
-      foreach ($i in $uitems) { if ($i.Id -eq 'usbipd') { $w.UI.Selected[$i.Id] = $true } }
       for ($p = 0; $p -le 3; $p++) {
         $w.UI.Page = $p
         & $w.Pages[$p]

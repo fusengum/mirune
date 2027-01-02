@@ -1,10 +1,8 @@
 ﻿# Miruneの起動のタスクの本体。Windowsのインストーラーが %ProgramData%\Mirune に写し、タスク スケジューラに登録する
 # （既定はログオン時。管理者の権限、画面に窓を出さない）。このファイルだけで動く（lib.ps1は読まない）。
 #   1. 録画用のディスク（今あるドライブに作ったファイルか、丸ごと使うディスク。追加したディスクも）をWSLに渡す（wsl --mount --bare。Windowsの再起動で外れるため）
-#   2. カードリーダーをWSLに渡す（usbipd attach。再起動で外れるため）。以前の版でWSLに渡した記録（state.jsonのCardReader）が
-#      あるときのみ。復号はチューナーPCで行うため、今の版の導入では記録を作らず、再インストールで記録を消す（docs/design/tuner-pc-decode.md §6）
-#   3. Linuxの環境を起こし、起こしたまま保つ（wsl -d <distro> -- sleep infinity。Linuxの環境は使われていないと止まるため）
-#   4. HTTPSで開く設定（tailscale serve）があるか確かめる（変えない）
+#   2. Linuxの環境を起こし、起こしたまま保つ（wsl -d <distro> -- sleep infinity。Linuxの環境は使われていないと止まるため）
+#   3. HTTPSで開く設定（tailscale serve）があるか確かめる（変えない）
 # Linuxの環境が止まったら（wsl --shutdownなど）、少し待って1からやり直す。記録は %ProgramData%\Mirune\boot.log。
 # 設計は docs/design/windows.md §4.4。このファイルはUTF-8（BOMつき）で保存する。
 param([string]$Distro = 'mirune', [switch]$Once)
@@ -58,26 +56,6 @@ function Mount-RecordingDisk($Disk) {
   else { Write-BootLog "録画用のディスクをWSLに渡せませんでした：$($r.Output)" }
 }
 
-function Connect-CardReader($Reader) {
-  if (-not $Reader -or -not (Get-Prop $Reader 'BusId')) { return }
-  $exe = Join-Path $env:ProgramFiles 'usbipd-win\usbipd.exe'
-  $c = Get-Command usbipd.exe -ErrorAction SilentlyContinue
-  if ($c) { $exe = $c.Source }
-  if (-not (Test-Path -LiteralPath $exe)) { Write-BootLog 'usbipd-winが見つかりません'; return }
-  $bus = $Reader.BusId
-  # 差し込む口が変わっていれば、機器のID（InstanceId）から探し直す
-  try {
-    $st = (& $exe state 2>$null | Out-String) | ConvertFrom-Json
-    $dev = @($st.Devices | Where-Object { $_.InstanceId -eq (Get-Prop $Reader 'InstanceId') -and $_.BusId })
-    if ($dev.Count -eq 1) {
-      $bus = $dev[0].BusId
-      if ($dev[0].ClientIPAddress) { Write-BootLog "カードリーダー（$bus）はWSLに渡っています"; return }
-    }
-  } catch { }
-  $out = & $exe attach --wsl $Distro --busid $bus 2>&1 | Out-String
-  if ($LASTEXITCODE -eq 0) { Write-BootLog "カードリーダー（$bus）をWSLに渡しました" } else { Write-BootLog ("カードリーダー（$bus）をWSLに渡せませんでした：" + $out.Trim()) }
-}
-
 function Test-Serve($State) {
   $ts = Get-Prop $State 'Tailscale'
   if (-not $ts) { return }
@@ -96,7 +74,6 @@ while ($true) {
   Mount-RecordingDisk (Get-Prop $state 'Disk')
   # 追加した録画用のディスク（docs/design/disk-wizard.md §9）。Linuxの環境の中では /etc/fstab でマウントされる
   foreach ($extra in @(Get-Prop $state 'Disks')) { if ($extra) { Mount-RecordingDisk $extra } }
-  Connect-CardReader (Get-Prop $state 'CardReader')
   $r = Invoke-WslQuiet @('-d', $Distro, '-u', 'root', '-e', 'true')
   if ($r.Code -ne 0) { Write-BootLog "Linuxの環境を起こせませんでした：$($r.Output)" }
   else { Write-BootLog 'Linuxの環境を起こしました' }

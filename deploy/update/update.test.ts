@@ -702,32 +702,7 @@ describe('live-restoreと守りの警告', () => {
   });
 });
 
-describe('廃止したLAN越しのカードリーダーの案内', () => {
-  it('待機のサービスがあれば、--regenerate-composeでの削除を案内する（更新では削除しない。停止しない）', () => {
-    const fsroot = join(root, 'fsroot');
-    const unit = join(fsroot, 'etc', 'systemd', 'system', 'mirune-card-usbip.service');
-    expect(run([], '', { UPDATE_FS_ROOT: fsroot }).out).not.toContain('LAN越し');
-    mkdirSync(dirname(unit), { recursive: true });
-    writeFileSync(unit, '[Unit]\n');
-    const r = run([], '', { UPDATE_FS_ROOT: fsroot });
-    expect(r.status).toBe(0);
-    expect(r.out).toContain(
-      'LAN越しのカードリーダーは廃止しました。./install/install.sh --regenerate-compose で、待機のサービス（mirune-card-usbip.service）を削除してください。',
-    );
-    expect(existsSync(unit)).toBe(true);
-  });
-
-  it('接続の設定（card-remote.conf）があれば、カードリーダーを移すよう警告する', () => {
-    const data = join(root, 'data');
-    mkdirSync(join(data, 'mirakc-a'), { recursive: true });
-    writeFileSync(join(deploy, '.env'), `MIRUNE_DATA_DIR=${data}\n`);
-    expect(run().out).not.toContain('LAN越し');
-    writeFileSync(join(data, 'mirakc-a', 'card-remote.conf'), 'address=192.0.2.10\n');
-    const r = run();
-    expect(r.status).toBe(2);
-    expect(r.out).toContain('カードリーダーをチューナーPCかこのマシンに接続してください');
-  });
-
+describe('廃止した案内', () => {
   it('USBのデバイスを渡していない compose.local.yml でも、もう案内しない', () => {
     writeFileSync(join(deploy, 'compose.local.yml'), 'services: {}\n');
     expect(run().out).not.toContain('USBのデバイスがまだ渡されていません');

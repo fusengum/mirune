@@ -118,9 +118,8 @@
 
 ### 5.3 LAN越しのカードリーダーを使っていた環境の移行
 
-- **更新のコマンド**（`update.sh`）：`/etc/systemd/system/mirune-card-usbip.service`があれば、「LAN越しのカードリーダーは廃止しました。`./install/install.sh --regenerate-compose`で、待機のサービスを削除してください」と案内する（管理者の権限が要るので、更新のコマンドでは削除しない。`installer.md` §17.2の目印の案内と同じ扱い）。
-- **`install.sh --regenerate-compose`とアンインストーラー**：待機のサービス、`vhci-hcd`の読み込みの設定を削除する。接続中なら`usbip detach`してから削除する。`card-remote.conf`・`card-remote.last`・`card-remote.status`・`card-remote.reader`を削除する。導入した`usbip`のパッケージは削除しない（ほかの用途で使っているかもしれないため。§20のドライバーと同じ扱い）。
-- **LAN越しを使っていた環境**：カードをチューナーPC（またはこのマシン）に移すまで、復号できなくなる。CHANGELOGの「更新時の注意事項」に、更新の前にカードを移すよう記載する。更新の確認でも、`card-remote.conf`があれば警告する。
+以前の版の部品（待機のサービス`mirune-card-usbip.service`、`vhci-hcd`の読み込みの設定、全録の状態ディレクトリの`card-remote.*`、WindowsでWSLに渡したカードリーダーの記録）を消す移行の処理は、該当する環境がないため削除した。インストーラー、更新のコマンド、アンインストーラー、Windowsのインストーラーは、これらを見ない。
+
 - **compose（`compose.local.yml`）**：Linuxでは、カードリーダーを使わない回答でも`/dev/bus/usb`を渡したままにする（渡すのをやめると全録の作り直しが1回要るため）。
 
 ### 5.4 実装の決まり
@@ -129,14 +128,12 @@
 - **受信コマンド**：`remote-stream.sh`の`--card`は、値を受けて使わない（更新の直後、Miruneが設定を作り直すまでの間、前の設定の受信コマンドで受信が止まらないように）。設定の生成は`--card`を付けない。`channels.access`の`card`（録画サーバーのカードなら見られる局）は、録画サーバーで復号する受信の判定に使う。
 - **カードの印**（`cardFingerprint`）：`remote: null`の形とする（形を変えると、更新しただけで「カードが変わった」と扱って有料の局を確かめ直すため）。
 - **画面**：カードリーダーの欄は、このマシンのリーダーの状態と「もう一度確認」のみとする。
-- **インストーラー**：`CARD_READER`はyes／noのみ。`remote`（`--set`か回答のファイル）は「LAN越しのカードリーダーは廃止しました。カードリーダーをチューナーPCかこのマシンに接続してください。」と警告してnoとして進む。回答のファイルの`CARD_REMOTE`・`CARD_USBIP_INSTALL`は警告して無視する。移行の処理（`remove_card_usbip`）は、新しいインストール、再実行、`--reconfigure`、`--regenerate-compose`、アンインストーラーのどれでも通り、§5.3の順で、前の相手のアドレスの接続のみを`usbip detach`し、切断したら`restart-pcscd`を置く。
-- **Windows**：再インストールで、前にWSLに渡したカードリーダーを`usbipd detach`し、Miruneが`bind`したものは`unbind`して、記録（`state.json`の`CardReader`）を消す（usbipd-winそのものは削除しない）。`-CardReader`・`-NoCardReader`・`-InstallUsbipd`は、指定されても「この版では使用しない」と表示して続ける。Windowsの実機では未確認。
+- **インストーラー**：`CARD_READER`はyes／noのみ。
 
 ## 6. Windows（WSL2）
 
 - **前提**：チューナーは、チューナーPC（`install.sh --tuner-pc`か、利用者が用意したMirakurun／mirakc）にあり、そこで復号する。Windowsの録画サーバーには、チューナーもカードリーダーも接続しない。
 - **Windows側のインストーラー**（`deploy/windows/bootstrap.ps1`、`installer.md` §13）：カードリーダーの選択と、usbipd-winの導入・`bind`、起動のタスクの`usbipd attach`は行わない。「チューナーPCのURL」を最後の案内に加える（初期設定の手順2で登録する）。
-- **導入済みのWindowsの環境**：起動のタスクの`usbipd attach`は、リーダーの記録（`state.json`）がなければ何もしない形のまま残し、次の再インストールで消える。アンインストーラーの`usbipd unbind`も残す。
 - **`windows.md`の制約（§5）**の8（カードはusbipdでWindows本体に物理的に接続する）を、「カードはチューナーPCに接続する」とする。§9の8・9は対象外である。
 - **残る難しさ**（変わらないもの）：チューナーPCが別に1台要る。ディスクはVHDXか`wsl --mount`。変換はNVIDIAのみ。ログオンなしの起動は保証しない。チューナーPCから8波（約140Mbps）をNAT越しに受けてドロップしないかは未確認（検証7）。
 

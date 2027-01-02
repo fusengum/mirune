@@ -295,15 +295,6 @@ for f in /etc/systemd/system/mirune-storage-watch.timer /etc/systemd/system/miru
   if [ -f "$(fs_path "$f")" ]; then WATCH_FILES="$WATCH_FILES $f"; fi
 done
 if [ -n "$WATCH_FILES" ]; then say "  録画用のディスクの監視（systemd：${WATCH_FILES# }）"; fi
-# 廃止したLAN越しのカードリーダーの、待機のサービスと起動のときのvhci-hcdの読み込み、接続の設定（docs/design/tuner-pc-decode.md §5.3）。
-# 導入したusbipのツール（パッケージ）は残る
-CARD_FILES=''
-for f in "$CARD_USBIP_UNIT" "$CARD_USBIP_MODULES"; do
-  if [ -f "$(fs_path "$f")" ]; then CARD_FILES="$CARD_FILES $f"; fi
-done
-CARD_LEFT=0
-if card_usbip_leftover "$DATA_DIR"; then CARD_LEFT=1; fi
-if [ "$CARD_LEFT" -eq 1 ]; then say "  廃止したLAN越しのカードリーダー（待機のサービス、起動のときの読み込み、接続の設定${CARD_FILES:+：${CARD_FILES# }}）"; fi
 MARKER_FILES=''
 for d in "$RING_ROOT" "$ARCHIVE_ROOT" "$BACKUP_ROOT"; do
   if [ -f "$d/$STORAGE_MARKER" ]; then MARKER_FILES="$MARKER_FILES $d/$STORAGE_MARKER"; fi
@@ -450,12 +441,6 @@ if [ -n "$WATCH_FILES" ]; then
     if run_priv rm -f "$(fs_path "$f")"; then say "  $f を削除しました。"; else problem "$f を削除できませんでした。"; fi
   done
   run_priv systemctl daemon-reload </dev/null || problem 'systemctl daemon-reloadに失敗しました。'
-fi
-
-if [ "$CARD_LEFT" -eq 1 ]; then
-  say ''
-  say '== 廃止したLAN越しのカードリーダー'
-  remove_card_usbip "$DATA_DIR" 0
 fi
 
 say ''

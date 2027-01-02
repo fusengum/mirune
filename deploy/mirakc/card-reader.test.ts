@@ -189,14 +189,4 @@ describe('card-reader.sh（カードリーダーの確認）', () => {
     expect(r.text).toBe('');
     expect(existsSync(join(state, 'check-card-reader'))).toBe(false);
   });
-
-  it('LAN越しのカードリーダーの行は出さない（設定が残っていても）', () => {
-    setScanOutput(WITH_READER('Card inserted, '));
-    writeFileSync(join(state, 'card-remote.conf'), 'address=192.0.2.10\n');
-    writeFileSync(join(state, 'card-usbip.ready'), '');
-    const r = handle('r1');
-    expect(r.field('remote')).toBeUndefined();
-    expect(r.field('remote-state')).toBeUndefined();
-    expect(r.field('remote-ready')).toBeUndefined();
-  });
 });

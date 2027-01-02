@@ -2,12 +2,12 @@
 #   uninstall-windows.cmd                      画面で、削除するものを選んでアンインストールする
 #   uninstall-windows.cmd -Check               削除するものの一覧を出すだけ（何も変えない）
 #   uninstall-windows.cmd -NoGui               画面を出さず、1つずつ確かめながらアンインストールする
-#   uninstall-windows.cmd -NoGui -Yes -Remove recordings,usbipd
+#   uninstall-windows.cmd -NoGui -Yes -Remove recordings
 #                                              確かめずに、Miruneが作ったものと、指定した項目を削除する
-# Miruneが作ったもの（起動のタスク、distroとその中のすべて、tailscale serveの設定、カードリーダーの受け渡し（以前の版の記録があるときのみ）、
+# Miruneが作ったもの（起動のタスク、distroとその中のすべて、tailscale serveの設定、
 # 録画用のディスクの接続、.wslconfigに足した項目、%ProgramData%\Mirune）は必ず削除する。録画したデータ、ディスクを
 # Windowsに戻すこと（ディスクを丸ごと使ったとき）か、録画用のディスクのファイル（今あるドライブに作ったとき）、
-# usbipd-win、WSLそのものは、項目ごとに選ぶ。このファイルはUTF-8（BOMつき）。
+# WSLそのものは、項目ごとに選ぶ。このファイルはUTF-8（BOMつき）。
 [CmdletBinding()]
 param(
   [switch]$Check,
@@ -86,7 +86,7 @@ Show-Items
 if (-not $Yes) {
   Write-Host ''
   foreach ($i in $items | Where-Object { -not $_.Required -and $Remove -notcontains $_.Id }) {
-    $verb = '削除'; if (@('usbipd', 'wsl') -contains $i.Id) { $verb = 'アンインストール' }
+    $verb = '削除'; if ($i.Id -eq 'wsl') { $verb = 'アンインストール' }
     $a = Read-Host ("{0}を{1}しますか？{2} [y/N]" -f $i.Title, $verb, $(if ($i.Irreversible) { '（取り消しできません）' } else { '' }))
     if ($a -match '^(y|yes|はい)$') { $Remove += $i.Id }
   }
