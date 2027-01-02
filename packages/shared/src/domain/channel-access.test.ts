@@ -200,7 +200,7 @@ describe('判定', () => {
   it('カードの印は、カードが応答したときのみ。リーダーの並びによらない。前の版と同じ形（remoteはnull）', () => {
     const local = { card: 'present', readerNames: ['B', 'A'] };
     expect(cardFingerprint(local)).toBe(cardFingerprint({ ...local, readerNames: ['A', 'B'] }));
-    expect(cardFingerprint(local)).toBe(JSON.stringify({ remote: null, readers: ['A', 'B'] }));
+    expect(cardFingerprint(local)).toBe(JSON.stringify({ readers: ['A', 'B'] }));
     expect(cardFingerprint({ ...local, readerNames: ['C'] })).not.toBe(cardFingerprint(local));
     expect(cardFingerprint({ ...local, card: 'absent' })).toBeNull();
   });

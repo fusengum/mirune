@@ -202,7 +202,7 @@ describe('マシン側で復号するマシン', () => {
     expect(config.filters?.['decode-filter'].command).toBe('arib-b25-stream-test -v 0');
   });
 
-  it('録画サーバーのカードを通す指定（--card）は、もう付けない（docs/design/tuner-pc-decode.md §5.1）', () => {
+  it('ネットワーク越しのチューナーは、相手のマシンで復号した受信を受ける（docs/design/tuner-pc-decode.md §5.1）', () => {
     const snapshot = patternRemoteDecoded();
     const b = parse(buildMirakcConfig('mirakc_b', snapshot)) as Config;
     expect(b.tuners[0]?.command).toBe(
@@ -210,8 +210,6 @@ describe('マシン側で復号するマシン', () => {
         "--type {{{channel_type}}} --channel {{{channel}}} --mirakc 'http://127.0.0.1:40773'",
     );
     expect(b.tuners[0]?.decoded).toBe(true);
-    const a = parse(buildMirakcConfig('mirakc_a', snapshot)) as Config;
-    expect(a.tuners.every((t) => !t.command.includes('--card'))).toBe(true);
   });
 
   it('受信コマンドに入るマシンのURLは、引用符を含んでもシェルの1つの語のまま', () => {

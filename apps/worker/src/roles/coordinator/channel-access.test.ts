@@ -60,20 +60,20 @@ describe('有料の局の確かめ', () => {
       queues: { channelAccess: { add: (...args: unknown[]) => Promise.resolve(added.push(args)) } },
       log: { info: () => undefined, warn: () => undefined },
     } as unknown as Parameters<typeof noteCardReaderResult>[0];
-    const local = { card: 'present', readerNames: ['Reader'], remote: null };
+    const local = { card: 'present', readerNames: ['Reader'] };
     // まだ確かめたことがなければ積む
     await noteCardReaderResult(deps, local);
     expect(added).toHaveLength(1);
     // 同じカードなら積まない
-    store.set(redisKeys.channelAccessCard, JSON.stringify({ remote: null, readers: ['Reader'] }));
+    store.set(redisKeys.channelAccessCard, JSON.stringify({ readers: ['Reader'] }));
     await noteCardReaderResult(deps, local);
     expect(added).toHaveLength(1);
-    // LAN越しに替えたら積む。理由は card
-    await noteCardReaderResult(deps, { ...local, remote: '192.0.2.10', readerNames: ['Remote'] });
+    // リーダーを替えたら積む。理由は card
+    await noteCardReaderResult(deps, { ...local, readerNames: ['Other'] });
     expect(added).toHaveLength(2);
     expect((added[1] as unknown[])[1]).toEqual({ reason: 'card' });
     // カードが応答しなければ積まない
-    await noteCardReaderResult(deps, { ...local, card: 'absent', readerNames: ['Other'] });
+    await noteCardReaderResult(deps, { ...local, card: 'absent', readerNames: ['Third'] });
     expect(added).toHaveLength(2);
   });
 });

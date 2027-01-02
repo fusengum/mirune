@@ -58,23 +58,6 @@ describe('mirune-remote-stream', () => {
     expect(args.at(-1)).toBe('http://192.0.2.30:40772/api/channels/BS/BS15_0/stream?decode=1');
   });
 
-  it('使用しない--card（設定に残っているもの）は受けて使わず、復号器を通さない', () => {
-    const hit = run([
-      ...base,
-      '--type',
-      'CS',
-      '--channel',
-      'S1733000_24704',
-      '--card',
-      'CS/S1733000_24704,BS/BS15_0',
-    ]);
-    expect(hit.status).toBe(0);
-    expect(hit.stdout).toBe('STREAM');
-    expect(readFileSync(curlArgs, 'utf8').trim().split('\n').at(-1)).toBe(
-      'http://192.0.2.30:40772/api/channels/CS/S1733000_24704/stream?decode=1',
-    );
-  });
-
   it('優先度の負の値（ほかの録画に譲る）を渡せる', () => {
     const result = run([
       '--url',
@@ -99,7 +82,6 @@ describe('mirune-remote-stream', () => {
       [...base, '--type', 'G/R', '--channel', '27'],
       [...base, '--type', 'GR', '--channel', '27', '--extra', 'x'],
       ['--url', 'http://192.0.2.30:40772', '--decode', '2', '--type', 'GR', '--channel', '27'],
-      [...base, '--type', 'GR', '--channel', '27', '--card'],
     ]) {
       const result = run(args);
       expect(result.status).toBe(2);

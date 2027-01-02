@@ -192,7 +192,7 @@ export function nextAccess(
 /**
  * カードリーダーの確認の結果から、カードのマーカーを作る。有料の局の確かめを積み直すかの判定に使う。
  *
- * リーダーの名前と、LAN越しの相手のアドレスでできていて、カードの番号やATRは使わない（持たない）。
+ * リーダーの名前でできていて、カードの番号やATRは使わない（持たない）。
  * そのため、同じリーダーでカードだけを差し替えたことは、間にカードがない状態の確認がなければ分からない。
  *
  * @param result カードリーダーの確認の結果
@@ -205,7 +205,5 @@ export function cardFingerprint(result: {
   readerNames: readonly string[];
 }): string | null {
   if (result.card !== 'present') return null;
-  // remoteは常にnull。記録済みのマーカーと同じ形にするために残す
-  // （キーを除くと、更新しただけで「カードが変わった」と扱う）
-  return JSON.stringify({ remote: null, readers: [...result.readerNames].sort() });
+  return JSON.stringify({ readers: [...result.readerNames].sort() });
 }

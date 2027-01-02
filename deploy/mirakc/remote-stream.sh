@@ -12,7 +12,6 @@
 # ほかの利用者（予約録画、ライブ視聴）がいれば、すぐにつなぐ。印がない、/api/tunersを読めないときも、つなぐ。
 # mirakc 3.4.92は受信コマンドに利用者を渡さないので、こうして確かめる（docs/design/epg-sources.md §2.6）。
 #
-# --card は値を受けて使わない（mirakcの設定の受信コマンドに付いていても、受信が止まらないように）。
 # 復号はチューナーのあるマシンで行う（docs/design/tuner-pc-decode.md §5.1、§7の2）。
 #
 # 今の受信コマンドと同じcurlをそのまま動かす（execで置き換わる。mirakcは受信を止めるとき、このプロセスを止める）。
@@ -37,7 +36,6 @@ while [ "$#" -gt 0 ]; do
     --decode) decode="${2-}"; shift 2 || die '--decode needs a value' ;;
     --type) type="${2-}"; shift 2 || die '--type needs a value' ;;
     --channel) channel="${2-}"; shift 2 || die '--channel needs a value' ;;
-    --card) shift 2 || die '--card needs a value' ;;
     --mirakc) mirakc="${2-}"; shift 2 || die '--mirakc needs a value' ;;
     *) die "unknown argument: $1" ;;
   esac

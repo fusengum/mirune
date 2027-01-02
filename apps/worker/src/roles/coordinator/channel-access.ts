@@ -720,7 +720,7 @@ async function lastCardFingerprint(deps: Pick<Deps, 'db'>): Promise<string | nul
 
 /**
  * カードリーダーの確認が終わったときに呼ぶ。カードが応答していて、最後に有料の局を確かめたときのカードの
- * フィンガープリントと違えば（このマシン⇔LAN越し、LAN越しの相手、リーダーを替えた）、確かめを積む。
+ * フィンガープリントと違えば（リーダーを替えた）、確かめを積む。
  * 契約のあるカードに替えても、毎週の確かめまで「￥」が残らないようにするため。
  *
  * @param deps - キュー、ログ、Redis
@@ -728,7 +728,7 @@ async function lastCardFingerprint(deps: Pick<Deps, 'db'>): Promise<string | nul
  */
 export async function noteCardReaderResult(
   deps: Pick<Deps, 'queues' | 'log' | 'redis'>,
-  result: { card: string; readerNames: readonly string[]; remote?: string | null },
+  result: { card: string; readerNames: readonly string[] },
 ): Promise<void> {
   const card = cardFingerprint(result);
   if (card === null) return;

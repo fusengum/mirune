@@ -908,19 +908,6 @@ describe('entrypoint.sh の pcscd の起動し直し（後から挿したカー�
     expect(await exited).toBe(0);
   });
 
-  it('ボリュームに残ったカードリーダーの選択（mirune-reader）を、pcscd を起こすときに消す', async () => {
-    const stale = join(root, 'run', 'mirune-reader');
-    mkdirSync(join(root, 'run'), { recursive: true });
-    writeFileSync(stale, 'remote:Generic USB2.0-CRW\n');
-    const child = spawnEntrypoint();
-    await waitFor(() => pcscdStarts().length === 1 && pcscdPid() > 0, '最初の pcscd');
-    expect(existsSync(stale)).toBe(false);
-
-    const exited = new Promise<number | null>((resolve) => child.once('exit', resolve));
-    child.kill('SIGTERM');
-    expect(await exited).toBe(0);
-  });
-
   it('pid ファイルが残っていなくても（pcscd が先に終わっていた）、起動し直せる', async () => {
     const child = spawnEntrypoint();
     await waitFor(() => pcscdStarts().length === 1 && pcscdPid() > 0, '最初の pcscd');

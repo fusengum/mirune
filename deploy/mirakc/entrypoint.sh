@@ -111,19 +111,12 @@ on_term() {
 }
 trap on_term TERM INT
 
-# ボリュームに残る mirune-reader（使用しないカードリーダーの選択）を消す。復号器は pcscd に見えている最初のリーダーを使う
-# （docs/design/tuner-pc-decode.md §5.1、§7の3）
-remove_reader_selection() {
-  rm -f "$PCSCD_RUN_DIR/mirune-reader" "$PCSCD_RUN_DIR/mirune-reader.tmp"
-}
-
 start_pcscd() {
   [ "$PCSCD" = 1 ] || return 0
   # B-CAS カードは、このコンテナの中の pcscd が持つ。ホストの pcscd とはプロトコルの版が合わない
   # ソケットの置き場はボリューム（compose の pcscd-run）なので、前のコンテナの pid とソケットが残っている。
   # 残った pid ファイルがあると pcscd が起動を断ることがあるので、起こす前に消す
   rm -f "$PCSCD_RUN_DIR/pcscd.comm" "$PCSCD_RUN_DIR/pcscd.pid"
-  remove_reader_selection
   pcscd --disable-polkit
   i=0
   while [ ! -S "$PCSCD_RUN_DIR/pcscd.comm" ] && [ "$i" -lt 50 ]; do
