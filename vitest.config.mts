@@ -9,7 +9,7 @@ export default defineConfig({
       'deploy/update',
       'deploy/install',
       'deploy/reset',
-      'scripts',
+      'tools',
     ],
   },
 });

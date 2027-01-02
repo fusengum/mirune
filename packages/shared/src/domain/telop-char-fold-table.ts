@@ -1,5 +1,5 @@
 /**
- * テロップの文字の対応表。scripts/telop-char-fold.pyで作る（手で書き換えない）。
+ * テロップの文字の対応表。tools/telop-char-fold.pyで作る（手で書き換えない）。
  *
  * OpenCC（https://github.com/BYVoid/OpenCC、Apache License 2.0）の辞書から作った。
  *

@@ -172,13 +172,13 @@ mirakcのWeb APIの型は、固定したmirakc（`deploy/mirakc/Dockerfile`の`F
 
 公開の場所はGitHubのリリースである（`docs/design/release-update.md` §4）。GitLabで運用する場合は、GitLab CIが同じ成果物でGitLabのリリースを作成する。
 
-1. リリースのMRで版を上げる。`package.json`の`version`と、`CHANGELOG.md`の`## v<版>（日付）`の節を更新する。更新の前に読む事項は、節の中の小見出し「更新時の注意事項」に記載する（目録の`beforeUpdate`になる）。画面からの更新を受け付ける最も古い版を変える場合は、`scripts/release.config.json`の`minUpdateFrom`も更新する。
+1. リリースのMRで版を上げる。`package.json`の`version`と、`CHANGELOG.md`の`## v<版>（日付）`の節を更新する。更新の前に読む事項は、節の中の小見出し「更新時の注意事項」に記載する（目録の`beforeUpdate`になる）。画面からの更新を受け付ける最も古い版を変える場合は、`tools/release.config.json`の`minUpdateFrom`も更新する。
 2. MRをマージしたあと、`main`のCIが成功したコミットに`v<版>`のタグを打ってpushする。
 3. GitHubでは、GitHub Actions（`.github/workflows/release.yml`）が確認と成果物の作成を行い、リリースを公開する。GitHub ActionsはCIの結果を待たないため、タグはCIが成功したコミットに打つ。
-4. GitLabでは、GitLab CIが確認（`release-check`）を行い、成功すると、成果物を汎用パッケージレジストリにアップロードしてリリースを作成する。タグでは試験とイメージのビルドを流し直さない。代わりに`release-check`が、タグのコミットが`main`に入っていて、そのコミットの`main`のCIが通っていることを確かめる（`scripts/ci-tag-on-main.sh`。ジョブのトークンでパイプラインのAPIを読めないGitLabでは、`main`に入っていることのみ）。
+4. GitLabでは、GitLab CIが確認（`release-check`）を行い、成功すると、成果物を汎用パッケージレジストリにアップロードしてリリースを作成する。タグでは試験とイメージのビルドを流し直さない。代わりに`release-check`が、タグのコミットが`main`に入っていて、そのコミットの`main`のCIが通っていることを確かめる（`tools/ci-tag-on-main.sh`。ジョブのトークンでパイプラインのAPIを読めないGitLabでは、`main`に入っていることのみ）。
 
-成果物は`scripts/release-assets.sh`が作成する（ソースのtar.gzとZIP、目録`release.json`、`SHA256SUMS`）。手元で確認するときは、タグを打ったあとに次を実行する（置き場の名前は環境変数で渡す）。
+成果物は`tools/release-assets.sh`が作成する（ソースのtar.gzとZIP、目録`release.json`、`SHA256SUMS`）。手元で確認するときは、タグを打ったあとに次を実行する（置き場の名前は環境変数で渡す）。
 
 ```sh
-GITHUB_REPOSITORY='<所有者>/<リポジトリ>' scripts/release-assets.sh --dry-run v<版>
+GITHUB_REPOSITORY='<所有者>/<リポジトリ>' tools/release-assets.sh --dry-run v<版>
 ```

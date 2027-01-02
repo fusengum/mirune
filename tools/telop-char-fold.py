@@ -6,7 +6,7 @@
 使い方（OpenCC 1.4.2で作った）::
 
     python3 -m venv /tmp/occ && /tmp/occ/bin/pip install opencc==1.4.2
-    /tmp/occ/bin/python scripts/telop-char-fold.py > packages/shared/src/domain/telop-char-fold-table.ts
+    /tmp/occ/bin/python tools/telop-char-fold.py > packages/shared/src/domain/telop-char-fold-table.ts
 """
 
 import opencc
@@ -61,7 +61,7 @@ def main() -> None:
     keys = sorted(pairs)
     print(
         """/**
- * テロップの文字の対応表。scripts/telop-char-fold.pyで作る（手で書き換えない）。
+ * テロップの文字の対応表。tools/telop-char-fold.pyで作る（手で書き換えない）。
  *
  * OpenCC（https://github.com/BYVoid/OpenCC、Apache License 2.0）の辞書から作った。
  *

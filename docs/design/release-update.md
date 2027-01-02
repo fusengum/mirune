@@ -91,7 +91,7 @@
 ### 4.1 流れ（GitHubとGitLab）
 
 - タグ`vX.Y.Z`をpushすると、CI（GitHub Actionsか、GitLab CI）がリリースを作成する。利用者の環境は、設定した取得元（§5.2）のリリースを見る。
-- リリースの成果物を作成するスクリプトは1つ（`scripts/release-assets.sh`）で、GitLab CIとGitHub Actionsの両方から呼び出す。置き場ごとの違い（リリースの作成のAPI、成果物のアップロード先）のみを、それぞれのCIの定義に書く。
+- リリースの成果物を作成するスクリプトは1つ（`tools/release-assets.sh`）で、GitLab CIとGitHub Actionsの両方から呼び出す。置き場ごとの違い（リリースの作成のAPI、成果物のアップロード先）のみを、それぞれのCIの定義に書く。
 - 1つの環境が見る先は1つ（U5）なので、取得元の異なるリリースの番号を比べることはない。
 
 ### 4.2 成果物
@@ -117,23 +117,23 @@
   ```
 
   - `hashes.mirakc`は`deploy/update/lib.sh`の`mirakc_build_hash`（イメージの`mirune.build-hash`と同じ値）。**全録の再作成が必要かを、buildの前に見込む**のに使用する（§7.2）。`tunerPc`は`deploy/mirakc/`と`deploy/tuner-pc/`、`windowsHost`は`deploy/windows/`の指紋（§10、§11）。
-  - `minUpdateFrom`は、画面から更新できる最も古いバージョン。これより古い環境には、画面から更新せず、手順書を案内する（v1.0.0までは、バージョンの間でデータの形が変わることがある。`CHANGELOG.md`の冒頭）。値は`scripts/release.config.json`（リポジトリに置く。バージョンの番号のみ）から読む。
-- リリースの説明は、`CHANGELOG.md`のそのバージョンの節（`scripts/release-notes.mjs`が切り出す）。
+  - `minUpdateFrom`は、画面から更新できる最も古いバージョン。これより古い環境には、画面から更新せず、手順書を案内する（v1.0.0までは、バージョンの間でデータの形が変わることがある。`CHANGELOG.md`の冒頭）。値は`tools/release.config.json`（リポジトリに置く。バージョンの番号のみ）から読む。
+- リリースの説明は、`CHANGELOG.md`のそのバージョンの節（`tools/release-notes.mjs`が切り出す）。
 
 ### 4.3 GitLab CI（`.gitlab-ci.yml`）
 
 タグでは、試験とイメージのbuildの確認（kaniko、`--no-push`）を流し直さない。タグは`main`のCIが通ったコミットに打つので、同じコミットの試験は済んでいる。イメージのbuildの確認と検索の性能の試験は、関係するファイルが変わったMRと週1回のスケジュールで行う。タグでは、次のみを行う。
 
-- `release-check`（`check`段、タグのみ）：タグが`v`＋`package.json`の`version`であること、`CHANGELOG.md`に`## v<バージョン>`の見出しがあること、`scripts/release-assets.sh --dry-run`が通ること。あわせて、タグのコミットが`main`に入っていて、そのコミットの`main`のCIが通っていること（`scripts/ci-tag-on-main.sh`）。
+- `release-check`（`check`段、タグのみ）：タグが`v`＋`package.json`の`version`であること、`CHANGELOG.md`に`## v<バージョン>`の見出しがあること、`tools/release-assets.sh --dry-run`が通ること。あわせて、タグのコミットが`main`に入っていて、そのコミットの`main`のCIが通っていること（`tools/ci-tag-on-main.sh`）。
 - 段`release`（`perf`の後。タグのみ、`interruptible: false`）：
-  - `release-assets`：`scripts/release-assets.sh`で4つの成果物を作成し、プロジェクトの汎用パッケージレジストリ（`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/<バージョン>/`）へ`CI_JOB_TOKEN`でアップロードする。
+  - `release-assets`：`tools/release-assets.sh`で4つの成果物を作成し、プロジェクトの汎用パッケージレジストリ（`${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/mirune/<バージョン>/`）へ`CI_JOB_TOKEN`でアップロードする。
   - `release`：GitLabのリリースを作成する（`release:`のキーワード。説明は`release-notes.mjs`の出力、資材のリンクは上のパッケージ）。
 - `image`段のジョブ（kaniko）は、イメージをpushしない（§14のQ3）。
 - 成果物の作成は`git archive`と`sha256sum`のみなので、特権なしのdockerのexecutorで動作する。
 
 ### 4.4 GitHub Actions（`.github/workflows/release.yml`）
 
-- タグ`v*`のpushで動作する。`scripts/release-assets.sh`で成果物を作成し、`gh release create`でリリースを作成して成果物を添付する。権限は`contents: write`のみ（既定の`GITHUB_TOKEN`。外のトークンを置かない）。
+- タグ`v*`のpushで動作する。`tools/release-assets.sh`で成果物を作成し、`gh release create`でリリースを作成して成果物を添付する。権限は`contents: write`のみ（既定の`GITHUB_TOKEN`。外のトークンを置かない）。
 - `release-check`と同じ確認を、最初の手順で行う。
 - `.github/workflows/pages.yml`と同じ位置づけ（GitLabの定義と同じことを、GitHubの側でも行う）。
 
@@ -342,7 +342,7 @@ gitの木でも成果物の木でもないとき（ZIPを手で展開しただ�
 
 1. **今の状態のカード**：アイコンと大きな文で、今の状態を1つだけ表示する（`apps/web/src/lib/update-screen.ts`の`updateHeadline`）。優先の順は、実行中の更新か復元（「Miruneを更新中」「元のバージョンに復元中」）、確認の未設定、新しいバージョンあり、未確認、確認の失敗、最新（「Miruneは最新です。」）。アイコンの背景の色は、最新が`--color-keep-bg`、新しいバージョンと実行中が`--home-icon-guide-bg`（線は`--home-icon-guide`）、確認の失敗が`--color-broadcast-bg`、ほかは`--color-bg`。文の下に「現在のバージョン」「最終確認」（新しいバージョンがあれば「公開日」）を1行に並べ、その下にボタンを置く（新しいバージョンがあれば主のボタン「更新する」、続けて「今すぐ確認」）。「更新する」で、同じカードの中に確認（`UpdateWizard`）を開く。実行中は、同じカードの中に進み具合（`UpdateProgress`）を表示する。全録の更新が残っていれば、「全録を更新する」もこのカードに置く。新しいバージョンがあれば、区切りの線の下に「変更の内容」（説明と「リリースのページを開く」）を折りたたまずに表示する。
 2. **Windows側のファイルの更新の案内**（必要なときのみ。§11）。
-3. **「v0.12.9の変更の内容」**：インストール済みのバージョンのCHANGELOGの節。長ければ最初の節まで表示し、「すべて表示」で全体を表示する（`ReleaseNotes`）。webのイメージがビルドしたときの`CHANGELOG.md`を`/usr/local/share/mirune/CHANGELOG.md`に置き、`apps/web/src/lib/installed-notes.ts`が`## v<バージョン>`の節を切り出す（`scripts/release-notes.mjs`と同じ決まり）。読めなければ区画を出さない。
+3. **「v0.12.9の変更の内容」**：インストール済みのバージョンのCHANGELOGの節。長ければ最初の節まで表示し、「すべて表示」で全体を表示する（`ReleaseNotes`）。webのイメージがビルドしたときの`CHANGELOG.md`を`/usr/local/share/mirune/CHANGELOG.md`に置き、`apps/web/src/lib/installed-notes.ts`が`## v<バージョン>`の節を切り出す（`tools/release-notes.mjs`と同じ決まり）。読めなければ区画を出さない。
 4. **「前回の更新」**：1日以内に終わった更新か復元。ふだんは閉じて、見出しに「前回の更新」、結果の文（「v0.12.9に更新しました。」など）、終了の時刻のみを表示する（進み具合を常に表示する必要はない）。開くと、段と折りたたみの「更新の記録」を表示する。失敗したときのみ、開いた状態で表示する。実行中は表示しない。
 5. **「元のバージョンへの復元」**：復元できる記録があるときのみ。「元のバージョンに復元する」で、同じカードの中に確認（`UpdateRollback`）を開く。
 
@@ -495,7 +495,7 @@ gitの木でも成果物の木でもないとき（ZIPを手で展開しただ�
 
 - `deploy/update/lib.test.ts`：`app_version`（成果物の木、タグの上、タグのあと、変更あり）、指紋へのバージョンの反映、`.env`に`MIRUNE_VERSION`があるときの中止。
 - `deploy/install/compose.test.ts`：`MIRUNE_APP_VERSION`を変えても`mirakc-a`の`config-hash`が変わらないこと（U2の回帰の試験）。`MIRUNE_RELEASE_*`がworkerにのみ渡ること。
-- `scripts/`：`release-assets.sh`（中身、`deploy/RELEASE`、`SHA256SUMS`、`release.json`の形）、`release-notes.mjs`（節の切り出し、節がなければ失敗）。
+- `tools/`：`release-assets.sh`（中身、`deploy/RELEASE`、`SHA256SUMS`、`release.json`の形）、`release-notes.mjs`（節の切り出し、節がなければ失敗）。
 - `packages/shared/src/release/`：GitHub・GitLabの応答の読み取り（作り物の応答）、先行版と下書きの除外、バージョンの比較、`minUpdateFrom`、`http`の拒否、トークンがログに出ないこと。
 - coordinator（結合試験）：`release-check`が`settings`に書くこと、失敗で前回の内容を残すこと、`none`でジョブを登録しないこと。
 - `deploy/update/self-update.test.ts`（`docker`・`curl`・`git`を作り物にする）：照合の不一致で何も変更しない、古いバージョンの拒否、gitの木の変更ありの拒否、成果物の木の上書きで4つの設定を残すことと消えたファイルの削除、buildの失敗でソースを元に戻す、`lock`の二重の実行、所有者を戻すこと。

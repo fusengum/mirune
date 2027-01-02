@@ -18,11 +18,11 @@ jobs:
         with:
           node-version: 22
       - name: タグを確認する
-        run: scripts/release-assets.sh --dry-run "$GITHUB_REF_NAME"
+        run: tools/release-assets.sh --dry-run "$GITHUB_REF_NAME"
       - name: 成果物を作成する
         run: |
-          scripts/release-assets.sh --out release "$GITHUB_REF_NAME"
-          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+          tools/release-assets.sh --out release "$GITHUB_REF_NAME"
+          node tools/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
       - name: リリースを作成する
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,5 +1,5 @@
 {
-  "name": "@mirune/release-scripts",
+  "name": "@mirune/tools",
   "private": true,
   "type": "module",
   "scripts": {

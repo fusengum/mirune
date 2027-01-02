@@ -17,8 +17,8 @@
     "test:integration": "vitest run integration --maxWorkers=4 --testTimeout=30000",
     "test:integration:ci": "vitest run integration --exclude '**/search-perf.integration.test.ts' --maxWorkers=4 --testTimeout=30000",
     "test:search-perf": "vitest run search-perf.integration --testTimeout=30000",
-    "licenses:generate": "node scripts/third-party-licenses.mjs",
-    "licenses:check": "node scripts/third-party-licenses.mjs --check"
+    "licenses:generate": "node tools/third-party-licenses.mjs",
+    "licenses:check": "node tools/third-party-licenses.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

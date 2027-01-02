@@ -2,7 +2,7 @@
 # リリースの成果物を、タグの木から作る（docs/design/release-update.md §4.2）。
 # GitLab CIとGitHub Actionsの両方が呼び出す。
 #
-#   scripts/release-assets.sh [--dry-run] [--out <出力先>] <タグ>
+#   tools/release-assets.sh [--dry-run] [--out <出力先>] <タグ>
 #
 # 作るもの（出力先の既定はdist/release）：mirune-<版>.tar.gz、mirune-<版>.zip、release.json、SHA256SUMS。
 # --dry-runは、同じ確認と作成を行い、何も残さない。
@@ -97,7 +97,7 @@ for format in tar.gz zip; do
 done
 
 VERSION=$version MIRAKC_HASH=$mirakc_hash TUNER_PC_HASH=$tuner_pc_hash WINDOWS_HASH=$windows_hash \
-  CONFIG="$tree/scripts/release.config.json" BEFORE_UPDATE="$work/before-update" \
+  CONFIG="$tree/tools/release.config.json" BEFORE_UPDATE="$work/before-update" \
   node -e '
     const { readFileSync } = require("node:fs");
     const env = process.env;

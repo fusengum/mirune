@@ -2,7 +2,7 @@ Miruneが配る第三者のソフトウェア（npmのパッケージ）のラ�
 
 webの画面（ブラウザに配るJavaScriptと、サーバーで動く部分）とworkerのバンドルに含まれる、本番の依存の一覧です。
 各パッケージの著作権の表示とライセンスの全文を、配布されたまま収めています（Apache-2.0のものはNOTICEも）。
-このファイルは scripts/third-party-licenses.mjs が作ります。手で直さないでください（pnpm licenses:generate）。
+このファイルは tools/third-party-licenses.mjs が作ります。手で直さないでください（pnpm licenses:generate）。
 イメージに入れる実行ファイル（mirakc、FFmpegなど）のライセンスと入手先は THIRD_PARTY.md にあります。
 
 ================================================================================

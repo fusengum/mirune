@@ -37,7 +37,7 @@ default:
           - apps/**/*
           - packages/**/*
           - deploy/**/*
-          - scripts/**/*
+          - tools/**/*
           - docs/images/**/*
           - '*.json'
           - '*.yaml'
@@ -147,15 +147,15 @@ test:
     - pnpm test:unit
 
 # タグがリリースできる形か（タグ＝v+package.jsonのversion、CHANGELOGの節、成果物の作成）と、
-# タグのコミットがmainに入っていて、mainのCIが通っていること（scripts/ci-tag-on-main.sh）。
+# タグのコミットがmainに入っていて、mainのCIが通っていること（tools/ci-tag-on-main.sh）。
 # GitHub Actionsの.github/workflows/release.ymlも、前半と同じ確認をする
 release-check:
   stage: check
   rules:
     - if: $CI_COMMIT_TAG
   script:
-    - scripts/release-assets.sh --dry-run "$CI_COMMIT_TAG"
-    - scripts/ci-tag-on-main.sh
+    - tools/release-assets.sh --dry-run "$CI_COMMIT_TAG"
+    - tools/ci-tag-on-main.sh
 
 # 文字起こしとテロップの読み取りのサービス（deploy/asr）の試験。依存はイメージと同じ、ハッシュを固定したrequirements.txtから入れる。
 # 見分けの計算が元の調整のときと同じ答えを出すこと（tests/fixtures）も、ここで確かめる。
@@ -284,7 +284,7 @@ web-image:
 
 # 変種（cpu、intel、amd、nvidia）は、時間のかかる前半（依存の導入、workerのビルド、CMの解析の道具のコンパイル）が共通なので、
 # 1つのジョブでまとめて作る（4つのジョブに分けると、前半を4回繰り返す）。最後に、4つすべてを参照する段を足して作らせる。
-# RUNの結果は次のビルドで使い回す。cacheのkeyは固定で、いつも最新の1つだけが残る（scripts/ci-kaniko.sh）
+# RUNの結果は次のビルドで使い回す。cacheのkeyは固定で、いつも最新の1つだけが残る（tools/ci-kaniko.sh）
 worker-image:
   extends: .image
   rules:
@@ -299,7 +299,7 @@ worker-image:
           - apps/worker/scripts/*
           - apps/*/package.json
           - packages/*/package.json
-          - scripts/ci-kaniko.sh
+          - tools/ci-kaniko.sh
           - package.json
           - pnpm-lock.yaml
           - pnpm-workspace.yaml
@@ -316,7 +316,7 @@ worker-image:
         echo 'FROM scratch AS all'
         for flavor in cpu intel amd nvidia; do echo "COPY --from=$flavor /app/main.mjs /$flavor/"; done
       } > worker-all.Dockerfile
-    - scripts/ci-kaniko.sh --context "$CI_PROJECT_DIR" --dockerfile worker-all.Dockerfile --target all
+    - tools/ci-kaniko.sh --context "$CI_PROJECT_DIR" --dockerfile worker-all.Dockerfile --target all
 
 mirakc-image:
   extends: .image
@@ -377,9 +377,9 @@ asr-image:
 release-assets:
   extends: .release
   script:
-    - scripts/release-assets.sh --out release "$CI_COMMIT_TAG"
+    - tools/release-assets.sh --out release "$CI_COMMIT_TAG"
     - VERSION=${CI_COMMIT_TAG#v}
-    - node scripts/release-notes.mjs "$VERSION" > release-notes.md
+    - node tools/release-notes.mjs "$VERSION" > release-notes.md
     - |
       for file in "mirune-$VERSION.tar.gz" "mirune-$VERSION.zip" release.json SHA256SUMS; do
         curl --fail --silent --show-error --header "JOB-TOKEN: $CI_JOB_TOKEN" --upload-file "release/$file" \

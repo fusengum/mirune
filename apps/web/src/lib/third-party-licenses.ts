@@ -1,5 +1,5 @@
 /**
- * 第三者のライセンスの文書（THIRD_PARTY_LICENSES.txt。scripts/third-party-licenses.mjs が作る）を読んで、画面の一覧にする。
+ * 第三者のライセンスの文書（THIRD_PARTY_LICENSES.txt。tools/third-party-licenses.mjs が作る）を読んで、画面の一覧にする。
  *
  * 文書は、イメージでは MIRUNE_LICENSES_DIR（/usr/local/share/mirune/third-party）に、開発ではリポジトリのrootにある。
  * ファイルシステムを読む。

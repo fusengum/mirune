@@ -2,11 +2,11 @@
 /**
  * CHANGELOG.mdから、1つのバージョンの節を切り出す。
  *
- * `scripts/release-assets.sh`（release.jsonの`beforeUpdate`）と、CIのリリースの説明の作成が呼び出す。
+ * `tools/release-assets.sh`（release.jsonの`beforeUpdate`）と、CIのリリースの説明の作成が呼び出す。
  *
  * @example
- * node scripts/release-notes.mjs 0.12.0
- * node scripts/release-notes.mjs --before-update --changelog path/to/CHANGELOG.md v0.12.0
+ * node tools/release-notes.mjs 0.12.0
+ * node tools/release-notes.mjs --before-update --changelog path/to/CHANGELOG.md v0.12.0
  * @see docs/design/release-update.md §4.2
  * @module
  */

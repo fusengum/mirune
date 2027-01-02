@@ -22,7 +22,7 @@ next-env.d.ts
 # 更新コマンドの状態（deploy/update/update.sh）
 deploy/.update-state/
 
-# リリースの成果物にのみ入れる取得元の情報（scripts/release-assets.sh）
+# リリースの成果物にのみ入れる取得元の情報（tools/release-assets.sh）
 deploy/RELEASE
 
 # インストーラー（deploy/install/install.sh）が作るもの

@@ -133,7 +133,7 @@ webのイメージ（`deploy/web/Dockerfile`）には、次のものが入る。
 
 webのブラウザに配るJavaScriptとサーバーで動く部分、workerのバンドル（esbuildが1ファイルにまとめる）に含まれる、本番の依存のライセンス文（著作権の表示とライセンスの全文。Apache-2.0のものはNOTICEも）を、`THIRD_PARTY_LICENSES.txt`（リポジトリのroot）に集めてある。
 
-- 作り方：`pnpm licenses:generate`（`scripts/third-party-licenses.mjs`）。インストール済みの本番の依存（`pnpm licenses list --prod`）から、各パッケージのLICENSE・NOTICE・COPYINGを集める。ネットワークは使わない。環境によって名前が変わるパッケージ（sharpとlibvips、msgpackr-extractの実行ファイル）は1つにまとめ、Next.jsのコンパイラ（`@next/swc-*`。ビルドの道具で、配らない）は含めない。
+- 作り方：`pnpm licenses:generate`（`tools/third-party-licenses.mjs`）。インストール済みの本番の依存（`pnpm licenses list --prod`）から、各パッケージのLICENSE・NOTICE・COPYINGを集める。ネットワークは使わない。環境によって名前が変わるパッケージ（sharpとlibvips、msgpackr-extractの実行ファイル）は1つにまとめ、Next.jsのコンパイラ（`@next/swc-*`。ビルドの道具で、配らない）は含めない。
 - 漏れの防止：CIの`licenses`が`pnpm licenses:check`を実行し、依存を足したのにファイルを作り直していなければ止める。
 - 置き場：webのイメージの`/usr/local/share/mirune/third-party/`と、workerのイメージの同じ場所に、`LICENSE`、`THIRD_PARTY.md`、`THIRD_PARTY_LICENSES.txt`を入れる。webは設定の「ライセンス」の画面（`/settings/licenses`）で表示する。
 - ライセンス文のファイルを持たないパッケージ（`client-only`、`@next/env`、`postgres`、`drizzle-orm`など）は、その旨と作者を書く。Apache-2.0のパッケージには、Apache-2.0の全文（`deploy/licenses/Apache-2.0.txt`）を添える。libvipsには、LGPL-3.0の全文（`deploy/licenses/LGPL-3.0.txt`）を添える。
@@ -143,7 +143,7 @@ webのブラウザに配るJavaScriptとサーバーで動く部分、workerの�
 - `packages/shared/src/mirakc/openapi.json`と`openapi-types.d.ts`：mirakc 3.4.92のOpenAPI（`GET /api/docs`）と、そこから作った型。mirakcは「MIT またはApache-2.0」で、帰属の表示は`packages/shared/src/mirakc/openapi.NOTICE.md`に書いてある。
 - `deploy/vendor/css-3.0.2.tgz`：web-bmlが依存するcss 3.0.2（reworkcss/css）の控え。MIT（tarballの`LICENSE`、Copyright (c) 2012 TJ Holowaychuk）。webとworkerのバンドルに含まれるので、`THIRD_PARTY_LICENSES.txt`にも載る。
 - `deploy/worker/patches/chapter_exe-aac-errors.patch`（GPL-3.0のコードの改変）：上流のライセンスに従う。ファイルの頭に改変の表示を書いてある。
-- `packages/shared/src/domain/telop-char-fold-table.ts`と、マイグレーション`0077_telop_char_fold.sql`の対応表：OpenCC 1.4.2（<https://github.com/BYVoid/OpenCC>）の辞書（`jp2t`、`s2t`、`t2jp`）から`scripts/telop-char-fold.py`で作った字の対応。Apache-2.0で、全文は`LICENSES/Apache-2.0.txt`。OpenCCのコードと辞書のファイルは含まない。
+- `packages/shared/src/domain/telop-char-fold-table.ts`と、マイグレーション`0077_telop_char_fold.sql`の対応表：OpenCC 1.4.2（<https://github.com/BYVoid/OpenCC>）の辞書（`jp2t`、`s2t`、`t2jp`）から`tools/telop-char-fold.py`で作った字の対応。Apache-2.0で、全文は`LICENSES/Apache-2.0.txt`。OpenCCのコードと辞書のファイルは含まない。
 
 ## 使わないもの
 

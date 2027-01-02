@@ -3,7 +3,7 @@
  *
  * webのイメージは、ビルドしたときのCHANGELOG.mdを`/usr/local/share/mirune/CHANGELOG.md`に置く
  * （`deploy/web/Dockerfile`）。開発のときはリポジトリのCHANGELOG.mdを読む。節の切り出しは
- * `scripts/release-notes.mjs`の`releaseNotes()`と同じ決まり（`## v<バージョン>`の見出しから次の`## `の前まで）。
+ * `tools/release-notes.mjs`の`releaseNotes()`と同じ決まり（`## v<バージョン>`の見出しから次の`## `の前まで）。
  *
  * @see docs/design/release-update.md §7.6
  * @module

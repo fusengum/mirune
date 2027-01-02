@@ -96,7 +96,7 @@ RUN set -eux; \
     cp tsreadex.tar.gz /out/share/mirune/third-party/src/; \
     cp tsreadex/License.txt /out/share/mirune/third-party/LICENSE.tsreadex; \
     cp /src/patches/*.patch /out/share/mirune/third-party/src/
-# Mirune自身のライセンスと、workerのバンドルに含まれる第三者のnpmパッケージのライセンス（scripts/third-party-licenses.mjs が作る）
+# Mirune自身のライセンスと、workerのバンドルに含まれる第三者のnpmパッケージのライセンス（tools/third-party-licenses.mjs が作る）
 COPY LICENSE THIRD_PARTY.md THIRD_PARTY_LICENSES.txt /out/share/mirune/third-party/
 
 # 変種ごとの仕上げ。Node本体は公式イメージから取る（どのベースでも動く）

@@ -113,7 +113,7 @@ beforeEach(() => {
   git('init', '-q');
   put('package.json', '{ "version": "1.2.3" }\n');
   put('CHANGELOG.md', CHANGELOG);
-  put('scripts/release.config.json', '{ "minUpdateFrom": "1.0.0" }\n');
+  put('tools/release.config.json', '{ "minUpdateFrom": "1.0.0" }\n');
   mkdirSync(join(repo, 'deploy', 'update'), { recursive: true });
   copyFileSync(libSh, join(repo, 'deploy', 'update', 'lib.sh'));
   put('deploy/mirakc/Dockerfile', 'FROM mirakc\n');

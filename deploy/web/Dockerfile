@@ -62,7 +62,7 @@ COPY --from=build --chown=node:node /repo/packages/shared/dist/migrate ./migrate
 COPY --chown=node:node deploy/web/server-timeouts.cjs ./server-timeouts.cjs
 COPY --chown=node:node deploy/web/server-content-length.cjs ./server-content-length.cjs
 # 「設定」の「ライセンス」の画面が読む、Mirune自身のライセンスと第三者のライセンス（THIRD_PARTY_LICENSES.txtは
-# scripts/third-party-licenses.mjs が作る。THIRD_PARTY.mdは、イメージに入れる道具の一覧）
+# tools/third-party-licenses.mjs が作る。THIRD_PARTY.mdは、イメージに入れる道具の一覧）
 COPY --chown=node:node LICENSE THIRD_PARTY.md THIRD_PARTY_LICENSES.txt /usr/local/share/mirune/third-party/
 ENV MIRUNE_LICENSES_DIR=/usr/local/share/mirune/third-party
 COPY --from=build /tmp/windows-host-hash /usr/local/share/mirune/windows-host-hash
